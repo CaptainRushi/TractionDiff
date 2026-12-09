@@ -1,9 +1,15 @@
 import { z } from 'zod';
 import { MODELS } from '@/lib/ai/models';
 import { buildExtractPrompt, EXTRACT_SYSTEM } from '@/lib/ai/prompts/extract-features';
+import {
+  buildGuardrailRepairPrompt,
+  buildGuardrailsPrompt,
+  GUARDRAILS_SYSTEM,
+} from '@/lib/ai/prompts/guardrails';
 import { buildCopyPrompt, COPY_SYSTEM } from '@/lib/ai/prompts/rewrite-copy';
+import { validateGuardrails } from '@/lib/ai/guardrails';
 import { runStructured } from '@/lib/ai/run';
-import { CopyAuditSchema, FeatureInventorySchema } from '@/lib/ai/schemas';
+import { CopyAuditSchema, FeatureInventorySchema, GuardrailSchema, type Guardrails } from '@/lib/ai/schemas';
 import { flagJargon } from '@/lib/config/jargon';
 import { FirecrawlQuotaError, mapSite, scrapePages } from '@/lib/clients/firecrawl';
 import { fetchRepoFiles, GitHubAuthError, listRepoTree, selectRepoFiles } from '@/lib/clients/github';
@@ -383,6 +389,105 @@ export const scanProject = inngest.createFunction(
         };
       });
       if (copyResult.warning) warnings.push(copyResult.warning);
+
+      const guardrailResult = await step.run(
+        'ai.guardrails',
+        async (): Promise<{ guardrails: Guardrails | null; issues: string[] }> => {
+          const started = Date.now();
+          await setProject(projectId, { scan_step: 'Choosing channels and spend limits' });
+          const basePrompt = buildGuardrailsPrompt({
+            productSummary: inventory.product_summary,
+            pricePoint:
+              project.price_point ??
+              (inventory.price_point === 'unknown' ? null : inventory.price_point),
+            microIcps: inventory.micro_icps,
+            radarKeywords: inventory.radar_keywords,
+          });
+
+          let first;
+          try {
+            first = await runStructured({
+              // No mid-tier alias is configured yet; the copy model is the closest.
+              modelId: MODELS.copy(),
+              schema: GuardrailSchema,
+              system: GUARDRAILS_SYSTEM,
+              prompt: basePrompt,
+            });
+          } catch {
+            await logEvent(
+              projectId,
+              'ai.guardrails',
+              'warn',
+              Date.now() - started,
+              'Guardrails failed; the rest of the report is still usable.',
+            );
+            return {
+              guardrails: null,
+              issues: ['Channel guardrails failed; the rest of the report is still usable.'],
+            };
+          }
+
+          let validation = validateGuardrails(first);
+          let repaired = false;
+          if (validation.issues.length > 0) {
+            // One repair attempt, then keep the valid subset instead of failing the report.
+            try {
+              const second = await runStructured({
+                modelId: MODELS.copy(),
+                schema: GuardrailSchema,
+                system: GUARDRAILS_SYSTEM,
+                prompt: buildGuardrailRepairPrompt({
+                  prompt: basePrompt,
+                  previous: first,
+                  issues: validation.issues,
+                }),
+              });
+              validation = validateGuardrails(second);
+              repaired = true;
+            } catch {
+              // Keep the first answer's valid subset.
+            }
+          }
+
+          await logEvent(
+            projectId,
+            'ai.guardrails',
+            validation.issues.length ? 'warn' : 'ok',
+            Date.now() - started,
+            `${validation.valid.high_signal_channels.length} channels, ${validation.valid.smart_spend_rules.length} spend rules${repaired ? ', repaired once' : ''}${validation.issues.length ? `, ${validation.issues.length} dropped` : ''}`,
+          );
+          return { guardrails: validation.valid, issues: validation.issues };
+        },
+      );
+
+      if (guardrailResult.issues.length > 0) {
+        const shown = guardrailResult.issues.slice(0, 3).join(' ');
+        const rest = guardrailResult.issues.length - 3;
+        warnings.push(rest > 0 ? `${shown} (+${rest} more)` : shown);
+      }
+
+      if (guardrailResult.guardrails) {
+        await step.run('persist.guardrails', async () => {
+          const started = Date.now();
+          const guardrails = guardrailResult.guardrails;
+          if (!guardrails) return;
+          const { error } = await createAdminClient()
+            .from('channel_guardrails')
+            .upsert(
+              {
+                project_id: projectId,
+                high_signal_channels: guardrails.high_signal_channels,
+                dead_zone_channels: guardrails.dead_zone_channels,
+                smart_spend_rules: guardrails.smart_spend_rules,
+                money_traps: guardrails.money_traps,
+                tool_stack: guardrails.tool_stack,
+              },
+              { onConflict: 'project_id' },
+            );
+          if (error) throw new Error(error.message);
+          await logEvent(projectId, 'persist.guardrails', 'ok', Date.now() - started);
+        });
+      }
 
       await step.run('scan.finish', async () => {
         await setProject(projectId, {

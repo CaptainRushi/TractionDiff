@@ -51,7 +51,7 @@
 | GitHub auth | Implemented | 2026-12-09 | OAuth start, PKCE callback, server-side token capture, signout, protected `/app`; live sign-in not tested |
 | Scanner | Built, not run end-to-end | 2026-12-09 | Octokit tree/select/fetch, Firecrawl map/scrape with degradation, Inngest steps, `ai.extract`; real repo smoke passed (10 files fetched); needs AI + Firecrawl keys for a full scan |
 | Copy audit | Built, not run end-to-end | 2026-12-09 | `ai.copy` step, `CopyAuditSchema`, jargon flags, report shell with Product/Copy tabs; needs AI keys for a real run |
-| Guardrails | Not started | — | — |
+| Guardrails | Built, not run end-to-end | 2026-12-09 | `ai.guardrails` step, business-rule validation + one repair, Channels tab; needs AI keys for a real run |
 | Radar | Not started | — | — |
 | Payment | Not started | — | — |
 | Email | Not started | — | — |
@@ -115,7 +115,7 @@ Owner:
 
 ## Next exact action
 
-Set `.env.local`, apply migrations (`0001`–`0004`), `npm run verify:rls`, then run one full scan with AI + Firecrawl keys (`npm run dev` + `npx inngest-cli dev`). After that, Phase 4 (guardrails).
+Set `.env.local`, apply migrations (`0001`–`0004`), `npm run verify:rls`, then run one full scan with AI + Firecrawl keys (`npm run dev` + `npx inngest-cli dev`). After that, Phase 5 (stabilisation), then Phase 6 (buyer radar).
 
 ## Session handoff template
 
@@ -168,3 +168,11 @@ Commands run: typecheck, lint, build, `npm test` (42 tests).
 Real integrations tested: none (B-002 still blocks a full scan).
 Known failures: `0004` migration must be applied with the other three; report not viewed in a browser.
 Next command: full scan once keys exist, then Phase 4.
+
+### Session 2026-12-09 (Phase 4)
+Completed: `GuardrailSchema` and item schemas, P3 prompt + repair prompt, `ai.guardrails` + `persist.guardrails` steps, post-model business-rule validation with one repair and valid-subset save, Channels tab.
+Files changed: `lib/ai/{schemas.ts,guardrails.ts,guardrails.test.ts}`, `lib/ai/prompts/guardrails.ts`, `lib/inngest/functions/scan-project.ts`, `app/app/p/[projectId]/{page.tsx,_components/guardrails.tsx}`.
+Commands run: `npm run typecheck`, `npm test` (49 tests), `npm run lint`, `npm run build` — all pass.
+Real integrations tested: none (B-002 still blocks a full scan).
+Known failures: guardrails use `AI_COPY_MODEL` because no mid-tier model alias is configured; Channels tab not viewed in a browser.
+Next command: full scan once keys exist; then Phase 5 stabilisation.

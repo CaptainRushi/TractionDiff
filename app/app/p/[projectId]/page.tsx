@@ -14,6 +14,7 @@ import { JargonFlagSchema, MicroICPSchema } from '@/lib/ai/schemas';
 import { createClient } from '@/lib/supabase/server';
 import { CopyDiff } from './_components/copy-diff';
 import { FeatureInventory } from './_components/feature-inventory';
+import { Guardrails } from './_components/guardrails';
 import { ScanProgress } from './_components/scan-progress';
 
 export default async function ProjectPage({
@@ -53,7 +54,7 @@ export default async function ProjectPage({
     );
   }
 
-  const [{ data: features }, { data: audits }] = await Promise.all([
+  const [{ data: features }, { data: audits }, { data: guardrails }] = await Promise.all([
     supabase
       .from('project_features')
       .select('*')
@@ -65,6 +66,7 @@ export default async function ProjectPage({
       .eq('project_id', projectId)
       .order('created_at', { ascending: false })
       .limit(1),
+    supabase.from('channel_guardrails').select('*').eq('project_id', projectId).maybeSingle(),
   ]);
 
   const icps = MicroICPSchema.array().safeParse(project.micro_icps);
@@ -102,6 +104,7 @@ export default async function ProjectPage({
         <TabsList>
           <TabsTrigger value="product">Product</TabsTrigger>
           <TabsTrigger value="copy">Copy</TabsTrigger>
+          <TabsTrigger value="channels">Channels</TabsTrigger>
         </TabsList>
 
         <TabsContent value="product" className="space-y-6">
@@ -162,6 +165,10 @@ export default async function ProjectPage({
               </CardHeader>
             </Card>
           )}
+        </TabsContent>
+
+        <TabsContent value="channels">
+          <Guardrails guardrails={guardrails ?? null} />
         </TabsContent>
       </Tabs>
 

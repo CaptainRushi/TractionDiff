@@ -73,3 +73,45 @@ export const CopyAuditSchema = z
   );
 
 export type CopyAudit = z.infer<typeof CopyAuditSchema>;
+
+export const ChannelItemSchema = z.object({
+  channel: z.string(),
+  why: z.string(),
+  first_action: z.string(),
+  success_threshold: z.string(),
+});
+
+export const DeadZoneChannelSchema = z.object({
+  channel: z.string(),
+  why_not_now: z.string(),
+  reconsider_when: z.string(),
+});
+
+export const SpendRuleSchema = z.object({
+  spend: z.string(),
+  prerequisite: z.string(),
+  budget_cap_usd: z.number().min(0).max(500),
+  stop_condition: z.string(),
+});
+
+export const MoneyTrapSchema = z.object({
+  trap: z.string(),
+  likely_cost: z.string(),
+  better_use_of_money: z.string(),
+});
+
+export const ToolStackItemSchema = z.object({
+  job: z.string(),
+  free_choice: z.string(),
+  paid_upgrade_trigger: z.string(),
+});
+
+export const GuardrailSchema = z.object({
+  high_signal_channels: z.array(ChannelItemSchema).min(3).max(5),
+  dead_zone_channels: z.array(DeadZoneChannelSchema).min(3).max(5),
+  smart_spend_rules: z.array(SpendRuleSchema).min(2).max(4),
+  money_traps: z.array(MoneyTrapSchema).min(3).max(5),
+  tool_stack: z.array(ToolStackItemSchema).min(4).max(8),
+});
+
+export type Guardrails = z.infer<typeof GuardrailSchema>;
