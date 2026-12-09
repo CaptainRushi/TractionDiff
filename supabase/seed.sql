@@ -1,0 +1,2 @@
+-- Seed data for local/dev and demos.
+-- Keep empty until Phase 2 needs fixtures; never commit real user data.

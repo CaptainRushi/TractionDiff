@@ -44,7 +44,7 @@
 
 | Area | Status | Last verified | Notes |
 | --- | --- | --- | --- |
-| App bootstrap | Not started | — | — |
+| App bootstrap | Done (Phase 0) | 2026-12-09 | Next.js 16.5.1, shadcn, Supabase clients, `limits.ts`, docs tree; typecheck/lint/build/test pass |
 | Database/RLS | Not started | — | — |
 | GitHub auth | Not started | — | — |
 | Scanner | Not started | — | — |

@@ -69,6 +69,13 @@
 **Reason:** Prevents hallucinated product features and fake leads.  
 **Trade-off:** Some valid inferences are omitted.
 
+## ADR-011 — Tailwind v4 CSS-first config
+
+**Status:** Accepted
+**Decision:** No `tailwind.config.ts`; Tailwind 4 is configured in `app/globals.css` with `@theme` tokens, via `@tailwindcss/turbopack`.
+**Reason:** The installed Tailwind is v4, where the JS config file is legacy; `docs/02-REPO-STRUCTURE.md` lists it from a v3-era tree.
+**Trade-off:** Anyone expecting the JS config must look in CSS instead.
+
 ## Future decision backlog
 
 - Replace OAuth app with a GitHub App for short-lived installation tokens.
