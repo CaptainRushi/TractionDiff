@@ -147,8 +147,10 @@ export const scanProject = inngest.createFunction(
         return selected;
       });
 
-      const repoContext = await step.run('repo.fetch', async () => {
-        if (!project.github_repo || !repoTree.defaultBranch || selectedPaths.length === 0) return '';
+      const repoContext = await step.run('repo.fetch', async (): Promise<{ context: string; warning: string | null }> => {
+        if (!project.github_repo || !repoTree.defaultBranch || selectedPaths.length === 0) {
+          return { context: '', warning: null };
+        }
         const started = Date.now();
         const admin = createAdminClient();
         const { data: integration } = await admin
@@ -178,7 +180,7 @@ export const scanProject = inngest.createFunction(
             Date.now() - started,
             `${files.length} files${truncated ? ', truncated' : ''}, ~${estimateTokens(context)} tokens`,
           );
-          return context;
+          return { context, warning: null };
         } catch (error) {
           const warning =
             error instanceof GitHubAuthError
@@ -191,9 +193,11 @@ export const scanProject = inngest.createFunction(
               .update({ needs_reauth: true })
               .eq('user_id', input.userId);
           }
-          return '';
+          return { context: '', warning };
         }
       });
+      if (repoContext.warning) warnings.push(repoContext.warning);
+      const repoContextText = repoContext.context;
 
       const webMap = await step.run(
         'web.map',
@@ -223,14 +227,14 @@ export const scanProject = inngest.createFunction(
       });
       if (webMap.warning) warnings.push(webMap.warning);
 
-      const webContext = await step.run('web.scrape', async () => {
-        if (webMap.urls.length === 0) return '';
+      const webScrape = await step.run('web.scrape', async (): Promise<{ context: string; warning: string | null }> => {
+        if (webMap.urls.length === 0) return { context: '', warning: null };
         // Re-validate right before the fetch: DNS may have changed since creation.
         const safe: string[] = [];
         for (const url of webMap.urls) {
           if (await isPublicHttpUrl(url)) safe.push(url);
         }
-        if (safe.length === 0) return '';
+        if (safe.length === 0) return { context: '', warning: null };
         const started = Date.now();
         try {
           const pages = await scrapePages(safe);
@@ -245,18 +249,20 @@ export const scanProject = inngest.createFunction(
             Date.now() - started,
             `${pages.length} pages, ~${estimateTokens(context)} tokens`,
           );
-          return context;
+          return { context, warning: null };
         } catch (error) {
           const warning =
             error instanceof FirecrawlQuotaError
               ? 'Page reader is out of credits; scanned from the repo only.'
               : 'Could not read site pages; scanned from the repo only.';
           await logEvent(projectId, 'web.scrape', 'warn', Date.now() - started, warning);
-          return '';
+          return { context: '', warning };
         }
       });
+      if (webScrape.warning) warnings.push(webScrape.warning);
+      const webContext = webScrape.context;
 
-      if (!repoContext && !webContext) {
+      if (!repoContextText && !webContext) {
         await step.run('scan.fail.no-sources', async () => {
           await setProject(projectId, {
             scan_status: 'failed',
@@ -280,7 +286,7 @@ export const scanProject = inngest.createFunction(
           prompt: buildExtractPrompt({
             repoName: project.github_repo,
             liveUrl: project.live_url,
-            repoContext,
+            repoContext: repoContextText,
             webContext,
           }),
         });
@@ -319,7 +325,7 @@ export const scanProject = inngest.createFunction(
       const copyResult = await step.run('ai.copy', async () => {
         const started = Date.now();
         await setProject(projectId, { scan_step: 'Rewriting the landing message' });
-        const original = deriveHeroCopy(webContext, repoContext);
+        const original = deriveHeroCopy(webContext, repoContextText);
 
         let output;
         try {

@@ -115,7 +115,7 @@ Owner:
 
 ## Next exact action
 
-Set `.env.local`, apply migrations (`0001`–`0004`), `npm run verify:rls`, then run one full scan with AI + Firecrawl keys (`npm run dev` + `npx inngest-cli dev`). After that, Phase 5 (stabilisation), then Phase 6 (buyer radar).
+Set `.env.local`, apply migrations (`0001`–`0004`), `npm run verify:rls`, then run one full scan with AI + Firecrawl keys (`npm run dev` + `npx inngest-cli dev`). After that, run the two Phase 5 happy paths (URL-only, repo-only), record p50, tag `day-1-core`, then Phase 6 (buyer radar).
 
 ## Session handoff template
 
@@ -176,3 +176,11 @@ Commands run: `npm run typecheck`, `npm test` (49 tests), `npm run lint`, `npm r
 Real integrations tested: none (B-002 still blocks a full scan).
 Known failures: guardrails use `AI_COPY_MODEL` because no mid-tier model alias is configured; Channels tab not viewed in a browser.
 Next command: full scan once keys exist; then Phase 5 stabilisation.
+
+### Session 2026-12-09 (Phase 5)
+Completed: Day 1 stabilisation audit. Fixed silent fail-soft paths (repo fetch and web scrape warnings now reach `scan_warnings`), `source_ref` now rejects empty strings, malformed `rewritten_bullets` no longer crashes the Copy tab, and `verify-rls` now covers `copy_audits`, `channel_guardrails` and `scan_events` for cross-user and anonymous reads.
+Files changed: `lib/inngest/functions/scan-project.ts`, `lib/ai/schemas.ts`, `lib/ai/schemas.test.ts`, `app/app/p/[projectId]/_components/copy-diff.tsx`, `scripts/verify-rls.ts`.
+Commands run: `npm run typecheck`, `npm test` (50 tests), `npm run lint`, `npm run build` — all pass.
+Real integrations tested: none.
+Known failures: the two-run happy path (URL-only and repo-only), p50 timing and external-call counts cannot be measured here (no `.env.local`, no Docker, no Inngest dev server: B-001/B-002). `day-1-core` is therefore NOT tagged. Migrations were not edited, so git history is the backup.
+Next command: with keys and a Supabase project, apply migrations, `npm run verify:rls`, run the two happy paths, record p50, then tag `day-1-core`.

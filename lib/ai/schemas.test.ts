@@ -38,6 +38,11 @@ describe('FeatureInventorySchema', () => {
     expect(FeatureInventorySchema.safeParse(bad).success).toBe(false);
   });
 
+  it('rejects a feature with an empty source_ref', () => {
+    const bad = { ...valid, features: [feature(1), feature(2), { ...feature(3), source_ref: '' }] };
+    expect(FeatureInventorySchema.safeParse(bad).success).toBe(false);
+  });
+
   it('rejects fewer than eight radar keywords', () => {
     expect(FeatureInventorySchema.safeParse({ ...valid, radar_keywords: ['a', 'b'] }).success).toBe(false);
   });

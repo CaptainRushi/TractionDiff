@@ -26,7 +26,7 @@ export const FeatureInventorySchema = z.object({
       z.object({
         feature_name: z.string(),
         category: z.enum(['differentiator', 'table_stakes', 'missing_gap']),
-        source_ref: z.string().describe('Exact repo file path or page URL'),
+        source_ref: z.string().min(1).describe('Exact repo file path or page URL'),
         technical_description: z.string(),
         buyer_outcome: z.string(),
         confidence: z.number().int().min(0).max(100),

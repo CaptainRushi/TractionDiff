@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { Badge } from '@/components/ui/badge';
 import {
   Card,
@@ -23,6 +24,7 @@ const BREAKDOWN = [
 
 export function CopyDiff({ audit, flags }: { audit: Audit; flags: Flag[] }) {
   const breakdown = ScoreBreakdownSchema.safeParse(audit.score_breakdown);
+  const bullets = z.array(z.string()).safeParse(audit.rewritten_bullets);
   const score = audit.clarity_score ?? 0;
 
   return (
@@ -96,12 +98,16 @@ export function CopyDiff({ audit, flags }: { audit: Audit; flags: Flag[] }) {
         </CardHeader>
         <CardContent>
           <ul className="space-y-3">
-            {(audit.rewritten_bullets as string[]).map((bullet) => (
-              <li key={bullet} className="flex items-start justify-between gap-3">
-                <span className="text-sm">{bullet}</span>
-                <CopyButton text={bullet} />
-              </li>
-            ))}
+            {bullets.success ? (
+              bullets.data.map((bullet) => (
+                <li key={bullet} className="flex items-start justify-between gap-3">
+                  <span className="text-sm">{bullet}</span>
+                  <CopyButton text={bullet} />
+                </li>
+              ))
+            ) : (
+              <li className="text-sm text-zinc-500">Rewritten bullets not stored for this scan.</li>
+            )}
           </ul>
         </CardContent>
       </Card>

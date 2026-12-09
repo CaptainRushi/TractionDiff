@@ -160,7 +160,30 @@ try {
     .insert({ user_id: userA.id, project_id: projectId, tier: 'validation_pass' })
     .select('id')
     .single();
-  check('fixtures created', Boolean(feature && signal && payment && entitlement));
+  const { data: audit } = await admin
+    .from('copy_audits')
+    .insert({
+      project_id: projectId,
+      source_type: 'readme',
+      rewritten_hero: 'Real hero',
+      rewritten_subheadline: 'Real subheadline',
+    })
+    .select('id')
+    .single();
+  const { data: guardrail } = await admin
+    .from('channel_guardrails')
+    .insert({ project_id: projectId })
+    .select('id')
+    .single();
+  const { data: scanEvent } = await admin
+    .from('scan_events')
+    .insert({ project_id: projectId, step: 'rls.test', status: 'ok' })
+    .select('id')
+    .single();
+  check(
+    'fixtures created',
+    Boolean(feature && signal && payment && entitlement && audit && guardrail && scanEvent),
+  );
 
   // Cross-user isolation on children and billing.
   const { data: bFeature, error: bFeatureError } = await asB
@@ -168,6 +191,16 @@ try {
     .select('id')
     .eq('project_id', projectId);
   readDenied('user B cannot read user A features', bFeatureError, bFeature);
+
+  for (const [table, id, label] of [
+    ['copy_audits', audit?.id, 'copy audits'],
+    ['channel_guardrails', guardrail?.id, 'channel guardrails'],
+    ['scan_events', scanEvent?.id, 'scan events'],
+  ] as const) {
+    if (!id) continue;
+    const { data, error } = await asB.from(table).select('id').eq('id', id);
+    readDenied(`user B cannot read user A ${label}`, error, data);
+  }
 
   if (signal) {
     const { data: bSignalUpdate, error: bSignalUpdateError } = await asB
@@ -212,7 +245,7 @@ try {
   }
 
   // Anonymous access.
-  for (const table of ['projects', 'project_features', 'user_integrations', 'payments', 'entitlements', 'waitlist']) {
+  for (const table of ['projects', 'project_features', 'copy_audits', 'competitors', 'radar_signals', 'channel_guardrails', 'scan_events', 'user_integrations', 'payments', 'entitlements', 'waitlist']) {
     const { data, error } = await anon.from(table).select('*').limit(5);
     readDenied(`anonymous cannot read ${table}`, error, data);
   }
