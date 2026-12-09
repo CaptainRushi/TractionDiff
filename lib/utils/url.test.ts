@@ -8,15 +8,21 @@ describe('isPrivateAddress', () => {
     '192.168.1.1',
     '169.254.169.254',
     '172.16.0.1',
+    '192.0.2.1',
+    '198.51.100.1',
+    '203.0.113.1',
     '::1',
     'fe80::1',
     'fd00::1',
+    'ff02::1',
+    '2001:db8::1',
+    '2002:0a00:0001::',
     '::ffff:10.0.0.1',
   ])('blocks %s', (address) => {
     expect(isPrivateAddress(address)).toBe(true);
   });
 
-  it.each(['8.8.8.8', '1.1.1.1', '2606:4700::1111'])('allows %s', (address) => {
+  it.each(['8.8.8.8', '1.1.1.1', '2606:4700::1111', '2002:0808:0808::'])('allows %s', (address) => {
     expect(isPrivateAddress(address)).toBe(false);
   });
 
@@ -50,6 +56,7 @@ describe('rankPages', () => {
     const urls = [
       'https://evil.com/',
       'https://acme.dev/logo.png',
+      'https://user:pass@acme.dev/pricing',
       'https://acme.dev/pricing',
       'https://acme.dev/pricing#plans',
     ];

@@ -29,6 +29,8 @@ interface ProjectProgress {
 interface StatusResponse {
   status: string;
   step: string | null;
+  error?: string | null;
+  warnings?: unknown;
 }
 
 export function ScanProgress({ project }: { project: ProjectProgress }) {
@@ -36,17 +38,19 @@ export function ScanProgress({ project }: { project: ProjectProgress }) {
   const [status, setStatus] = useState(project.scanStatus);
   const [step, setStep] = useState(project.scanStep);
   const [error, setError] = useState(project.scanError);
+  const [warnings, setWarnings] = useState<string[]>([]);
   const [elapsed, setElapsed] = useState(0);
 
   const done = status === 'ready' || status === 'failed';
 
   useEffect(() => {
+    if (done) return;
     const start = project.startedAt ? new Date(project.startedAt).getTime() : Date.now();
     const tick = () => setElapsed(Math.max(0, Math.floor((Date.now() - start) / 1000)));
     tick();
     const timer = setInterval(tick, 1000);
     return () => clearInterval(timer);
-  }, [project.startedAt]);
+  }, [project.startedAt, done]);
 
   useEffect(() => {
     if (done) return;
@@ -56,12 +60,23 @@ export function ScanProgress({ project }: { project: ProjectProgress }) {
         const response = await fetch(`/api/scan/status?projectId=${project.id}`, {
           cache: 'no-store',
         });
-        if (!response.ok) return;
+        if (!response.ok) {
+          if (response.status === 401 || response.status === 404) {
+            setStatus('failed');
+            setError('Scan not found, or your session expired. Sign in again.');
+          }
+          return;
+        }
         const data = (await response.json()) as StatusResponse;
         setStatus(data.status);
         setStep(data.step);
+        setWarnings(
+          Array.isArray(data.warnings)
+            ? data.warnings.filter((item): item is string => typeof item === 'string')
+            : [],
+        );
         if (data.status === 'ready') router.refresh();
-        if (data.status === 'failed') setError('The scan failed. You were not charged.');
+        if (data.status === 'failed') setError(data.error ?? 'The scan failed. You were not charged.');
       } catch {
         // Transient network error: keep polling.
       }
@@ -72,7 +87,7 @@ export function ScanProgress({ project }: { project: ProjectProgress }) {
     return () => clearInterval(timer);
   }, [done, project.id, router]);
 
-  const current = step ? STAGES.findIndex((stage) => stage === step) : 0;
+  const current = step ? Math.max(0, STAGES.findIndex((stage) => stage === step)) : 0;
   const elapsedLabel = `${Math.floor(elapsed / 60)}:${String(elapsed % 60).padStart(2, '0')}`;
 
   return (
@@ -88,14 +103,28 @@ export function ScanProgress({ project }: { project: ProjectProgress }) {
           {elapsedLabel} elapsed · You can leave this page; the scan keeps running.
         </p>
 
+        {warnings.length ? (
+          <ul className="space-y-1 text-sm text-amber-600">
+            {warnings.map((warning) => (
+              <li key={warning}>{warning}</li>
+            ))}
+          </ul>
+        ) : null}
+
         <ol className="space-y-3" aria-live="polite">
           {STAGES.map((stage, index) => {
             const state =
-              status === 'ready' || index < current
-                ? 'done'
-                : index === current
-                  ? 'current'
-                  : 'upcoming';
+              status === 'failed'
+                ? index < current
+                  ? 'done'
+                  : 'upcoming'
+                : index < current
+                  ? 'done'
+                  : index === current
+                    ? status === 'ready'
+                      ? 'done'
+                      : 'current'
+                    : 'upcoming';
             return (
               <li
                 key={stage}

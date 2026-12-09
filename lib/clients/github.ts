@@ -10,7 +10,7 @@ export interface RepoFile {
 }
 
 const SKIP_PATH =
-  /(^|\/)(node_modules|\.next|dist|build|coverage|vendor|\.git)\/|(^|\/)\.[^/]+(\/|$)|(^|\/)(license|licence|copying|changelog|contributing|code_of_conduct)(\.[a-z]+)?$|(^|\/)(package-lock\.json|yarn\.lock|pnpm-lock\.yaml|bun\.lockb?)$|\.(lock|lockb|map|min\.js|min\.css)$|\.(env|pem|key|p12|pfx|crt|cer)(\.|$)|\.(png|jpe?g|gif|svg|ico|webp|mp4|mp3|pdf|zip|tar|gz|woff2?|ttf|eot)$/i;
+  /(^|\/)(node_modules|\.next|dist|build|coverage|vendor|\.git)\/|(^|\/)(credentials?|secrets?)(\/|$)|(^|\/)id_(rsa|dsa|ecdsa|ed25519)(\.|$)|(^|\/)\.[^/]+(\/|$)|(^|\/)(license|licence|copying|changelog|contributing|code_of_conduct)(\.[a-z]+)?$|(^|\/)(package-lock\.json|yarn\.lock|pnpm-lock\.yaml|bun\.lockb?)$|\.(lock|lockb|map|min\.js|min\.css)$|\.(env|pem|key|p12|pfx|crt|cer)(\.|$)|\.(png|jpe?g|gif|svg|ico|webp|mp4|mp3|pdf|zip|tar|gz|woff2?|ttf|eot)$/i;
 
 const PATH_SCORES: [RegExp, number][] = [
   [/^readme(\.(md|mdx|txt))?$/i, 100],
@@ -65,7 +65,7 @@ function client(token: string | null) {
 export async function listRepoTree(
   token: string | null,
   repo: string,
-): Promise<{ paths: string[]; defaultBranch: string }> {
+): Promise<{ paths: string[]; defaultBranch: string; truncated: boolean }> {
   const { owner, name } = parseRepo(repo);
   const octokit = client(token);
   try {
@@ -76,10 +76,22 @@ export async function listRepoTree(
       tree_sha: meta.default_branch,
       recursive: 'true',
     });
-    const paths = tree.tree
-      .filter((entry) => entry.type === 'blob' && entry.path && (entry.size ?? 0) <= 300_000)
+    const allPaths = tree.tree
+      .filter(
+        (entry) =>
+          entry.type === 'blob' &&
+          entry.path &&
+          (entry.size ?? 0) <= LIMITS.MAX_REPO_CONTEXT_CHARS,
+      )
       .map((entry) => entry.path as string);
-    return { paths, defaultBranch: meta.default_branch };
+    // Safety cap on the Inngest step payload; selection only needs the top files.
+    const maxTreePaths = 5_000;
+    const paths = allPaths.slice(0, maxTreePaths);
+    return {
+      paths,
+      defaultBranch: meta.default_branch,
+      truncated: Boolean(tree.truncated) || allPaths.length > paths.length,
+    };
   } catch (error) {
     if (isAuthError(error)) throw new GitHubAuthError('GitHub token expired');
     throw error;

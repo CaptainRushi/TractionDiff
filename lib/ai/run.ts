@@ -1,5 +1,6 @@
-import { generateText, Output } from 'ai';
-import type { z } from 'zod';
+import { generateText, NoObjectGeneratedError, Output } from 'ai';
+import { ZodError, type z } from 'zod';
+import { truncate } from '@/lib/utils/text';
 import { languageModel } from './models';
 
 export async function runStructured<SCHEMA extends z.ZodType>(args: {
@@ -21,10 +22,18 @@ export async function runStructured<SCHEMA extends z.ZodType>(args: {
 
   try {
     return await call(args.prompt);
-  } catch {
-    // One repair retry, per docs/05.
+  } catch (error) {
+    // One repair retry, only for a schema/output mismatch (docs/05).
+    const repairable =
+      NoObjectGeneratedError.isInstance(error) || error instanceof ZodError;
+    if (!repairable) throw error;
+
+    const previous =
+      NoObjectGeneratedError.isInstance(error) && error.text
+        ? truncate(error.text, 4_000)
+        : '';
     return await call(
-      `${args.prompt}\n\nYour previous answer did not match the required schema. Return a valid object only, with every required field.`,
+      `${args.prompt}\n\nYour previous answer did not match the required schema. Return a valid object only, with every required field.${previous ? `\n\nPrevious answer:\n${previous}` : ''}`,
     );
   }
 }

@@ -1,3 +1,5 @@
+import { LIMITS } from '@/lib/config/limits';
+import { truncate } from '@/lib/utils/text';
 import Firecrawl from 'firecrawl';
 
 export class FirecrawlQuotaError extends Error {}
@@ -19,7 +21,7 @@ function isQuotaError(error: unknown): boolean {
 
 export async function mapSite(url: string): Promise<string[]> {
   try {
-    const data = await client().map(url, { limit: 100 });
+    const data = await client().map(url);
     return data.links.map((link) => link.url);
   } catch (error) {
     if (isQuotaError(error)) throw new FirecrawlQuotaError('Firecrawl quota or rate limit');
@@ -34,7 +36,7 @@ export async function scrapePages(
   const results = await Promise.allSettled(
     urls.map(async (url) => {
       const document = await client().scrape(url, { formats: ['markdown'] });
-      return { url, markdown: document.markdown ?? '' };
+      return { url, markdown: truncate(document.markdown ?? '', LIMITS.MAX_WEB_PAGE_CHARS) };
     }),
   );
 

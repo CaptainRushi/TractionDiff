@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { LIMITS } from '@/lib/config/limits';
 
 export const FeatureInventorySchema = z.object({
   product_summary: z
@@ -30,7 +31,7 @@ export const FeatureInventorySchema = z.object({
       }),
     )
     .length(3),
-  radar_keywords: z.array(z.string()).min(8).max(12),
+  radar_keywords: z.array(z.string()).min(8).max(LIMITS.MAX_RADAR_KEYWORDS),
 });
 
 export type FeatureInventory = z.infer<typeof FeatureInventorySchema>;

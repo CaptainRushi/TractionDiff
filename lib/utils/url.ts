@@ -15,8 +15,10 @@ export function isPrivateAddress(address: string): boolean {
       (a === 169 && b === 254) ||
       (a === 172 && b >= 16 && b <= 31) ||
       (a === 192 && b === 168) ||
+      (a === 192 && b === 0) ||
+      (a === 198 && (b === 18 || b === 19 || b === 51)) ||
+      (a === 203 && b === 0) ||
       (a === 100 && b >= 64 && b <= 127) ||
-      (a === 198 && (b === 18 || b === 19)) ||
       a >= 224
     );
   }
@@ -25,7 +27,22 @@ export function isPrivateAddress(address: string): boolean {
     if (lower === '::' || lower === '::1') return true;
     if (/^fe[89ab]/.test(lower)) return true; // link-local
     if (/^f[cd]/.test(lower)) return true; // unique local
-    if (lower.startsWith('::ffff:')) return isPrivateAddress(lower.slice(7));
+    if (/^ff/.test(lower)) return true; // multicast
+    if (/^2001:db8:/.test(lower)) return true; // documentation
+
+    const embedded = lower.match(/(\d+\.\d+\.\d+\.\d+)$/);
+    if (embedded) return isPrivateAddress(embedded[1]);
+
+    if (lower.startsWith('2002:')) {
+      // 6to4 embeds the IPv4 address in the next two hextets.
+      const [, first = '', second = ''] = lower.split(':');
+      if (/^[0-9a-f]{1,4}$/.test(first) && /^[0-9a-f]{1,4}$/.test(second)) {
+        const a = parseInt(first, 16);
+        const b = parseInt(second, 16);
+        return isPrivateAddress(`${a >> 8}.${a & 255}.${b >> 8}.${b & 255}`);
+      }
+      return true;
+    }
     return false;
   }
   return true;
@@ -81,6 +98,7 @@ export function rankPages(urls: string[], baseUrl: string, limit = 5): string[] 
       continue;
     }
     if (url.protocol !== 'http:' && url.protocol !== 'https:') continue;
+    if (url.username || url.password) continue;
     if (url.hostname !== base.hostname) continue;
     if (/\.(pdf|png|jpe?g|gif|svg|webp|zip|mp4|xml|json|txt|ico)$/i.test(url.pathname)) continue;
 

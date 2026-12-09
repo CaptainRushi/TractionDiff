@@ -7,13 +7,14 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { LIMITS } from '@/lib/config/limits';
 import { createProject } from './actions';
 
 const errors: Record<string, string> = {
   SOURCE_REQUIRED: 'Add a URL, a GitHub repo, or both.',
   INVALID_URL: 'That URL is not a public http(s) address.',
   INVALID_REPO: 'Repo must look like owner/name.',
-  RATE_LIMITED: 'Three scans per day is the limit. Try again tomorrow.',
+  RATE_LIMITED: `Three scans per day is the limit (${LIMITS.SCANS_PER_USER_PER_DAY}). Try again tomorrow.`,
   INVALID_INPUT: 'Check the fields and try again.',
 };
 
@@ -90,7 +91,7 @@ export default async function NewProjectPage({
             </div>
             <Button type="submit">Analyse my product</Button>
             <p className="text-xs text-zinc-500">
-              Usually 60–120 seconds. You can leave; we will email you.
+              Usually 60–120 seconds. You can leave this page; the scan keeps running.
             </p>
           </form>
         </CardContent>

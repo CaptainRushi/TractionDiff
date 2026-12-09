@@ -20,7 +20,7 @@ export async function GET(request: NextRequest) {
   // RLS scopes this to the signed-in user.
   const { data: project, error } = await supabase
     .from('projects')
-    .select('scan_status, scan_step, scan_warnings, clarity_score')
+    .select('scan_status, scan_step, scan_error, scan_warnings, clarity_score')
     .eq('id', projectId.data)
     .single();
   if (error || !project) return Response.json({ error: 'NOT_FOUND' }, { status: 404 });
@@ -34,6 +34,7 @@ export async function GET(request: NextRequest) {
     {
       status: project.scan_status,
       step: project.scan_step,
+      error: project.scan_error,
       warnings: project.scan_warnings,
       clarityScore: project.clarity_score,
       signalCount: count ?? 0,

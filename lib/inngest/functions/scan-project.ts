@@ -8,8 +8,8 @@ import { fetchRepoFiles, GitHubAuthError, listRepoTree, selectRepoFiles } from '
 import { LIMITS } from '@/lib/config/limits';
 import { inngest } from '@/lib/inngest/client';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { estimateTokens, truncate } from '@/lib/utils/text';
-import { rankPages } from '@/lib/utils/url';
+import { estimateTokens, redactSecrets, truncate } from '@/lib/utils/text';
+import { isPublicHttpUrl, rankPages } from '@/lib/utils/url';
 
 const ScanRequestedSchema = z.object({
   projectId: z.string().uuid(),
@@ -35,10 +35,11 @@ async function logEvent(
 }
 
 async function setProject(projectId: string, patch: Record<string, unknown>) {
-  await createAdminClient()
+  const { error } = await createAdminClient()
     .from('projects')
     .update({ ...patch, updated_at: new Date().toISOString() })
     .eq('id', projectId);
+  if (error) throw new Error(error.message);
 }
 
 export const scanProject = inngest.createFunction(
@@ -49,6 +50,20 @@ export const scanProject = inngest.createFunction(
     idempotency: 'event.data.projectId',
     concurrency: [{ limit: 3, key: 'event.data.userId' }, { limit: 10 }],
     retries: 2,
+    onFailure: async ({ event }) => {
+      const projectId = (event.data as { projectId?: unknown } | undefined)?.projectId;
+      if (typeof projectId !== 'string') return;
+      // Runs even when the run is killed at maxRuntime, so no project stays "scanning".
+      await createAdminClient()
+        .from('projects')
+        .update({
+          scan_status: 'failed',
+          scan_step: null,
+          scan_error: 'The scan was stopped before it finished. You were not charged.',
+          scan_completed_at: new Date().toISOString(),
+        })
+        .eq('id', projectId);
+    },
   },
   async ({ event, step }) => {
     const input = ScanRequestedSchema.parse(event.data);
@@ -79,8 +94,13 @@ export const scanProject = inngest.createFunction(
 
       const repoTree = await step.run(
         'repo.tree',
-        async (): Promise<{ paths: string[]; defaultBranch: string | null; warning: string | null }> => {
-        if (!project.github_repo) return { paths: [], defaultBranch: null, warning: null };
+        async (): Promise<{
+          paths: string[];
+          defaultBranch: string | null;
+          warning: string | null;
+          truncated: boolean;
+        }> => {
+        if (!project.github_repo) return { paths: [], defaultBranch: null, warning: null, truncated: false };
         const started = Date.now();
         const admin = createAdminClient();
         const { data: integration } = await admin
@@ -104,10 +124,13 @@ export const scanProject = inngest.createFunction(
               .eq('user_id', input.userId);
           }
           await logEvent(projectId, 'repo.tree', 'warn', Date.now() - started, warning);
-          return { paths: [], defaultBranch: null, warning };
+          return { paths: [], defaultBranch: null, warning, truncated: false };
         }
       });
       if (repoTree.warning) warnings.push(repoTree.warning);
+      if (repoTree.truncated) {
+        warnings.push('GitHub returned a truncated file tree; scanned part of the repo.');
+      }
 
       const selectedPaths = await step.run('repo.select', async () => {
         if (!project.github_repo || repoTree.paths.length === 0) return [];
@@ -136,7 +159,10 @@ export const scanProject = inngest.createFunction(
             ...(readme ? [`### README\n${readme}`] : []),
             ...files.map((file) => `### ${file.path}\n${file.content}`),
           ];
-          const context = truncate(parts.join('\n\n'), LIMITS.MAX_REPO_CONTEXT_CHARS);
+          const context = truncate(
+            redactSecrets(parts.join('\n\n')),
+            LIMITS.MAX_REPO_CONTEXT_CHARS,
+          );
           await logEvent(
             projectId,
             'repo.fetch',
@@ -165,12 +191,19 @@ export const scanProject = inngest.createFunction(
         'web.map',
         async (): Promise<{ urls: string[]; warning: string | null }> => {
         if (!project.live_url) return { urls: [], warning: null };
+        if (!(await isPublicHttpUrl(project.live_url))) {
+          return { urls: [], warning: 'That URL is not a public address; skipped the site.' };
+        }
         const started = Date.now();
         try {
           const urls = await mapSite(project.live_url);
           const ranked = rankPages(urls, project.live_url, LIMITS.MAX_WEB_PAGES);
-          await logEvent(projectId, 'web.map', 'ok', Date.now() - started, `${urls.length} found, ${ranked.length} ranked`);
-          return { urls: ranked, warning: null };
+          const safe: string[] = [];
+          for (const url of ranked) {
+            if (await isPublicHttpUrl(url)) safe.push(url);
+          }
+          await logEvent(projectId, 'web.map', 'ok', Date.now() - started, `${urls.length} found, ${safe.length} ranked`);
+          return { urls: safe, warning: null };
         } catch (error) {
           const warning =
             error instanceof FirecrawlQuotaError
@@ -184,11 +217,17 @@ export const scanProject = inngest.createFunction(
 
       const webContext = await step.run('web.scrape', async () => {
         if (webMap.urls.length === 0) return '';
+        // Re-validate right before the fetch: DNS may have changed since creation.
+        const safe: string[] = [];
+        for (const url of webMap.urls) {
+          if (await isPublicHttpUrl(url)) safe.push(url);
+        }
+        if (safe.length === 0) return '';
         const started = Date.now();
         try {
-          const pages = await scrapePages(webMap.urls);
+          const pages = await scrapePages(safe);
           const context = truncate(
-            pages.map((page) => `### ${page.url}\n${page.markdown}`).join('\n\n'),
+            redactSecrets(pages.map((page) => `### ${page.url}\n${page.markdown}`).join('\n\n')),
             LIMITS.MAX_WEB_CONTEXT_CHARS,
           );
           await logEvent(
@@ -256,7 +295,9 @@ export const scanProject = inngest.createFunction(
           .from('projects')
           .update({
             product_summary: inventory.product_summary,
-            price_point: inventory.price_point === 'unknown' ? null : inventory.price_point,
+            price_point:
+              project.price_point ??
+              (inventory.price_point === 'unknown' ? null : inventory.price_point),
             micro_icps: inventory.micro_icps,
             radar_keywords: inventory.radar_keywords,
             scan_warnings: warnings,
@@ -271,6 +312,7 @@ export const scanProject = inngest.createFunction(
         await setProject(projectId, {
           scan_status: 'ready',
           scan_step: null,
+          scan_error: null,
           scan_completed_at: new Date().toISOString(),
         });
         await logEvent(projectId, 'scan.finish', 'ok');

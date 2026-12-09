@@ -153,3 +153,10 @@ Commands run: typecheck, lint, build, `npm test` (24 tests), real-repo smoke via
 Real integrations tested: GitHub public repo only. AI, Firecrawl and Inngest not run (B-002).
 Known failures: none in code; full pipeline unverified.
 Next command: full scan once keys exist.
+
+### Session 2026-12-09 (Phase 2 review)
+Completed: independent agent review of Phase 2; fixed the real findings.
+Fixed: re-validate URL before Firecrawl map/scrape and reject credential URLs (H1); redact secret patterns and skip credentials/secrets dirs before model submission (H2); escape `</untrusted_source>` in wrapped sources (M1); repair retry only on schema errors and include the previous answer (M2); cap repo tree payload and surface GitHub truncation (M3); `onFailure` marks the project failed even after a hard kill (M4); user price point no longer overwritten (M6); per-page truncation, `MAX_RADAR_KEYWORDS` and blob-size cap from limits (M7); status-write errors throw, failed UI stops pulsing/timer, polling stops on 401/404, real `scan_error` and warnings surfaced, `truncate` never exceeds budget, reserved/multicast address coverage, rate-limit copy from limits, no false email promise, `scan_error` cleared on success (L2–L9, L12–L13).
+Accepted: L1 (Inngest v4 idempotency has no period option), L10 (`source_ref` is display-only; Phase 3 must never fetch it automatically), L11 (rate-limit race; abuse control only).
+Commands run: typecheck, lint, build, `npm test` (34 tests).
+Known failures: still B-002 (no full scan without keys).

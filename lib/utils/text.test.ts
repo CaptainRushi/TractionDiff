@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { truncate } from './text';
+import { redactSecrets, truncate } from './text';
 
 describe('truncate', () => {
   it('keeps short text unchanged', () => {
@@ -12,7 +12,34 @@ describe('truncate', () => {
     expect(result.endsWith('…[truncated]')).toBe(true);
   });
 
-  it('returns empty for a zero budget', () => {
+  it('never exceeds a budget smaller than the marker', () => {
+    expect(truncate('x'.repeat(500), 3)).toBe('xxx');
     expect(truncate('hello', 0)).toBe('');
   });
 });
+
+describe('redactSecrets', () => {
+  it('removes common key shapes', () => {
+    const openai = `sk-${'a'.repeat(24)}`;
+    const github = `ghp_${'b'.repeat(24)}`;
+    const aws = 'AKIAABCDEFGHIJKLMNOP';
+    const text = redactSecrets(`a ${openai} b ${github} c ${aws}`);
+    expect(text).not.toContain(openai);
+    expect(text).not.toContain(github);
+    expect(text).not.toContain(aws);
+    expect(text).toContain('[REDACTED SECRET]');
+  });
+
+  it('removes private key blocks and assignment values', () => {
+    const pem = '-----BEGIN RSA PRIVATE KEY-----\nabc\n-----END RSA PRIVATE KEY-----';
+    expect(redactSecrets(pem)).toBe('[REDACTED PRIVATE KEY]');
+    expect(redactSecrets('api_key = "abcdefgh1234"')).toBe('api_key = "[REDACTED]"');
+  });
+
+  it('leaves ordinary prose alone', () => {
+    expect(redactSecrets('The token bucket limits requests.')).toBe(
+      'The token bucket limits requests.',
+    );
+  });
+});
+
