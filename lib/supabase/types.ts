@@ -69,6 +69,7 @@ export type Database = {
           rewritten_bullets: Json;
           psychological_angle: string | null;
           clarity_score: number | null;
+          score_breakdown: Json;
           created_at: string;
         },
         'project_id' | 'source_type' | 'rewritten_hero' | 'rewritten_subheadline'

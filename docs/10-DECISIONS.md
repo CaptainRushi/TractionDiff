@@ -83,6 +83,13 @@
 **Reason:** RLS alone leaves a user's own token row reachable from the browser via PostgREST, `waitlist` holds emails, and without a refresh step sessions expire silently. These contradict `docs/12-SECURITY.md` otherwise.
 **Trade-off:** `docs/03-DATA-MODEL.md` is no longer byte-identical to the migrations; the differences are marked in the SQL and here. A user can still overwrite their own token via the RPC (self-inflicted only; it cannot be read back).
 
+## ADR-013 — Store the copy score breakdown
+
+**Status:** Accepted
+**Decision:** Add `copy_audits.score_breakdown jsonb` in migration `0004_copy_score_breakdown.sql`.
+**Reason:** The Copy tab must show the per-component breakdown, and `docs/03-DATA-MODEL.md` has no column for it.
+**Trade-off:** The data model is now four migrations instead of the documented three; run `0004` with the others.
+
 ## Future decision backlog
 
 - Replace OAuth app with a GitHub App for short-lived installation tokens.

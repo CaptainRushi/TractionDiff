@@ -1,14 +1,16 @@
 import { z } from 'zod';
 import { MODELS } from '@/lib/ai/models';
 import { buildExtractPrompt, EXTRACT_SYSTEM } from '@/lib/ai/prompts/extract-features';
+import { buildCopyPrompt, COPY_SYSTEM } from '@/lib/ai/prompts/rewrite-copy';
 import { runStructured } from '@/lib/ai/run';
-import { FeatureInventorySchema } from '@/lib/ai/schemas';
+import { CopyAuditSchema, FeatureInventorySchema } from '@/lib/ai/schemas';
+import { flagJargon } from '@/lib/config/jargon';
 import { FirecrawlQuotaError, mapSite, scrapePages } from '@/lib/clients/firecrawl';
 import { fetchRepoFiles, GitHubAuthError, listRepoTree, selectRepoFiles } from '@/lib/clients/github';
 import { LIMITS } from '@/lib/config/limits';
 import { inngest } from '@/lib/inngest/client';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { estimateTokens, redactSecrets, truncate } from '@/lib/utils/text';
+import { estimateTokens, deriveHeroCopy, redactSecrets, truncate } from '@/lib/utils/text';
 import { isPublicHttpUrl, rankPages } from '@/lib/utils/url';
 
 const ScanRequestedSchema = z.object({
@@ -308,12 +310,87 @@ export const scanProject = inngest.createFunction(
         await logEvent(projectId, 'persist.extract', 'ok', Date.now() - started, `${inventory.features.length} rows`);
       });
 
+      const copyResult = await step.run('ai.copy', async () => {
+        const started = Date.now();
+        await setProject(projectId, { scan_step: 'Rewriting the landing message' });
+        const original = deriveHeroCopy(webContext, repoContext);
+
+        let output;
+        try {
+          output = await runStructured({
+            modelId: MODELS.copy(),
+            schema: CopyAuditSchema,
+            system: COPY_SYSTEM,
+            prompt: buildCopyPrompt({
+              productName: project.name,
+              originalHero: original.hero ?? project.name,
+              originalSubheadline: original.subheadline,
+              differentiatorOutcomes: inventory.features
+                .filter((feature) => feature.category === 'differentiator')
+                .map((feature) => feature.buyer_outcome),
+              topIcp: inventory.micro_icps[0]?.job_title ?? null,
+            }),
+          });
+        } catch {
+          await logEvent(
+            projectId,
+            'ai.copy',
+            'warn',
+            Date.now() - started,
+            'Copy audit failed; feature report kept.',
+          );
+          return { warning: 'Copy audit failed; the feature report is still usable.' };
+        }
+
+        const admin = createAdminClient();
+        const sourceType = webContext ? 'landing_page' : 'readme';
+        const { error: copyError } = await admin.from('copy_audits').upsert(
+          {
+            project_id: projectId,
+            source_type: sourceType,
+            original_hero: output.original_hero,
+            original_subheadline: output.original_subheadline,
+            jargon_flags: output.jargon_flags,
+            rewritten_hero: output.rewritten_hero,
+            rewritten_subheadline: output.rewritten_subheadline,
+            rewritten_bullets: output.rewritten_bullets,
+            psychological_angle: output.psychological_angle,
+            clarity_score: output.clarity_score,
+            score_breakdown: output.score_breakdown,
+          },
+          { onConflict: 'project_id,source_type' },
+        );
+        if (copyError) throw new Error(copyError.message);
+
+        const { error: scoreError } = await admin
+          .from('projects')
+          .update({ clarity_score: output.clarity_score })
+          .eq('id', projectId);
+        if (scoreError) throw new Error(scoreError.message);
+
+        const banned = flagJargon(
+          [output.rewritten_hero, output.rewritten_subheadline, ...output.rewritten_bullets].join(' '),
+        );
+        await logEvent(
+          projectId,
+          'ai.copy',
+          'ok',
+          Date.now() - started,
+          `score ${output.clarity_score}${banned.length ? `, banned terms: ${banned.join(', ')}` : ''}`,
+        );
+        return {
+          warning: banned.length ? `Rewrite still uses: ${banned.join(', ')}` : null,
+        };
+      });
+      if (copyResult.warning) warnings.push(copyResult.warning);
+
       await step.run('scan.finish', async () => {
         await setProject(projectId, {
           scan_status: 'ready',
           scan_step: null,
           scan_error: null,
           scan_completed_at: new Date().toISOString(),
+          scan_warnings: warnings,
         });
         await logEvent(projectId, 'scan.finish', 'ok');
       });

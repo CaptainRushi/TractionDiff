@@ -32,3 +32,36 @@ export function truncate(text: string, maxChars: number): string {
 export function estimateTokens(text: string): number {
   return Math.ceil(text.length / 4);
 }
+
+function firstHeading(lines: string[]): { hero: string | null; subheadline: string | null } {
+  const heroIndex = lines.findIndex((line) => /^#{1,2}\s+\S/.test(line));
+  const hero =
+    heroIndex >= 0 ? lines[heroIndex].replace(/^#{1,2}\s+/, '').trim() : (lines[0] ?? '');
+  if (!hero) return { hero: null, subheadline: null };
+  const sub =
+    lines
+      .slice(heroIndex + 1)
+      .find((line) => !line.startsWith('#') && !line.startsWith('![') && line.length >= 20) ?? null;
+  return { hero: hero.slice(0, 200), subheadline: sub ? sub.slice(0, 300) : null };
+}
+
+// Original hero/subheadline from already-fetched context: homepage first, README fallback.
+export function deriveHeroCopy(
+  webContext: string,
+  repoContext: string,
+): { hero: string | null; subheadline: string | null } {
+  const firstWebPage = webContext.split(/\n\n(?=### )/)[0] ?? '';
+  const webBody = firstWebPage.replace(/^###\s+\S+\n/, '');
+  const readme = repoContext.match(/### README\n([\s\S]*?)(?=\n### |$)/)?.[1] ?? '';
+
+  for (const source of [webBody, readme]) {
+    const lines = source
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter(Boolean);
+    if (lines.length === 0) continue;
+    const result = firstHeading(lines);
+    if (result.hero) return result;
+  }
+  return { hero: null, subheadline: null };
+}

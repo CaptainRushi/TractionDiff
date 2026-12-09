@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { redactSecrets, truncate } from './text';
+import { deriveHeroCopy, redactSecrets, truncate } from './text';
 
 describe('truncate', () => {
   it('keeps short text unchanged', () => {
@@ -18,8 +18,7 @@ describe('truncate', () => {
   });
 });
 
-describe('redactSecrets', () => {
-  it('removes common key shapes', () => {
+describe('redactSecrets', () => {  it('removes common key shapes', () => {
     const openai = `sk-${'a'.repeat(24)}`;
     const github = `ghp_${'b'.repeat(24)}`;
     const aws = 'AKIAABCDEFGHIJKLMNOP';
@@ -40,6 +39,28 @@ describe('redactSecrets', () => {
     expect(redactSecrets('The token bucket limits requests.')).toBe(
       'The token bucket limits requests.',
     );
+  });
+});
+
+describe('deriveHeroCopy', () => {
+  it('prefers the first homepage heading and its first paragraph', () => {
+    const web = '### https://acme.dev/\n# Ship faster\nWe help founders find buyers.\n';
+    expect(deriveHeroCopy(web, '')).toEqual({
+      hero: 'Ship faster',
+      subheadline: 'We help founders find buyers.',
+    });
+  });
+
+  it('falls back to the README when there is no web context', () => {
+    const repo = '### README\n# ProofGate\nFind what buyers complain about.\n### src/x.ts\ncode';
+    expect(deriveHeroCopy('', repo)).toEqual({
+      hero: 'ProofGate',
+      subheadline: 'Find what buyers complain about.',
+    });
+  });
+
+  it('returns nulls when nothing is readable', () => {
+    expect(deriveHeroCopy('', '')).toEqual({ hero: null, subheadline: null });
   });
 });
 

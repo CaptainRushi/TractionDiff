@@ -50,7 +50,7 @@
 | Database/RLS | Migrations written | 2026-12-09 | `0001_init`, `0002_rls`, `0003_billing` + RLS; not run against a live DB yet |
 | GitHub auth | Implemented | 2026-12-09 | OAuth start, PKCE callback, server-side token capture, signout, protected `/app`; live sign-in not tested |
 | Scanner | Built, not run end-to-end | 2026-12-09 | Octokit tree/select/fetch, Firecrawl map/scrape with degradation, Inngest steps, `ai.extract`; real repo smoke passed (10 files fetched); needs AI + Firecrawl keys for a full scan |
-| Copy audit | Not started | — | — |
+| Copy audit | Built, not run end-to-end | 2026-12-09 | `ai.copy` step, `CopyAuditSchema`, jargon flags, report shell with Product/Copy tabs; needs AI keys for a real run |
 | Guardrails | Not started | — | — |
 | Radar | Not started | — | — |
 | Payment | Not started | — | — |
@@ -115,7 +115,7 @@ Owner:
 
 ## Next exact action
 
-Set `.env.local`, apply migrations, `npm run verify:rls`, then run one full scan with AI + Firecrawl keys (`npm run dev` + `npx inngest-cli dev`). After that, Phase 3 (copy audit and report).
+Set `.env.local`, apply migrations (`0001`–`0004`), `npm run verify:rls`, then run one full scan with AI + Firecrawl keys (`npm run dev` + `npx inngest-cli dev`). After that, Phase 4 (guardrails).
 
 ## Session handoff template
 
@@ -160,3 +160,11 @@ Fixed: re-validate URL before Firecrawl map/scrape and reject credential URLs (H
 Accepted: L1 (Inngest v4 idempotency has no period option), L10 (`source_ref` is display-only; Phase 3 must never fetch it automatically), L11 (rate-limit race; abuse control only).
 Commands run: typecheck, lint, build, `npm test` (34 tests).
 Known failures: still B-002 (no full scan without keys).
+
+### Session 2026-12-09 (Phase 3)
+Completed: `ai.copy` step, copy prompt and schema, jargon config, report shell with Product/Copy tabs.
+Files changed: `lib/ai/{schemas.ts,run.ts}` plus `prompts/{preamble,rewrite-copy}.ts`, `lib/config/jargon.ts`, `lib/utils/text.ts`, `lib/inngest/functions/scan-project.ts`, `supabase/migrations/0004_copy_score_breakdown.sql`, `lib/supabase/types.ts`, `app/app/p/[projectId]/page.tsx`, `_components/{copy-diff,feature-inventory,copy-button}.tsx`, tests.
+Commands run: typecheck, lint, build, `npm test` (42 tests).
+Real integrations tested: none (B-002 still blocks a full scan).
+Known failures: `0004` migration must be applied with the other three; report not viewed in a browser.
+Next command: full scan once keys exist, then Phase 4.

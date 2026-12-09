@@ -1,6 +1,20 @@
 import { z } from 'zod';
 import { LIMITS } from '@/lib/config/limits';
 
+export const MicroICPSchema = z.object({
+  job_title: z.string(),
+  daily_pain_trigger: z.string(),
+  where_they_hang_out: z.array(z.string()).max(5),
+  budget_band_usd_month: z.string(),
+  search_phrase: z.string(),
+});
+
+export const JargonFlagSchema = z.object({
+  term: z.string(),
+  why_it_fails: z.string(),
+  replacement: z.string(),
+});
+
 export const FeatureInventorySchema = z.object({
   product_summary: z
     .string()
@@ -20,18 +34,42 @@ export const FeatureInventorySchema = z.object({
     )
     .min(3)
     .max(25),
-  micro_icps: z
-    .array(
-      z.object({
-        job_title: z.string(),
-        daily_pain_trigger: z.string(),
-        where_they_hang_out: z.array(z.string()).max(5),
-        budget_band_usd_month: z.string(),
-        search_phrase: z.string(),
-      }),
-    )
-    .length(3),
+  micro_icps: z.array(MicroICPSchema).length(3),
   radar_keywords: z.array(z.string()).min(8).max(LIMITS.MAX_RADAR_KEYWORDS),
 });
 
 export type FeatureInventory = z.infer<typeof FeatureInventorySchema>;
+
+export const ScoreBreakdownSchema = z.object({
+  buyer_named: z.number().int().min(0).max(20),
+  pain_or_outcome: z.number().int().min(0).max(25),
+  understandable_mechanism: z.number().int().min(0).max(20),
+  specificity_or_proof: z.number().int().min(0).max(20),
+  no_jargon: z.number().int().min(0).max(15),
+});
+
+export const CopyAuditSchema = z
+  .object({
+    original_hero: z.string().nullable(),
+    original_subheadline: z.string().nullable(),
+    jargon_flags: z.array(JargonFlagSchema).max(15),
+    rewritten_hero: z.string().max(90),
+    rewritten_subheadline: z.string().max(220),
+    rewritten_bullets: z.array(z.string().max(180)).length(3),
+    psychological_angle: z.enum([
+      'loss_aversion',
+      'cost_of_inaction',
+      'common_enemy',
+      'specificity',
+    ]),
+    clarity_score: z.number().int().min(0).max(100),
+    score_breakdown: ScoreBreakdownSchema,
+  })
+  .refine(
+    (audit) =>
+      Object.values(audit.score_breakdown).reduce((sum, value) => sum + value, 0) ===
+      audit.clarity_score,
+    { message: 'clarity_score must equal the sum of score_breakdown', path: ['clarity_score'] },
+  );
+
+export type CopyAudit = z.infer<typeof CopyAuditSchema>;
