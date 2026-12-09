@@ -1,0 +1,81 @@
+import { Button } from '@/components/ui/button';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+
+const pricePoints = [
+  { value: 'free', label: 'Free' },
+  { value: 'under_20', label: 'Under $20' },
+  { value: '20_60', label: '$20–60' },
+  { value: '60_200', label: '$60–200' },
+  { value: 'enterprise', label: 'Enterprise' },
+];
+
+export default function NewProjectPage() {
+  return (
+    <div className="mx-auto max-w-xl space-y-6">
+      <div>
+        <h1 className="text-2xl font-semibold text-zinc-900 dark:text-zinc-50">Analyse my product</h1>
+        <p className="text-sm text-zinc-600 dark:text-zinc-400">
+          Connect a repo, a URL, or both. The scan pipeline lands in Phase 2.
+        </p>
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Sources</CardTitle>
+          <CardDescription>At least one source is required.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form className="space-y-4">
+            <div className="space-y-2">
+              <label htmlFor="name" className="text-sm font-medium">
+                Product name <span className="text-zinc-500">(optional)</span>
+              </label>
+              <Input id="name" name="name" placeholder="ProofGate" />
+            </div>
+            <div className="space-y-2">
+              <label htmlFor="liveUrl" className="text-sm font-medium">
+                Live URL <span className="text-zinc-500">(optional)</span>
+              </label>
+              <Input id="liveUrl" name="liveUrl" type="url" placeholder="https://yourproduct.com" />
+            </div>
+            <div className="space-y-2">
+              <label htmlFor="githubRepo" className="text-sm font-medium">
+                GitHub repo <span className="text-zinc-500">(optional)</span>
+              </label>
+              <Input id="githubRepo" name="githubRepo" placeholder="owner/name" />
+            </div>
+            <div className="space-y-2">
+              <label htmlFor="pricePoint" className="text-sm font-medium">
+                Price point
+              </label>
+              <select
+                id="pricePoint"
+                name="pricePoint"
+                className="border-input h-9 w-full rounded-md border bg-transparent px-3 text-sm shadow-xs"
+              >
+                {pricePoints.map((point) => (
+                  <option key={point.value} value={point.value}>
+                    {point.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <Button type="button" disabled>
+              Analyse my product
+            </Button>
+            <p className="text-xs text-zinc-500">
+              Usually 60–120 seconds. You can leave; we will email you.
+            </p>
+          </form>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

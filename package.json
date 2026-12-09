@@ -9,6 +9,7 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "check:env": "node scripts/check-env.ts",
+    "verify:rls": "node scripts/verify-rls.ts",
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {

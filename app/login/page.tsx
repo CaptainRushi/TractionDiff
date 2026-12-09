@@ -1,0 +1,61 @@
+import { redirect } from 'next/navigation';
+import { Button } from '@/components/ui/button';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import { createClient } from '@/lib/supabase/server';
+import { signInWithGitHub } from './actions';
+
+// Session lookup is request-bound: allow a blocking route.
+export const instant = false;
+
+const errors: Record<string, string> = {
+  oauth_start_failed: 'Could not start GitHub sign-in. Try again.',
+  auth_callback_failed: 'GitHub sign-in failed or was cancelled. Try again.',
+};
+
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string }>;
+}) {
+  const { error } = await searchParams;
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (user) redirect('/app');
+
+  return (
+    <main className="flex min-h-screen items-center justify-center bg-zinc-50 px-6 dark:bg-zinc-950">
+      <Card className="w-full max-w-md">
+        <CardHeader>
+          <CardTitle>Sign in to ProofGate</CardTitle>
+          <CardDescription>
+            Use GitHub. We request read-only repo access so a scan can read
+            your code; nothing is ever written back.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {error ? (
+            <p role="alert" className="text-sm text-red-600">
+              {errors[error] ?? 'Sign-in failed. Try again.'}
+            </p>
+          ) : null}
+          <form action={signInWithGitHub}>
+            <Button type="submit" className="w-full">
+              Continue with GitHub
+            </Button>
+          </form>
+          <p className="text-xs text-zinc-500">
+            Read-only access. You can delete your data from the account page.
+          </p>
+        </CardContent>
+      </Card>
+    </main>
+  );
+}
