@@ -1,0 +1,94 @@
+## Setup order
+
+### 1. Supabase
+
+1. Create a project.
+2. Run the three migrations.
+3. Turn on GitHub under Authentication → Providers.
+4. Add the GitHub OAuth Client ID and secret.
+5. Copy Supabase's provider callback URL into the GitHub OAuth app. It looks like `https://<project-ref>.supabase.co/auth/v1/callback` [18].
+6. Add `http://localhost:3000/auth/callback` and the production equivalent to Supabase's redirect allow-list.
+7. Copy project URL, anon key and service-role key.
+8. Never prefix the service-role key with `NEXT_PUBLIC_`.
+
+### 2. GitHub OAuth app
+
+Development:
+- Homepage: `http://localhost:3000`
+- Authorisation callback: the **Supabase callback**, not the app callback.
+- The app callback is handled after Supabase completes the provider flow.
+
+For private repositories, GitHub OAuth may require broad `repo` scope. This is a real trust cost. For the first dogfood users, prefer public repos or URL-only scans. Migrate to a GitHub App after validation.
+
+### 3. Inngest
+
+Local:
+- Set `INNGEST_DEV=1`.
+- Start app: `npm run dev`.
+- Start development server: `npx inngest-cli@latest dev`.
+- Verify functions appear at `http://localhost:8288`.
+
+Production:
+- Create an app in Inngest.
+- Set event and signing keys in Vercel.
+- Deploy, then sync the production endpoint.
+- Verify `maxDuration = 300` on `/api/inngest`.
+
+### 4. Firecrawl
+
+- Create an API key.
+- Free tier supplies 1,000 credits per month without a card [16].
+- One full URL scan consumes approximately six credits: one Map call plus five pages.
+- Do not enable JSON extraction in v0.1 because it adds credit cost; scrape markdown and use the model schema.
+
+### 5. Serper
+
+- Create a key.
+- Validate the exact request format against the current API documentation or SDK types.
+- Use `tbs=qdr:w`, `num=10`, and explicit `site:` filters.
+- Set a request timeout and treat quota errors as a recoverable radar failure.
+
+### 6. AI provider
+
+Configure three model aliases, not model names scattered through code:
+- `AI_EXTRACT_MODEL`
+- `AI_COPY_MODEL`
+- `AI_CHEAP_MODEL`
+
+Run a one-object structured-output smoke test before the scan pipeline. The current AI SDK path is `generateText` with `Output.object({ schema })` [14].
+
+### 7. Resend
+
+- Verify a sending domain before production.
+- Development may use the provider's test sender.
+- Emails: audit ready, payment receipt only.
+- Never put repo contents, scraped copy or radar DMs in email.
+
+### 8. Payments
+
+Select the provider actually available to the business. Required features:
+- Hosted one-time checkout.
+- Custom metadata containing `user_id` and `project_id`.
+- Signed webhook.
+- Test mode.
+- Refund support.
+
+Create one product: `ProofGate Validation Pass`, $29 USD, one-time.
+
+### 9. Vercel
+
+1. Import the GitHub repository.
+2. Add all environment variables separately for Preview and Production.
+3. Never use test payment keys in Production.
+4. Add the custom domain.
+5. Redeploy after changing server-side environment values.
+6. Run the production smoke test with a new user, not the developer account.
+
+## Environment verification script
+
+Create `scripts/check-env.ts`. It checks that required keys exist and prints only names, never values. It should distinguish:
+- Required at build time.
+- Required at runtime.
+- Optional degradation keys.
+
+The application may boot without Firecrawl/Serper in development, but production readiness fails without them.

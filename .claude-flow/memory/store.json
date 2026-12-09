@@ -1,0 +1,455 @@
+{
+  "entries": {
+    "cmd-1796797453066": {
+      "key": "cmd-1796797453066",
+      "value": "{\"command\":\"git init && git remote add origin https://github.com/CaptainRushi/TractionDiff.git && git remote -v\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-09T06:24:13.066Z",
+      "lastAccessed": "2026-12-09T06:24:13.066Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-08T06:24:13.066Z"
+    },
+    "cmd-1796797575517": {
+      "key": "cmd-1796797575517",
+      "value": "{\"command\":\"node -v && npm -v 2>&1 | tail -2\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-09T06:26:15.517Z",
+      "lastAccessed": "2026-12-09T06:26:15.517Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-08T06:26:15.517Z"
+    },
+    "cmd-1796797602857": {
+      "key": "cmd-1796797602857",
+      "value": "{\"command\":\"npm create next-app@latest . --ts --tailwind --eslint --app --src-dir=false --import-alias=\\\"@/*\\\" --turbopack --yes 2>&1 | tail -20\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-09T06:26:42.857Z",
+      "lastAccessed": "2026-12-09T06:26:42.857Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-08T06:26:42.857Z"
+    },
+    "cmd-1796797664864": {
+      "key": "cmd-1796797664864",
+      "value": "{\"command\":\"mkdir -p /tmp/pg && cd /tmp/pg && npm create next-app@latest proofgate --ts --tailwind --eslint --app --src-dir=false --import-alias=\\\"@/*\\\" --turbopack --yes 2>&1 | tail -15\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-09T06:27:44.864Z",
+      "lastAccessed": "2026-12-09T06:27:44.864Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-08T06:27:44.864Z"
+    },
+    "cmd-1796797829933": {
+      "key": "cmd-1796797829933",
+      "value": "{\"command\":\"cd /tmp/pg && printf '1\\\\n' | npm create next-app@latest proofgate --ts --tailwind --eslint --app --src-dir=false --import-alias=\\\"@/*\\\" --turbopack --yes 2>&1 | tail -15\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-09T06:30:29.933Z",
+      "lastAccessed": "2026-12-09T06:30:29.933Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-08T06:30:29.933Z"
+    },
+    "cmd-1796797947069": {
+      "key": "cmd-1796797947069",
+      "value": "{\"command\":\"ls -A /tmp/pg/proofgate 2>&1 | head -30\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-09T06:32:27.069Z",
+      "lastAccessed": "2026-12-09T06:32:27.069Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-08T06:32:27.069Z"
+    },
+    "cmd-1796798163616": {
+      "key": "cmd-1796798163616",
+      "value": "{\"command\":\"cd /tmp/pg/proofgate && for f in $(ls -A | grep -v -E '^(\\\\.git|node_modules|\\\\.next)$'); do cp -r \\\"$f\\\" \\\"C:/Users/rushi/Downloads/TractionDiff/\\\"; done && ls -A C:/Users/rushi/Downloads/TractionDiff\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-09T06:36:03.616Z",
+      "lastAccessed": "2026-12-09T06:36:03.616Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-08T06:36:03.616Z"
+    },
+    "cmd-1796798188698": {
+      "key": "cmd-1796798188698",
+      "value": "{\"command\":\"cat /tmp/pg/proofgate/package.json && ls /tmp/pg/proofgate/app && head -5 /tmp/pg/proofgate/app/globals.css\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-09T06:36:28.698Z",
+      "lastAccessed": "2026-12-09T06:36:28.698Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-08T06:36:28.698Z"
+    },
+    "cmd-1796798344304": {
+      "key": "cmd-1796798344304",
+      "value": "{\"command\":\"ls -A C:/Users/rushi/Downloads/TractionDiff; echo \\\"---\\\"; cat \\\"C:/Users/rushi/AppData/Local/Temp/claude/a7b04a4b04250f10/918736bb-48a8-4863-9b39-bd85069d2363/tasks/b7qnr9so0.output\\\" 2>/dev/null | tail -5\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-09T06:39:04.304Z",
+      "lastAccessed": "2026-12-09T06:39:04.304Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-08T06:39:04.304Z"
+    },
+    "cmd-1796798791290": {
+      "key": "cmd-1796798791290",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && npm view firecrawl version 2>&1 | tail -1; npm view @mendable/firecrawl-js version 2>&1 | tail -1; npm view inngest version 2>&1 | tail -1; npm view ai version 2>&1 | tail -1; npm view @ai-sdk/anthropic version 2>&1 | tail -1; npm view @supabase/ssr version 2>&1 | tail -1\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-09T06:46:31.290Z",
+      "lastAccessed": "2026-12-09T06:46:31.290Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-08T06:46:31.290Z"
+    },
+    "cmd-1796798943132": {
+      "key": "cmd-1796798943132",
+      "value": "{\"command\":\"cd /c/Users/rushi && (command -v python3 || command -v python) && sha256sum \\\"/c/Users/rushi/Downloads/TractionDiff/ProofGate-2-Day-AI-Agent-Build-Kit-PRD-Architecture-Rules-Phases-Memory.md\\\" && wc -l \\\"/c/Users/rushi/Downloads/TractionDiff/ProofGate-2-Day-AI-Agent-Build-Kit-PRD-Architecture-Rules-Phases-Memory.md\\\" && file \\\"/c/Users/rushi/Downloads/TractionDiff/ProofGate-2-Day-AI-Agent-Build-Kit-PRD-Architecture-Rules-Phases-Memory.md\\\"\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-09T06:49:03.132Z",
+      "lastAccessed": "2026-12-09T06:49:03.132Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-08T06:49:03.132Z"
+    },
+    "cmd-1796799134368": {
+      "key": "cmd-1796799134368",
+      "value": "{\"command\":\"cd /tmp && python3 -c \\\"import sys;print(sys.version)\\\" 2>&1 | head -5; echo \\\"---\\\"; printf 'x' > /tmp/_t.md; od -c \\\"/c/Users/rushi/Downloads/TractionDiff/ProofGate-2-Day-AI-Agent-Build-Kit-PRD-Architecture-Rules-Phases-Memory.md\\\" | head -2\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-09T06:52:14.368Z",
+      "lastAccessed": "2026-12-09T06:52:14.368Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-08T06:52:14.368Z"
+    },
+    "cmd-1796799134411": {
+      "key": "cmd-1796799134411",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && npm view ai@7.1.3 peerDependencies 2>&1 | tail -5; echo \\\"--- anthropic provider peers:\\\"; npm view @ai-sdk/anthropic@4.0.118 peerDependencies 2>&1 | tail -5; echo \\\"--- shadcn:\\\"; npm view shadcn version 2>&1|tail -1; echo \\\"--- vitest:\\\"; npm view vitest version 2>&1|tail -1\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-09T06:52:14.411Z",
+      "lastAccessed": "2026-12-09T06:52:14.411Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-08T06:52:14.411Z"
+    },
+    "cmd-1796799207165": {
+      "key": "cmd-1796799207165",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && npm install @supabase/supabase-js @supabase/ssr zod inngest ai @ai-sdk/anthropic @octokit/rest firecrawl resend @sentry/nextjs posthog-js lucide-react 2>&1 | tail -15 && npm install -D vitest 2>&1 | tail -5\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-09T06:53:27.165Z",
+      "lastAccessed": "2026-12-09T06:53:27.165Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-08T06:53:27.165Z"
+    },
+    "cmd-1796799552212": {
+      "key": "cmd-1796799552212",
+      "value": "{\"command\":\"mkdir -p lib/supabase lib/utils types scripts && cd node_modules && ls @supabase/ssr/dist/main/ | head -20 && echo --- && cat package.json | grep -E '\\\"(next|ai|inngest|zod|@supabase/supabase-js|@supabase/ssr|firecrawl|ai)\\\"'\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-09T06:59:12.212Z",
+      "lastAccessed": "2026-12-09T06:59:12.212Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-08T06:59:12.212Z"
+    },
+    "cmd-1796799607851": {
+      "key": "cmd-1796799607851",
+      "value": "{\"command\":\"node -e \\\"const p=require('./package.json');const d={...p.dependencies,...p.devDependencies};for(const k of Object.keys(d).sort())console.log(k,d[k])\\\"\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-09T07:00:07.851Z",
+      "lastAccessed": "2026-12-09T07:00:07.851Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-08T07:00:07.851Z"
+    },
+    "cmd-1796799624057": {
+      "key": "cmd-1796799624057",
+      "value": "{\"command\":\"node --version && which node\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-09T07:00:24.057Z",
+      "lastAccessed": "2026-12-09T07:00:24.057Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-08T07:00:24.057Z"
+    },
+    "cmd-1796799744359": {
+      "key": "cmd-1796799744359",
+      "value": "{\"command\":\"node -e '\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-09T07:02:24.359Z",
+      "lastAccessed": "2026-12-09T07:02:24.359Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-08T07:02:24.359Z"
+    },
+    "cmd-1796800038153": {
+      "key": "cmd-1796800038153",
+      "value": "{\"command\":\"mkdir -p lib/supabase && npm i server-only 2>&1 | tail -3\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-09T07:07:18.153Z",
+      "lastAccessed": "2026-12-09T07:07:18.153Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-08T07:07:18.153Z"
+    },
+    "cmd-1796800109081": {
+      "key": "cmd-1796800109081",
+      "value": "{\"command\":\"mkdir -p /tmp/kitx && cat > /tmp/kitx/split.mjs <<'EOF'\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-09T07:08:29.081Z",
+      "lastAccessed": "2026-12-09T07:08:29.081Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-08T07:08:29.081Z"
+    },
+    "cmd-1796800147816": {
+      "key": "cmd-1796800147816",
+      "value": "{\"command\":\"npx eslint lib/supabase && npx tsc --noEmit -p tsconfig.json 2>&1 | tail -5\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-09T07:09:07.816Z",
+      "lastAccessed": "2026-12-09T07:09:07.816Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-08T07:09:07.816Z"
+    },
+    "cmd-1796800147944": {
+      "key": "cmd-1796800147944",
+      "value": "{\"command\":\"node /tmp/kitx/split.mjs \\\"/c/Users/rushi/Downloads/TractionDiff/ProofGate-2-Day-AI-Agent-Build-Kit-PRD-Architecture-Rules-Phases-Memory.md\\\" \\\"/c/Users/rushi/Downloads/TractionDiff\\\"\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-09T07:09:07.944Z",
+      "lastAccessed": "2026-12-09T07:09:07.944Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-08T07:09:07.944Z"
+    },
+    "cmd-1796800177431": {
+      "key": "cmd-1796800177431",
+      "value": "{\"command\":\"cat > /tmp/kitx/verify.mjs <<'EOF'\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-09T07:09:37.431Z",
+      "lastAccessed": "2026-12-09T07:09:37.431Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-08T07:09:37.431Z"
+    },
+    "cmd-1796800195908": {
+      "key": "cmd-1796800195908",
+      "value": "{\"command\":\"node -e \\\"const p=require('./package.json');console.log(p.dependencies['server-only'])\\\"; npm ls server-only 2>&1 | tail -2\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-09T07:09:55.908Z",
+      "lastAccessed": "2026-12-09T07:09:55.908Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-08T07:09:55.908Z"
+    },
+    "cmd-1796800206660": {
+      "key": "cmd-1796800206660",
+      "value": "{\"command\":\"grep -n \\\"^---$\\\" docs/18-DEFINITION-OF-DONE.md; tail -8 docs/18-DEFINITION-OF-DONE.md | cat -A | head -20\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-09T07:10:06.660Z",
+      "lastAccessed": "2026-12-09T07:10:06.660Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-08T07:10:06.660Z"
+    },
+    "cmd-1796800239379": {
+      "key": "cmd-1796800239379",
+      "value": "{\"command\":\"node -e '\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-09T07:10:39.379Z",
+      "lastAccessed": "2026-12-09T07:10:39.379Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-08T07:10:39.379Z"
+    },
+    "cmd-1796800272637": {
+      "key": "cmd-1796800272637",
+      "value": "{\"command\":\"cd /tmp/kitx && node -e '\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-09T07:11:12.637Z",
+      "lastAccessed": "2026-12-09T07:11:12.637Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-08T07:11:12.637Z"
+    },
+    "cmd-1796800300062": {
+      "key": "cmd-1796800300062",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && npx --yes shadcn@latest init -d -y --base-color zinc 2>&1 | tail -20\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-09T07:11:40.062Z",
+      "lastAccessed": "2026-12-09T07:11:40.062Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-08T07:11:40.062Z"
+    },
+    "cmd-1796800305061": {
+      "key": "cmd-1796800305061",
+      "value": "{\"command\":\"echo \\\"== .env.example head/tail ==\\\" && head -3 .env.example && echo \\\"...\\\" && tail -2 .env.example && echo \\\"== ENV-SETUP head ==\\\" && head -4 docs/11-ENV-SETUP.md && echo \\\"== ENV-SETUP tail ==\\\" && tail -3 docs/11-ENV-SETUP.md && echo \\\"== 18 tail ==\\\" && tail -3 docs/18-DEFINITION-OF-DONE.md && echo \\\"== files changed today ==\\\" && ls -la .env.example README.md AGENTS.md && ls docs/ && echo \\\"== source hash ==\\\" && sha256sum ProofGate-2-Day-AI-Agent-Build-Kit-PRD-Architecture-Rules-Phases-Memory.md\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-09T07:11:45.061Z",
+      "lastAccessed": "2026-12-09T07:11:45.061Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-08T07:11:45.061Z"
+    },
+    "cmd-1796800385018": {
+      "key": "cmd-1796800385018",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && npx --yes shadcn@latest init --help 2>&1 | head -40\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-09T07:13:05.018Z",
+      "lastAccessed": "2026-12-09T07:13:05.018Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-08T07:13:05.018Z"
+    },
+    "cmd-1796800417493": {
+      "key": "cmd-1796800417493",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && npx --yes shadcn@latest init -t next -b radix -y -s 2>&1 | tail -10\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-09T07:13:37.493Z",
+      "lastAccessed": "2026-12-09T07:13:37.493Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-08T07:13:37.493Z"
+    },
+    "cmd-1796800756742": {
+      "key": "cmd-1796800756742",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && printf '1\\\\n' | npx --yes shadcn@latest init -t next -b radix -y -s 2>&1 | tail -10\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-09T07:19:16.742Z",
+      "lastAccessed": "2026-12-09T07:19:16.742Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-08T07:19:16.742Z"
+    },
+    "cmd-1796800887377": {
+      "key": "cmd-1796800887377",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && npx --yes shadcn@latest add button card badge dialog tabs skeleton sonner input textarea progress -y -s 2>&1 | tail -15\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-09T07:21:27.377Z",
+      "lastAccessed": "2026-12-09T07:21:27.377Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-08T07:21:27.377Z"
+    },
+    "cmd-1796801086560": {
+      "key": "cmd-1796801086560",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && npx --yes shadcn@latest add button card badge dialog tabs skeleton sonner input textarea progress -y -s 2>&1 | tail -15\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-09T07:24:46.560Z",
+      "lastAccessed": "2026-12-09T07:24:46.560Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-08T07:24:46.560Z"
+    },
+    "cmd-1796801883009": {
+      "key": "cmd-1796801883009",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && ls -a && echo \\\"---ENV---\\\" && ls .env* 2>/dev/null && echo \\\"---APPDIR---\\\" && ls -R app components lib 2>/dev/null | head -60\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-09T07:38:03.009Z",
+      "lastAccessed": "2026-12-09T07:38:03.009Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-08T07:38:03.009Z"
+    },
+    "cmd-1796803060222": {
+      "key": "cmd-1796803060222",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && npm run typecheck 2>&1 | tail -20\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-09T07:57:40.222Z",
+      "lastAccessed": "2026-12-09T07:57:40.222Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-08T07:57:40.222Z"
+    },
+    "cmd-1796803139253": {
+      "key": "cmd-1796803139253",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && npm run lint 2>&1 | tail -20\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-09T07:58:59.253Z",
+      "lastAccessed": "2026-12-09T07:58:59.253Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-08T07:58:59.253Z"
+    },
+    "cmd-1796803544997": {
+      "key": "cmd-1796803544997",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && npm run lint 2>&1\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-09T08:05:44.997Z",
+      "lastAccessed": "2026-12-09T08:05:44.997Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-08T08:05:44.997Z"
+    },
+    "cmd-1796803596185": {
+      "key": "cmd-1796803596185",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && npm run typecheck 2>&1\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-09T08:06:36.185Z",
+      "lastAccessed": "2026-12-09T08:06:36.185Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-08T08:06:36.185Z"
+    },
+    "cmd-1796803672528": {
+      "key": "cmd-1796803672528",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && npm run build 2>&1 | tail -35\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-09T08:07:52.528Z",
+      "lastAccessed": "2026-12-09T08:07:52.528Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-08T08:07:52.528Z"
+    },
+    "cmd-1796803721234": {
+      "key": "cmd-1796803721234",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && npm run test 2>&1 | tail -30\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-09T08:08:41.234Z",
+      "lastAccessed": "2026-12-09T08:08:41.234Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-08T08:08:41.234Z"
+    },
+    "cmd-1796803853429": {
+      "key": "cmd-1796803853429",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && ls scripts types lib/utils 2>&1 && echo \\\"---\\\" && npm ls vitest 2>&1 | head -5\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-09T08:10:53.429Z",
+      "lastAccessed": "2026-12-09T08:10:53.429Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-08T08:10:53.429Z"
+    },
+    "cmd-1796803936717": {
+      "key": "cmd-1796803936717",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && npm install -D vitest@latest 2>&1 | tail -5\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-09T08:12:16.717Z",
+      "lastAccessed": "2026-12-09T08:12:16.717Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-08T08:12:16.717Z"
+    },
+    "cmd-1796804012569": {
+      "key": "cmd-1796804012569",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && npm install -D vitest@latest 2>&1 | head -40\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-09T08:13:32.569Z",
+      "lastAccessed": "2026-12-09T08:13:32.569Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-08T08:13:32.569Z"
+    },
+    "cmd-1796804372820": {
+      "key": "cmd-1796804372820",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && npm install -D @types/node@^22 vitest@latest 2>&1 | tail -6\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-09T08:19:32.820Z",
+      "lastAccessed": "2026-12-09T08:19:32.820Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-08T08:19:32.820Z"
+    },
+    "cmd-1796804584902": {
+      "key": "cmd-1796804584902",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && npm ls vitest @types/node 2>&1 && npm test 2>&1 | tail -15\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-09T08:23:04.902Z",
+      "lastAccessed": "2026-12-09T08:23:04.902Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-08T08:23:04.902Z"
+    },
+    "cmd-1796804632024": {
+      "key": "cmd-1796804632024",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && mkdir -p supabase/migrations supabase/seed.sql.d tmp_dircheck 2>&1; echo ok\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-09T08:23:52.024Z",
+      "lastAccessed": "2026-12-09T08:23:52.024Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-08T08:23:52.024Z"
+    },
+    "cmd-1796804777153": {
+      "key": "cmd-1796804777153",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && rmdir tmp_dircheck 2>&1; echo ok\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-09T08:26:17.153Z",
+      "lastAccessed": "2026-12-09T08:26:17.153Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-08T08:26:17.153Z"
+    },
+    "cmd-1796805037645": {
+      "key": "cmd-1796805037645",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && rmdir supabase/seed.sql.d && for d in supabase/migrations app/pricing app/login app/auth/callback app/auth/signout \\\"app/app/new\\\" \\\"app/app/p/[projectId]/_components\\\" app/api/inngest app/api/scan/status app/api/webhooks/payments components/shared lib/clients lib/ai/prompts lib/inngest/functions lib/entitlements types; do mkdir -p \\\"$d\\\" && touch \\\"$d/.gitkeep\\\"; done && find . -name .gitkeep -not -path \\\"./node_modules/*\\\" | sort\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-09T08:30:37.645Z",
+      "lastAccessed": "2026-12-09T08:30:37.645Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-08T08:30:37.645Z"
+    },
+    "cmd-1796805169918": {
+      "key": "cmd-1796805169918",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && sed -i 's/\\\"test\\\": \\\"vitest run\\\"/\\\"test\\\": \\\"vitest run --passWithNoTests\\\"/' package.json && npm test 2>&1 | tail -4\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-09T08:32:49.918Z",
+      "lastAccessed": "2026-12-09T08:32:49.918Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-08T08:32:49.918Z"
+    }
+  },
+  "version": "3.0.0"
+}

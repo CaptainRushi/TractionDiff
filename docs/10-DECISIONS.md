@@ -1,0 +1,79 @@
+## ADR-001 — One Next.js application
+
+**Status:** Accepted  
+**Decision:** Use one Next.js App Router app rather than separate frontend/API services.  
+**Reason:** Two-day delivery, one deployment, shared types and Server Components.  
+**Trade-off:** Heavy jobs cannot execute in request handlers, so Inngest is mandatory.
+
+## ADR-002 — Inngest for durable scans
+
+**Status:** Accepted  
+**Decision:** Each external/AI stage is an Inngest step.  
+**Reason:** A scan can take 60–180 seconds and needs independent retries.  
+**Trade-off:** Another operational dependency, but no queue or worker to host.
+
+## ADR-003 — Supabase as auth and database
+
+**Status:** Accepted  
+**Decision:** Supabase GitHub OAuth and Postgres RLS.  
+**Reason:** Fast setup and user-level isolation at the database boundary.  
+**Trade-off:** The GitHub provider token must be captured and managed separately.
+
+## ADR-004 — Store GitHub provider token temporarily
+
+**Status:** Accepted with risk  
+**Decision:** Store the current GitHub OAuth provider token in `user_integrations` so background jobs can read repos.  
+**Reason:** The scan runs after the OAuth callback in an asynchronous job.  
+**Controls:** Never send to client, never log, mark `needs_reauth` on 401, delete on account deletion, request minimum scopes. Move to GitHub App installation tokens after v0.1.  
+**Trade-off:** Long-lived OAuth token storage is weaker than short-lived GitHub App tokens.
+
+## ADR-005 — Structured model outputs only
+
+**Status:** Accepted  
+**Decision:** All model calls use Zod-backed `Output.object` or `Output.array`.  
+**Reason:** Database writes require deterministic shape.  
+**Trade-off:** Additional schema maintenance and occasional repair retries.
+
+## ADR-006 — Server-side paywall redaction
+
+**Status:** Accepted  
+**Decision:** Unpaid users receive a redacted report DTO.  
+**Reason:** CSS blur leaks paid content in HTML and network payloads.  
+**Trade-off:** More DTO and rendering paths.
+
+## ADR-007 — Payment abstraction
+
+**Status:** Accepted  
+**Decision:** Billing code targets a small `payments.ts` interface.  
+**Reason:** Merchant availability differs by founder country. Lemon Squeezy, Paddle, Stripe or another provider can be selected without changing entitlements.  
+**Trade-off:** The adapter supports only one one-time product in v0.1.
+
+## ADR-008 — No direct G2/Capterra scraping
+
+**Status:** Accepted  
+**Decision:** Do not scrape those sites in v0.1.  
+**Reason:** Bot protection, terms risk and two-day time limit.  
+**Trade-off:** Competitor gap depth is reduced. Revisit using licensed data or user-supplied exports.
+
+## ADR-009 — One project per user
+
+**Status:** Accepted for v0.1  
+**Decision:** The interface supports one active project.  
+**Reason:** Removes project management, billing ambiguity and navigation work.  
+**Trade-off:** Agencies and repeat founders are not served yet.
+
+## ADR-010 — Source evidence required
+
+**Status:** Accepted  
+**Decision:** Every extracted feature requires `source_ref`; every radar signal requires `external_url`.  
+**Reason:** Prevents hallucinated product features and fake leads.  
+**Trade-off:** Some valid inferences are omitted.
+
+## Future decision backlog
+
+- Replace OAuth app with a GitHub App for short-lived installation tokens.
+- Decide exact source-code retention window after real-user feedback.
+- Choose whether recurring radar needs subscription billing or usage credits.
+- Evaluate licensed competitor-review data.
+- Evaluate row-level encryption for provider tokens.
+- Decide whether Postgres alone remains sufficient above 1,000 scans/day.
