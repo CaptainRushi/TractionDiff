@@ -76,6 +76,13 @@
 **Reason:** The installed Tailwind is v4, where the JS config file is legacy; `docs/02-REPO-STRUCTURE.md` lists it from a v3-era tree.
 **Trade-off:** Anyone expecting the JS config must look in CSS instead.
 
+## ADR-012 — Security hardening beyond the docs/03 migration text
+
+**Status:** Accepted
+**Decision:** Add three protections on top of the literal migrations: (1) `user_integrations.provider_token` is not selectable or updatable by `anon`/`authenticated`; the OAuth callback writes it through the `store_github_token` definer function; (2) `waitlist` has RLS plus an insert-only policy; (3) a root `proxy.ts` refreshes the Supabase session cookie, and auth cookies set `secure` in production.
+**Reason:** RLS alone leaves a user's own token row reachable from the browser via PostgREST, `waitlist` holds emails, and without a refresh step sessions expire silently. These contradict `docs/12-SECURITY.md` otherwise.
+**Trade-off:** `docs/03-DATA-MODEL.md` is no longer byte-identical to the migrations; the differences are marked in the SQL and here. A user can still overwrite their own token via the RPC (self-inflicted only; it cannot be read back).
+
 ## Future decision backlog
 
 - Replace OAuth app with a GitHub App for short-lived installation tokens.

@@ -12,6 +12,7 @@ export async function createClient() {
   }
 
   return createServerClient<Database>(url, anonKey, {
+    cookieOptions: { secure: process.env.NODE_ENV === 'production' },
     cookies: {
       getAll() {
         return cookieStore.getAll();

@@ -17,14 +17,25 @@ if (!url || !anonKey || !serviceKey) {
 const admin = createClient(url, serviceKey, {
   auth: { persistSession: false, autoRefreshToken: false },
 });
-const anon = createClient(url, anonKey, {
-  auth: { persistSession: false, autoRefreshToken: false },
-});
+const newAnonClient = () =>
+  createClient(url, anonKey, { auth: { persistSession: false, autoRefreshToken: false } });
 
 let failures = 0;
-function check(name: string, ok: boolean) {
-  console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}`);
+function check(name: string, ok: boolean, detail?: string) {
+  console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${ok || !detail ? '' : `  (${detail})`}`);
   if (!ok) failures += 1;
+}
+// A read is denied only when the request succeeded AND returned no rows.
+// A failed request must never count as denial.
+function readDenied(name: string, error: { message: string } | null, rows: unknown[] | null) {
+  check(name, !error && (rows?.length ?? 0) === 0, error?.message ?? `${rows?.length ?? 'null'} row(s)`);
+}
+function writeDenied(
+  name: string,
+  error: { message: string } | null,
+  rows: unknown[] | null,
+) {
+  check(name, !error && (rows?.length ?? 0) === 0, error?.message);
 }
 
 const stamp = Date.now();
@@ -32,6 +43,7 @@ const passwordA = crypto.randomUUID();
 const passwordB = crypto.randomUUID();
 const emailA = `rls-test-a-${stamp}@example.com`;
 const emailB = `rls-test-b-${stamp}@example.com`;
+const waitlistEmail = `rls-waitlist-${stamp}@example.com`;
 
 const { data: createdA, error: createAError } = await admin.auth.admin.createUser({
   email: emailA,
@@ -43,7 +55,6 @@ const { data: createdB, error: createBError } = await admin.auth.admin.createUse
   password: passwordB,
   email_confirm: true,
 });
-
 const userA = createdA.user;
 const userB = createdB.user;
 
@@ -53,12 +64,9 @@ if (createAError || createBError || !userA || !userB) {
 }
 
 try {
-  const asA = createClient(url, anonKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-  const asB = createClient(url, anonKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
+  const asA = newAnonClient();
+  const asB = newAnonClient();
+  const anon = newAnonClient();
 
   const { error: signInAError } = await asA.auth.signInWithPassword({
     email: emailA,
@@ -75,56 +83,179 @@ try {
     .insert({ user_id: userA.id, name: 'RLS test project' })
     .select('id')
     .single();
-  check('user A inserts own project', !projectError && Boolean(project));
+  check('user A inserts own project', !projectError && Boolean(project), projectError?.message);
   const projectId = project?.id;
+  if (!projectId) throw new Error('fixture project was not created');
 
-  if (projectId) {
-    const { data: bRead } = await asB.from('projects').select('id').eq('id', projectId);
-    check('user B cannot read user A project', (bRead?.length ?? 0) === 0);
+  // Cross-user isolation on the parent.
+  const { data: bRead, error: bReadError } = await asB
+    .from('projects')
+    .select('id')
+    .eq('id', projectId);
+  readDenied('user B cannot read user A project', bReadError, bRead);
 
-    const { data: bUpdate } = await asB
-      .from('projects')
-      .update({ name: 'hacked' })
-      .eq('id', projectId)
-      .select('id');
-    check('user B cannot update user A project', (bUpdate?.length ?? 0) === 0);
+  const { data: bUpdate, error: bUpdateError } = await asB
+    .from('projects')
+    .update({ name: 'hacked' })
+    .eq('id', projectId)
+    .select('id');
+  writeDenied('user B cannot update user A project', bUpdateError, bUpdate);
 
-    const { error: bChildInsert } = await asB.from('project_features').insert({
+  const { data: bDelete, error: bDeleteError } = await asB
+    .from('projects')
+    .delete()
+    .eq('id', projectId)
+    .select('id');
+  writeDenied('user B cannot delete user A project', bDeleteError, bDelete);
+
+  // Users must never fabricate findings, even in their own project.
+  const { error: aChildInsertError } = await asA.from('project_features').insert({
+    project_id: projectId,
+    feature_name: 'forged',
+    category: 'differentiator',
+    source_ref: 'forged',
+    technical_description: 'forged',
+    buyer_outcome: 'forged',
+  });
+  check('user A cannot fabricate child findings', Boolean(aChildInsertError), aChildInsertError?.message);
+
+  // Service-role fixtures, as the Inngest job would write them.
+  const { data: feature } = await admin
+    .from('project_features')
+    .insert({
       project_id: projectId,
-      feature_name: 'forged',
+      feature_name: 'real feature',
       category: 'differentiator',
-      source_ref: 'forged',
-      technical_description: 'forged',
-      buyer_outcome: 'forged',
-    });
-    check('user B cannot insert child rows into user A project', Boolean(bChildInsert));
+      source_ref: 'README.md',
+      technical_description: 'real',
+      buyer_outcome: 'real',
+    })
+    .select('id')
+    .single();
+  const { data: signal } = await admin
+    .from('radar_signals')
+    .insert({
+      project_id: projectId,
+      platform: 'hn',
+      external_url: `https://example.com/rls-${stamp}`,
+      post_snippet: 'need',
+      pain_intent_score: 80,
+    })
+    .select('id')
+    .single();
+  const { data: payment } = await admin
+    .from('payments')
+    .insert({
+      user_id: userA.id,
+      project_id: projectId,
+      provider: 'stripe',
+      provider_event_id: `evt_${stamp}`,
+      amount_cents: 2900,
+      product_key: 'validation_pass',
+    })
+    .select('id')
+    .single();
+  const { data: entitlement } = await admin
+    .from('entitlements')
+    .insert({ user_id: userA.id, project_id: projectId, tier: 'validation_pass' })
+    .select('id')
+    .single();
+  check('fixtures created', Boolean(feature && signal && payment && entitlement));
 
-    const { data: bChildRead } = await asB
-      .from('project_features')
-      .select('id')
-      .eq('project_id', projectId);
-    check('user B cannot read user A child rows', (bChildRead?.length ?? 0) === 0);
+  // Cross-user isolation on children and billing.
+  const { data: bFeature, error: bFeatureError } = await asB
+    .from('project_features')
+    .select('id')
+    .eq('project_id', projectId);
+  readDenied('user B cannot read user A features', bFeatureError, bFeature);
+
+  if (signal) {
+    const { data: bSignalUpdate, error: bSignalUpdateError } = await asB
+      .from('radar_signals')
+      .update({ status: 'dismissed' })
+      .eq('id', signal.id)
+      .select('id');
+    writeDenied('user B cannot update user A radar signal', bSignalUpdateError, bSignalUpdate);
   }
 
-  const { error: integrationError } = await asA.from('user_integrations').insert({
-    user_id: userA.id,
-    github_login: 'rls-test-a',
-    provider_token: 'not-a-real-token',
-  });
-  check('user A writes own integration row', !integrationError);
+  const { data: bPayment, error: bPaymentError } = await asB
+    .from('payments')
+    .select('id')
+    .eq('user_id', userA.id);
+  readDenied('user B cannot read user A payments', bPaymentError, bPayment);
 
-  const { data: bIntegration } = await asB
+  const { data: bEntitlement, error: bEntitlementError } = await asB
+    .from('entitlements')
+    .select('id')
+    .eq('user_id', userA.id);
+  readDenied('user B cannot read user A entitlements', bEntitlementError, bEntitlement);
+
+  const { data: aPayment } = await asA.from('payments').select('id');
+  check('user A reads own payment', (aPayment?.length ?? 0) === 1);
+
+  const { error: aEntitlementInsertError } = await asA
+    .from('entitlements')
+    .insert({ user_id: userA.id, tier: 'copilot' });
+  check(
+    'user A cannot forge an entitlement',
+    Boolean(aEntitlementInsertError),
+    aEntitlementInsertError?.message,
+  );
+
+  if (payment) {
+    const { data: aPaymentUpdate, error: aPaymentUpdateError } = await asA
+      .from('payments')
+      .update({ amount_cents: 1 })
+      .eq('id', payment.id)
+      .select('id');
+    writeDenied('user A cannot edit a payment', aPaymentUpdateError, aPaymentUpdate);
+  }
+
+  // Anonymous access.
+  for (const table of ['projects', 'project_features', 'user_integrations', 'payments', 'entitlements', 'waitlist']) {
+    const { data, error } = await anon.from(table).select('*').limit(5);
+    readDenied(`anonymous cannot read ${table}`, error, data);
+  }
+
+  const { error: waitlistInsertError } = await anon
+    .from('waitlist')
+    .insert({ email: waitlistEmail });
+  check('anonymous can join the waitlist', !waitlistInsertError, waitlistInsertError?.message);
+  const { data: waitlistRow } = await admin
+    .from('waitlist')
+    .select('id')
+    .eq('email', waitlistEmail);
+  check('waitlist insert actually landed', (waitlistRow?.length ?? 0) === 1);
+
+  // GitHub token column is server-only.
+  const { error: tokenSelectError } = await asA
+    .from('user_integrations')
+    .select('provider_token')
+    .eq('user_id', userA.id);
+  check('user A cannot select provider_token', Boolean(tokenSelectError), tokenSelectError?.message);
+
+  const { error: storeTokenError } = await asA.rpc('store_github_token', {
+    p_login: 'rls-test-a',
+    p_token: 'not-a-real-token',
+  });
+  check('user A can store own token via RPC', !storeTokenError, storeTokenError?.message);
+
+  const { data: aIntegration } = await asA
+    .from('user_integrations')
+    .select('user_id, github_login')
+    .eq('user_id', userA.id);
+  check('user A reads own non-secret integration fields', (aIntegration?.length ?? 0) === 1);
+
+  const { data: bIntegration, error: bIntegrationError } = await asB
     .from('user_integrations')
     .select('user_id')
     .eq('user_id', userA.id);
-  check('user B cannot read user A integration row', (bIntegration?.length ?? 0) === 0);
-
-  const { data: anonProjects } = await anon.from('projects').select('id');
-  check('anonymous cannot read projects', (anonProjects?.length ?? 0) === 0);
-
-  const { data: anonFeatures } = await anon.from('project_features').select('id');
-  check('anonymous cannot read child rows', (anonFeatures?.length ?? 0) === 0);
+  readDenied('user B cannot read user A integration row', bIntegrationError, bIntegration);
+} catch (error) {
+  console.error(error instanceof Error ? error.message : String(error));
+  failures += 1;
 } finally {
+  await admin.from('waitlist').delete().eq('email', waitlistEmail);
   await admin.auth.admin.deleteUser(userA.id);
   await admin.auth.admin.deleteUser(userB.id);
 }

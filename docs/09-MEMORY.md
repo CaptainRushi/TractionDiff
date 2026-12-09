@@ -39,6 +39,8 @@
 - Service role only in Inngest and verified webhooks.
 - Server-side paywall redaction.
 - Fixed scan caps from `lib/config/limits.ts`.
+- GitHub token is server-only: the callback writes it via the `store_github_token` definer function; `anon`/`authenticated` cannot select or update `provider_token` (ADR-012).
+- `waitlist` has RLS with insert-only access; `proxy.ts` refreshes the session cookie.
 
 ## Current status
 
@@ -128,3 +130,10 @@ Commands run: `npm run typecheck`, `npm run lint`, `npm run build`, `npm test`, 
 Real integrations tested: none live (no Supabase credentials, no Docker).
 Known failures: B-001 live DB/auth verification pending.
 Next command: `npm run verify:rls` with real env, then `npm run dev` and sign in.
+
+### Session 2026-12-09 (security review)
+Completed: independent security review of Phase 1; fixed the real findings.
+Fixed: `user_integrations.provider_token` no longer selectable/updatable by browser roles (column grants + definer RPC); `waitlist` RLS + insert-only policy; OAuth callback no longer clears `needs_reauth` without a new token; session refresh after token capture; `secure` auth cookies in production; root `proxy.ts` refreshes sessions; signout handles failure; redirects use `NEXT_PUBLIC_APP_URL`; login copy no longer implies GitHub granted read-only scope.
+Accepted / not changed: GitHub OAuth still requests `repo` (private repo scans need it; GitHub App migration is post-v0.1); broad child-table UPDATE policies stay per docs/03 (kit design); `github_login` still comes from user metadata (display only, never for URLs or authorization); layout-level auth guard kept, pages use the user-scoped client.
+Not verified: cookie contents after callback and all RLS behaviour need a live Supabase project.
+Next command: `npm run verify:rls` with real env.

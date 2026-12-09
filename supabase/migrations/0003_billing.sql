@@ -30,3 +30,7 @@ create table waitlist (
   tier_interest text not null default 'copilot',
   created_at timestamptz not null default now()
 );
+-- Deviation from docs/03 (ADR-012): waitlist holds emails, so it needs RLS too.
+alter table waitlist enable row level security;
+create policy "public can join waitlist" on waitlist
+  for insert to anon, authenticated with check (true);

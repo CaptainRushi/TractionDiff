@@ -31,3 +31,31 @@ begin
     $f$, t);
   end loop;
 end $$;
+
+-- Token hardening (deviation from docs/03, see ADR-012): RLS makes a user's own
+-- row reachable from the browser, so provider_token must not be exposed via PostgREST.
+revoke select, insert, update, delete on user_integrations from anon, authenticated;
+grant select (user_id, github_login, needs_reauth, updated_at)
+  on user_integrations to authenticated;
+grant update (github_login, needs_reauth, updated_at)
+  on user_integrations to authenticated;
+
+-- The OAuth callback stores the token through this definer function instead of
+-- handing the secret column to the client.
+create function public.store_github_token(p_login text, p_token text)
+returns void
+language sql
+security definer
+set search_path = ''
+as $$
+  insert into public.user_integrations
+    (user_id, github_login, provider_token, needs_reauth, updated_at)
+  values (auth.uid(), p_login, p_token, false, now())
+  on conflict (user_id) do update
+    set provider_token = excluded.provider_token,
+        github_login = coalesce(excluded.github_login, public.user_integrations.github_login),
+        needs_reauth = false,
+        updated_at = now();
+$$;
+revoke all on function public.store_github_token(text, text) from public, anon;
+grant execute on function public.store_github_token(text, text) to authenticated;

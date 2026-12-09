@@ -16,6 +16,7 @@ export const instant = false;
 const errors: Record<string, string> = {
   oauth_start_failed: 'Could not start GitHub sign-in. Try again.',
   auth_callback_failed: 'GitHub sign-in failed or was cancelled. Try again.',
+  signout_failed: 'Could not fully sign out. Close this browser or clear its cookies.',
 };
 
 export default async function LoginPage({
@@ -36,8 +37,8 @@ export default async function LoginPage({
         <CardHeader>
           <CardTitle>Sign in to ProofGate</CardTitle>
           <CardDescription>
-            Use GitHub. We request read-only repo access so a scan can read
-            your code; nothing is ever written back.
+            Use GitHub. GitHub asks for repo access; ProofGate only reads your
+            code and never writes to it.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -52,7 +53,7 @@ export default async function LoginPage({
             </Button>
           </form>
           <p className="text-xs text-zinc-500">
-            Read-only access. You can delete your data from the account page.
+            ProofGate never writes to your repo. You can delete your data from the account page.
           </p>
         </CardContent>
       </Card>
