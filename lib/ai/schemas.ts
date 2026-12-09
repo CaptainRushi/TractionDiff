@@ -115,3 +115,35 @@ export const GuardrailSchema = z.object({
 });
 
 export type Guardrails = z.infer<typeof GuardrailSchema>;
+
+export const IntentScoresSchema = z.object({
+  scores: z
+    .array(
+      z.object({
+        index: z.number().int().min(0),
+        pain_intent_score: z.number().int().min(0).max(100),
+        matched_pain: z.string(),
+        display: z.boolean().describe('True only when score is 60 or higher'),
+      }),
+    )
+    .max(40),
+});
+
+export type IntentScore = z.infer<typeof IntentScoresSchema>['scores'][number];
+
+export const ReplyDraftSchema = z.object({
+  public_reply: z.string().max(900),
+  dm: z.string().max(400),
+  mention_product: z.boolean(),
+  relevance_reason: z.string(),
+  safety_flags: z.array(z.string()).max(5),
+});
+
+export type ReplyDraft = z.infer<typeof ReplyDraftSchema>;
+
+// One batched call for the top signals; index maps each draft back to its hit.
+export const ReplyDraftBatchSchema = z.object({
+  drafts: z.array(ReplyDraftSchema.extend({ index: z.number().int().min(0) })).max(15),
+});
+
+export type ReplyDraftBatch = z.infer<typeof ReplyDraftBatchSchema>;

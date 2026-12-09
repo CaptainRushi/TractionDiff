@@ -1,0 +1,11 @@
+export type RadarPlatform = 'reddit' | 'x' | 'hn' | 'indiehackers';
+
+// One shape for every provider, normalised at the client boundary (docs/04).
+export interface SearchHit {
+  platform: RadarPlatform;
+  url: string;
+  title: string | null;
+  snippet: string;
+  author?: string | null;
+  publishedAt?: string | null;
+}

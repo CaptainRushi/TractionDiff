@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
+import { z } from 'zod';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -11,18 +12,27 @@ import {
 } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { JargonFlagSchema, MicroICPSchema } from '@/lib/ai/schemas';
+import { LIMITS } from '@/lib/config/limits';
+import { isWithinDays } from '@/lib/radar/recency';
 import { createClient } from '@/lib/supabase/server';
 import { CopyDiff } from './_components/copy-diff';
 import { FeatureInventory } from './_components/feature-inventory';
 import { Guardrails } from './_components/guardrails';
+import { RadarList } from './_components/radar-list';
 import { ScanProgress } from './_components/scan-progress';
+
+const PlatformSchema = z.enum(['reddit', 'x', 'hn', 'indiehackers']);
+const StatusSchema = z.enum(['new', 'copied', 'replied', 'dismissed']);
 
 export default async function ProjectPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ projectId: string }>;
+  searchParams: Promise<{ platform?: string; status?: string; minScore?: string; radar?: string }>;
 }) {
   const { projectId } = await params;
+  const filters = await searchParams;
   const supabase = await createClient();
   const {
     data: { user },
@@ -54,20 +64,47 @@ export default async function ProjectPage({
     );
   }
 
-  const [{ data: features }, { data: audits }, { data: guardrails }] = await Promise.all([
-    supabase
-      .from('project_features')
-      .select('*')
-      .eq('project_id', projectId)
-      .order('confidence', { ascending: false }),
-    supabase
-      .from('copy_audits')
-      .select('*')
-      .eq('project_id', projectId)
-      .order('created_at', { ascending: false })
-      .limit(1),
-    supabase.from('channel_guardrails').select('*').eq('project_id', projectId).maybeSingle(),
-  ]);
+  const [{ data: features }, { data: audits }, { data: guardrails }, { data: radarRows }] =
+    await Promise.all([
+      supabase
+        .from('project_features')
+        .select('*')
+        .eq('project_id', projectId)
+        .order('confidence', { ascending: false }),
+      supabase
+        .from('copy_audits')
+        .select('*')
+        .eq('project_id', projectId)
+        .order('created_at', { ascending: false })
+        .limit(1),
+      supabase.from('channel_guardrails').select('*').eq('project_id', projectId).maybeSingle(),
+      supabase
+        .from('radar_signals')
+        .select('*')
+        .eq('project_id', projectId)
+        .order('pain_intent_score', { ascending: false })
+        .limit(50),
+    ]);
+
+  const platformFilter = PlatformSchema.safeParse(filters.platform);
+  const statusFilter = StatusSchema.safeParse(filters.status);
+  const parsedMin = Number.parseInt(filters.minScore ?? '', 10);
+  const minScore = Number.isFinite(parsedMin)
+    ? Math.min(100, Math.max(0, parsedMin))
+    : LIMITS.MIN_INTENT_SCORE;
+  const radarSignals = (radarRows ?? []).filter(
+    (signal) =>
+      isWithinDays(signal.published_at, 7) &&
+      (!platformFilter.success || signal.platform === platformFilter.data) &&
+      (!statusFilter.success || signal.status === statusFilter.data) &&
+      signal.pain_intent_score >= minScore,
+  );
+  const radarNotice =
+    filters.radar === 'wait'
+      ? `Buyer search already ran in the last ${LIMITS.RADAR_REFRESH_HOURS} hours.`
+      : filters.radar === 'failed'
+        ? 'Could not start buyer search. Try again.'
+        : undefined;
 
   const icps = MicroICPSchema.array().safeParse(project.micro_icps);
   const audit = audits?.[0] ?? null;
@@ -100,11 +137,18 @@ export default async function ProjectPage({
         </div>
       </header>
 
-      <Tabs defaultValue="product">
+      <Tabs
+        defaultValue={
+          filters.radar || filters.platform || filters.status || filters.minScore
+            ? 'radar'
+            : 'product'
+        }
+      >
         <TabsList>
           <TabsTrigger value="product">Product</TabsTrigger>
           <TabsTrigger value="copy">Copy</TabsTrigger>
           <TabsTrigger value="channels">Channels</TabsTrigger>
+          <TabsTrigger value="radar">Buyer Radar</TabsTrigger>
         </TabsList>
 
         <TabsContent value="product" className="space-y-6">
@@ -169,6 +213,19 @@ export default async function ProjectPage({
 
         <TabsContent value="channels">
           <Guardrails guardrails={guardrails ?? null} />
+        </TabsContent>
+
+        <TabsContent value="radar">
+          <RadarList
+            signals={radarSignals}
+            projectId={projectId}
+            filters={{
+              platform: platformFilter.success ? platformFilter.data : undefined,
+              status: statusFilter.success ? statusFilter.data : undefined,
+              minScore,
+            }}
+            notice={radarNotice}
+          />
         </TabsContent>
       </Tabs>
 

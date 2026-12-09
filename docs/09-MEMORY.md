@@ -52,7 +52,7 @@
 | Scanner | Built, not run end-to-end | 2026-12-09 | Octokit tree/select/fetch, Firecrawl map/scrape with degradation, Inngest steps, `ai.extract`; real repo smoke passed (10 files fetched); needs AI + Firecrawl keys for a full scan |
 | Copy audit | Built, not run end-to-end | 2026-12-09 | `ai.copy` step, `CopyAuditSchema`, jargon flags, report shell with Product/Copy tabs; needs AI keys for a real run |
 | Guardrails | Built, not run end-to-end | 2026-12-09 | `ai.guardrails` step, business-rule validation + one repair, Channels tab; needs AI keys for a real run |
-| Radar | Not started | — | — |
+| Radar | Built, not run end-to-end | 2026-12-09 | Serper + HN clients, query builder, dedupe, batched scoring/drafting, `refresh-radar`, Radar tab; needs keys for a real run |
 | Payment | Not started | — | — |
 | Email | Not started | — | — |
 | Production | Not started | — | — |
@@ -115,7 +115,7 @@ Owner:
 
 ## Next exact action
 
-Set `.env.local`, apply migrations (`0001`–`0004`), `npm run verify:rls`, then run one full scan with AI + Firecrawl keys (`npm run dev` + `npx inngest-cli dev`). After that, run the two Phase 5 happy paths (URL-only, repo-only), record p50, tag `day-1-core`, then Phase 6 (buyer radar).
+Set `.env.local`, apply migrations (`0001`–`0004`), `npm run verify:rls`, then run one full scan with AI + Firecrawl + Serper keys (`npm run dev` + `npx inngest-cli dev`). After that, run the two Phase 5 happy paths (URL-only, repo-only), record p50, tag `day-1-core`, verify three radar links and record candidate→qualified, then Phase 7 (paywall and billing).
 
 ## Session handoff template
 
@@ -184,3 +184,11 @@ Commands run: `npm run typecheck`, `npm test` (50 tests), `npm run lint`, `npm r
 Real integrations tested: none.
 Known failures: the two-run happy path (URL-only and repo-only), p50 timing and external-call counts cannot be measured here (no `.env.local`, no Docker, no Inngest dev server: B-001/B-002). `day-1-core` is therefore NOT tagged. Migrations were not edited, so git history is the backup.
 Next command: with keys and a Supabase project, apply migrations, `npm run verify:rls`, run the two happy paths, record p50, then tag `day-1-core`.
+
+### Session 2026-12-09 (Phase 6)
+Completed: Buyer Radar. Serper (`qdr:w`, `site:`, 10 results) and free HN Algolia clients with normalised `SearchHit`; fixed-template query builder capped at `MAX_SEARCH_QUERIES`; canonical URL normalisation + dedupe; batched intent scoring (`IntentScoresSchema`) filtered at `MIN_INTENT_SCORE`; batched reply/DM drafting for the top `MAX_REPLY_DRAFTS`; idempotent `radar_signals` upsert; `refresh-radar` Inngest function; auto-enqueue after a scan; retry action with the 6-hour gate; Radar tab with filters, copy buttons, external links, status actions and collapsed drafts.
+Files changed: `lib/clients/{serper,hackernews}.ts` + tests, `lib/radar/{types,search,score,status,recency}.ts` + tests, `lib/ai/{schemas.ts,prompts/score-intent.ts,prompts/draft-replies.ts}`, `lib/inngest/functions/{refresh-radar.ts,scan-project.ts}`, `app/api/inngest/route.ts`, `app/app/p/[projectId]/{page.tsx,actions.ts,_components/radar-list.tsx}`, `lib/config/limits.ts` (`MAX_SNIPPET_CHARS` from docs/15), `docs/09-MEMORY.md`.
+Commands run: `npm run typecheck`, `npm test` (72 tests), `npm run lint`, `npm run build` — all pass.
+Real integrations tested: none. Serper, HN and the AI calls need keys.
+Known failures: no live search run, candidate→qualified ratio unknown, three result links not opened, Radar tab not viewed in a browser; free-user redaction still belongs to Phase 7. Entitlement check on retry deferred to Phase 7.
+Next command: with keys, run one scan, let radar refresh, verify links and record the ratio.

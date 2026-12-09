@@ -506,6 +506,18 @@ export const scanProject = inngest.createFunction(
         await logEvent(projectId, 'scan.finish', 'ok');
       });
 
+      // Radar is a separate function: its failure never takes the report down.
+      await step.run('radar.enqueue', async () => {
+        try {
+          await inngest.send({
+            name: 'proofgate/radar.refresh',
+            data: { projectId, userId: input.userId },
+          });
+        } catch {
+          await logEvent(projectId, 'radar.enqueue', 'warn', undefined, 'Could not start buyer search.');
+        }
+      });
+
       return { status: 'ready' as const, features: inventory.features.length };
     } catch (error) {
       await step.run('scan.fail', async () => {
