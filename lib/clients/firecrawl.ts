@@ -1,0 +1,49 @@
+import Firecrawl from 'firecrawl';
+
+export class FirecrawlQuotaError extends Error {}
+
+function client() {
+  const apiKey = process.env.FIRECRAWL_API_KEY;
+  if (!apiKey) throw new FirecrawlQuotaError('Missing FIRECRAWL_API_KEY');
+  return new Firecrawl({ apiKey });
+}
+
+function isQuotaError(error: unknown): boolean {
+  if (error instanceof FirecrawlQuotaError) return true;
+  const status =
+    typeof error === 'object' && error !== null && 'status' in error
+      ? (error as { status?: unknown }).status
+      : undefined;
+  return status === 402 || status === 429;
+}
+
+export async function mapSite(url: string): Promise<string[]> {
+  try {
+    const data = await client().map(url, { limit: 100 });
+    return data.links.map((link) => link.url);
+  } catch (error) {
+    if (isQuotaError(error)) throw new FirecrawlQuotaError('Firecrawl quota or rate limit');
+    throw error;
+  }
+}
+
+// One page failing never fails the batch; quota errors do surface to the caller.
+export async function scrapePages(
+  urls: string[],
+): Promise<{ url: string; markdown: string }[]> {
+  const results = await Promise.allSettled(
+    urls.map(async (url) => {
+      const document = await client().scrape(url, { formats: ['markdown'] });
+      return { url, markdown: document.markdown ?? '' };
+    }),
+  );
+
+  const pages: { url: string; markdown: string }[] = [];
+  for (const result of results) {
+    if (result.status === 'fulfilled' && result.value.markdown) pages.push(result.value);
+    if (result.status === 'rejected' && isQuotaError(result.reason)) {
+      throw new FirecrawlQuotaError('Firecrawl quota or rate limit');
+    }
+  }
+  return pages;
+}

@@ -49,7 +49,7 @@
 | App bootstrap | Done (Phase 0) | 2026-12-09 | Next.js 16.5.1, shadcn, Supabase clients, `limits.ts`, `scripts/check-env.ts`, docs tree; typecheck/lint/build/test pass |
 | Database/RLS | Migrations written | 2026-12-09 | `0001_init`, `0002_rls`, `0003_billing` + RLS; not run against a live DB yet |
 | GitHub auth | Implemented | 2026-12-09 | OAuth start, PKCE callback, server-side token capture, signout, protected `/app`; live sign-in not tested |
-| Scanner | Not started | — | — |
+| Scanner | Built, not run end-to-end | 2026-12-09 | Octokit tree/select/fetch, Firecrawl map/scrape with degradation, Inngest steps, `ai.extract`; real repo smoke passed (10 files fetched); needs AI + Firecrawl keys for a full scan |
 | Copy audit | Not started | — | — |
 | Guardrails | Not started | — | — |
 | Radar | Not started | — | — |
@@ -93,6 +93,14 @@ Attempt 2: `npm run verify:rls` executes but exits 1 on missing env (expected be
 Decision: run against the hosted project once keys exist: apply the three migrations, run `npm run verify:rls`, then sign in on localhost.
 Owner: human (Supabase project + `.env.local`).
 
+### B-002 — Full scan not runnable without AI and Firecrawl keys
+Error: `AI_PROVIDER_API_KEY`, `AI_EXTRACT_MODEL` and `FIRECRAWL_API_KEY` are absent in this environment.
+File: `lib/inngest/functions/scan-project.ts`
+Attempt 1: repo half run against real public repo `sindresorhus/is` — 18 tree files, 11 selected, 10 fetched, README 23,574 chars, truncated true.
+Attempt 2: full Inngest pipeline cannot be started (no keys, no Inngest dev server).
+Decision: run a full scan once keys exist; fixture tests cover selection, ranking, truncation and schema parsing.
+Owner: human (AI provider + Firecrawl + Inngest dev).
+
 Format each blocker:
 
 ```text
@@ -107,7 +115,7 @@ Owner:
 
 ## Next exact action
 
-Set `.env.local` from `.env.example`, apply the three migrations in Supabase, run `npm run verify:rls`, then `npm run dev` and sign in with GitHub at `/login`. After that, start Phase 2.
+Set `.env.local`, apply migrations, `npm run verify:rls`, then run one full scan with AI + Firecrawl keys (`npm run dev` + `npx inngest-cli dev`). After that, Phase 3 (copy audit and report).
 
 ## Session handoff template
 
@@ -137,3 +145,11 @@ Fixed: `user_integrations.provider_token` no longer selectable/updatable by brow
 Accepted / not changed: GitHub OAuth still requests `repo` (private repo scans need it; GitHub App migration is post-v0.1); broad child-table UPDATE policies stay per docs/03 (kit design); `github_login` still comes from user metadata (display only, never for URLs or authorization); layout-level auth guard kept, pages use the user-scoped client.
 Not verified: cookie contents after callback and all RLS behaviour need a live Supabase project.
 Next command: `npm run verify:rls` with real env.
+
+### Session 2026-12-09 (Phase 2)
+Completed: scanner pipeline through `ai.extract`, create-project flow, progress UI and polling endpoint.
+Files changed: `lib/clients/{github,firecrawl}.ts`, `lib/ai/{schemas,models,run}.ts`, `lib/ai/prompts/extract-features.ts`, `lib/inngest/{client.ts,functions/scan-project.ts}`, `app/api/inngest/route.ts`, `app/api/scan/status/route.ts`, `app/app/new/{actions.ts,page.tsx}`, `app/app/p/[projectId]/{page,loading}.tsx`, `.../_components/scan-progress.tsx`, `lib/utils/{url,text}.ts`, `types/domain.ts`, `vitest.config.ts`, 4 test files.
+Commands run: typecheck, lint, build, `npm test` (24 tests), real-repo smoke via vitest against `sindresorhus/is`.
+Real integrations tested: GitHub public repo only. AI, Firecrawl and Inngest not run (B-002).
+Known failures: none in code; full pipeline unverified.
+Next command: full scan once keys exist.

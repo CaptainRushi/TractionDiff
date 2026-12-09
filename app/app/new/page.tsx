@@ -7,6 +7,15 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { createProject } from './actions';
+
+const errors: Record<string, string> = {
+  SOURCE_REQUIRED: 'Add a URL, a GitHub repo, or both.',
+  INVALID_URL: 'That URL is not a public http(s) address.',
+  INVALID_REPO: 'Repo must look like owner/name.',
+  RATE_LIMITED: 'Three scans per day is the limit. Try again tomorrow.',
+  INVALID_INPUT: 'Check the fields and try again.',
+};
 
 const pricePoints = [
   { value: 'free', label: 'Free' },
@@ -16,13 +25,19 @@ const pricePoints = [
   { value: 'enterprise', label: 'Enterprise' },
 ];
 
-export default function NewProjectPage() {
+export default async function NewProjectPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string }>;
+}) {
+  const { error } = await searchParams;
+
   return (
     <div className="mx-auto max-w-xl space-y-6">
       <div>
         <h1 className="text-2xl font-semibold text-zinc-900 dark:text-zinc-50">Analyse my product</h1>
         <p className="text-sm text-zinc-600 dark:text-zinc-400">
-          Connect a repo, a URL, or both. The scan pipeline lands in Phase 2.
+          Connect a repo, a URL, or both.
         </p>
       </div>
 
@@ -31,8 +46,13 @@ export default function NewProjectPage() {
           <CardTitle>Sources</CardTitle>
           <CardDescription>At least one source is required.</CardDescription>
         </CardHeader>
-        <CardContent>
-          <form className="space-y-4">
+        <CardContent className="space-y-4">
+          {error ? (
+            <p role="alert" className="text-sm text-red-600">
+              {errors[error] ?? 'Something went wrong. Try again.'}
+            </p>
+          ) : null}
+          <form action={createProject} className="space-y-4">
             <div className="space-y-2">
               <label htmlFor="name" className="text-sm font-medium">
                 Product name <span className="text-zinc-500">(optional)</span>
@@ -60,6 +80,7 @@ export default function NewProjectPage() {
                 name="pricePoint"
                 className="border-input h-9 w-full rounded-md border bg-transparent px-3 text-sm shadow-xs"
               >
+                <option value="">Not sure</option>
                 {pricePoints.map((point) => (
                   <option key={point.value} value={point.value}>
                     {point.label}
@@ -67,9 +88,7 @@ export default function NewProjectPage() {
                 ))}
               </select>
             </div>
-            <Button type="button" disabled>
-              Analyse my product
-            </Button>
+            <Button type="submit">Analyse my product</Button>
             <p className="text-xs text-zinc-500">
               Usually 60–120 seconds. You can leave; we will email you.
             </p>

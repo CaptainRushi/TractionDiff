@@ -1,0 +1,142 @@
+'use client';
+
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+
+// The backend has nine steps; the UI shows six stable stages.
+const STAGES = [
+  'Reading the product',
+  'Separating real features from boilerplate',
+  'Rewriting the landing message',
+  'Choosing channels and spend limits',
+  'Finding current buyer complaints',
+  'Preparing the report',
+] as const;
+
+interface ProjectProgress {
+  id: string;
+  name: string;
+  scanStatus: string;
+  scanStep: string | null;
+  scanError: string | null;
+  startedAt: string | null;
+}
+
+interface StatusResponse {
+  status: string;
+  step: string | null;
+}
+
+export function ScanProgress({ project }: { project: ProjectProgress }) {
+  const router = useRouter();
+  const [status, setStatus] = useState(project.scanStatus);
+  const [step, setStep] = useState(project.scanStep);
+  const [error, setError] = useState(project.scanError);
+  const [elapsed, setElapsed] = useState(0);
+
+  const done = status === 'ready' || status === 'failed';
+
+  useEffect(() => {
+    const start = project.startedAt ? new Date(project.startedAt).getTime() : Date.now();
+    const tick = () => setElapsed(Math.max(0, Math.floor((Date.now() - start) / 1000)));
+    tick();
+    const timer = setInterval(tick, 1000);
+    return () => clearInterval(timer);
+  }, [project.startedAt]);
+
+  useEffect(() => {
+    if (done) return;
+
+    const poll = async () => {
+      try {
+        const response = await fetch(`/api/scan/status?projectId=${project.id}`, {
+          cache: 'no-store',
+        });
+        if (!response.ok) return;
+        const data = (await response.json()) as StatusResponse;
+        setStatus(data.status);
+        setStep(data.step);
+        if (data.status === 'ready') router.refresh();
+        if (data.status === 'failed') setError('The scan failed. You were not charged.');
+      } catch {
+        // Transient network error: keep polling.
+      }
+    };
+
+    void poll();
+    const timer = setInterval(poll, 2000);
+    return () => clearInterval(timer);
+  }, [done, project.id, router]);
+
+  const current = step ? STAGES.findIndex((stage) => stage === step) : 0;
+  const elapsedLabel = `${Math.floor(elapsed / 60)}:${String(elapsed % 60).padStart(2, '0')}`;
+
+  return (
+    <Card className="mx-auto max-w-xl">
+      <CardHeader>
+        <div className="flex items-center justify-between gap-3">
+          <CardTitle>{project.name}</CardTitle>
+          <Badge variant={status === 'failed' ? 'destructive' : 'secondary'}>{status}</Badge>
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-6">
+        <p className="text-sm text-zinc-600 dark:text-zinc-400">
+          {elapsedLabel} elapsed · You can leave this page; the scan keeps running.
+        </p>
+
+        <ol className="space-y-3" aria-live="polite">
+          {STAGES.map((stage, index) => {
+            const state =
+              status === 'ready' || index < current
+                ? 'done'
+                : index === current
+                  ? 'current'
+                  : 'upcoming';
+            return (
+              <li
+                key={stage}
+                className={
+                  state === 'upcoming'
+                    ? 'flex items-center gap-3 text-sm text-zinc-400'
+                    : 'flex items-center gap-3 text-sm text-zinc-900 dark:text-zinc-100'
+                }
+              >
+                <span
+                  aria-hidden
+                  className={
+                    state === 'done'
+                      ? 'text-emerald-600'
+                      : state === 'current'
+                        ? 'animate-pulse text-amber-600'
+                        : 'text-zinc-300'
+                  }
+                >
+                  {state === 'done' ? '✓' : state === 'current' ? '●' : '○'}
+                </span>
+                <span>
+                  {stage}
+                  {state === 'current' ? <span className="sr-only"> (current step)</span> : null}
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+
+        {status === 'failed' ? (
+          <div className="space-y-3">
+            <p role="alert" className="text-sm text-red-600">
+              {error ?? 'The scan failed. You were not charged.'}
+            </p>
+            <Button asChild variant="outline">
+              <Link href="/app/new">Try another scan</Link>
+            </Button>
+          </div>
+        ) : null}
+      </CardContent>
+    </Card>
+  );
+}

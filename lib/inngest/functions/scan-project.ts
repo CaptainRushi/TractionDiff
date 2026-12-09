@@ -1,0 +1,299 @@
+import { z } from 'zod';
+import { MODELS } from '@/lib/ai/models';
+import { buildExtractPrompt, EXTRACT_SYSTEM } from '@/lib/ai/prompts/extract-features';
+import { runStructured } from '@/lib/ai/run';
+import { FeatureInventorySchema } from '@/lib/ai/schemas';
+import { FirecrawlQuotaError, mapSite, scrapePages } from '@/lib/clients/firecrawl';
+import { fetchRepoFiles, GitHubAuthError, listRepoTree, selectRepoFiles } from '@/lib/clients/github';
+import { LIMITS } from '@/lib/config/limits';
+import { inngest } from '@/lib/inngest/client';
+import { createAdminClient } from '@/lib/supabase/admin';
+import { estimateTokens, truncate } from '@/lib/utils/text';
+import { rankPages } from '@/lib/utils/url';
+
+const ScanRequestedSchema = z.object({
+  projectId: z.string().uuid(),
+  userId: z.string().uuid(),
+});
+
+async function logEvent(
+  projectId: string,
+  step: string,
+  status: 'started' | 'ok' | 'warn' | 'error',
+  durationMs?: number,
+  detail?: string,
+) {
+  await createAdminClient()
+    .from('scan_events')
+    .insert({
+      project_id: projectId,
+      step,
+      status,
+      duration_ms: durationMs ?? null,
+      detail: detail ?? null,
+    });
+}
+
+async function setProject(projectId: string, patch: Record<string, unknown>) {
+  await createAdminClient()
+    .from('projects')
+    .update({ ...patch, updated_at: new Date().toISOString() })
+    .eq('id', projectId);
+}
+
+export const scanProject = inngest.createFunction(
+  {
+    id: 'scan-project',
+    name: 'Scan project',
+    triggers: [{ event: 'proofgate/scan.requested' }],
+    idempotency: 'event.data.projectId',
+    concurrency: [{ limit: 3, key: 'event.data.userId' }, { limit: 10 }],
+    retries: 2,
+  },
+  async ({ event, step }) => {
+    const input = ScanRequestedSchema.parse(event.data);
+    const { projectId } = input;
+
+    const project = await step.run('load.project', async () => {
+      const admin = createAdminClient();
+      const { data, error } = await admin
+        .from('projects')
+        .select('id, user_id, name, live_url, github_repo, price_point')
+        .eq('id', projectId)
+        .eq('user_id', input.userId)
+        .single();
+      if (error || !data) throw new Error('Project not found');
+      await setProject(projectId, {
+        scan_status: 'scanning',
+        scan_step: 'Reading the product',
+        scan_error: null,
+        scan_started_at: new Date().toISOString(),
+        scan_warnings: [],
+      });
+      await logEvent(projectId, 'scan.start', 'started');
+      return data;
+    });
+
+    try {
+      const warnings: string[] = [];
+
+      const repoTree = await step.run(
+        'repo.tree',
+        async (): Promise<{ paths: string[]; defaultBranch: string | null; warning: string | null }> => {
+        if (!project.github_repo) return { paths: [], defaultBranch: null, warning: null };
+        const started = Date.now();
+        const admin = createAdminClient();
+        const { data: integration } = await admin
+          .from('user_integrations')
+          .select('provider_token')
+          .eq('user_id', input.userId)
+          .maybeSingle();
+        try {
+          const tree = await listRepoTree(integration?.provider_token ?? null, project.github_repo);
+          await logEvent(projectId, 'repo.tree', 'ok', Date.now() - started, `${tree.paths.length} files`);
+          return { ...tree, warning: null };
+        } catch (error) {
+          const warning =
+            error instanceof GitHubAuthError
+              ? 'GitHub stopped sharing repo access.'
+              : 'Could not read the GitHub repo; scanned what else was available.';
+          if (error instanceof GitHubAuthError) {
+            await admin
+              .from('user_integrations')
+              .update({ needs_reauth: true })
+              .eq('user_id', input.userId);
+          }
+          await logEvent(projectId, 'repo.tree', 'warn', Date.now() - started, warning);
+          return { paths: [], defaultBranch: null, warning };
+        }
+      });
+      if (repoTree.warning) warnings.push(repoTree.warning);
+
+      const selectedPaths = await step.run('repo.select', async () => {
+        if (!project.github_repo || repoTree.paths.length === 0) return [];
+        const selected = selectRepoFiles(repoTree.paths);
+        await logEvent(projectId, 'repo.select', 'ok', undefined, `${selected.length} selected`);
+        return selected;
+      });
+
+      const repoContext = await step.run('repo.fetch', async () => {
+        if (!project.github_repo || !repoTree.defaultBranch || selectedPaths.length === 0) return '';
+        const started = Date.now();
+        const admin = createAdminClient();
+        const { data: integration } = await admin
+          .from('user_integrations')
+          .select('provider_token')
+          .eq('user_id', input.userId)
+          .maybeSingle();
+        try {
+          const { files, readme, truncated } = await fetchRepoFiles(
+            integration?.provider_token ?? null,
+            project.github_repo,
+            selectedPaths,
+            repoTree.defaultBranch,
+          );
+          const parts = [
+            ...(readme ? [`### README\n${readme}`] : []),
+            ...files.map((file) => `### ${file.path}\n${file.content}`),
+          ];
+          const context = truncate(parts.join('\n\n'), LIMITS.MAX_REPO_CONTEXT_CHARS);
+          await logEvent(
+            projectId,
+            'repo.fetch',
+            'ok',
+            Date.now() - started,
+            `${files.length} files${truncated ? ', truncated' : ''}, ~${estimateTokens(context)} tokens`,
+          );
+          return context;
+        } catch (error) {
+          const warning =
+            error instanceof GitHubAuthError
+              ? 'GitHub stopped sharing repo access.'
+              : 'Could not fetch repo files; scanned from the site only.';
+          await logEvent(projectId, 'repo.fetch', 'warn', Date.now() - started, warning);
+          if (error instanceof GitHubAuthError) {
+            await admin
+              .from('user_integrations')
+              .update({ needs_reauth: true })
+              .eq('user_id', input.userId);
+          }
+          return '';
+        }
+      });
+
+      const webMap = await step.run(
+        'web.map',
+        async (): Promise<{ urls: string[]; warning: string | null }> => {
+        if (!project.live_url) return { urls: [], warning: null };
+        const started = Date.now();
+        try {
+          const urls = await mapSite(project.live_url);
+          const ranked = rankPages(urls, project.live_url, LIMITS.MAX_WEB_PAGES);
+          await logEvent(projectId, 'web.map', 'ok', Date.now() - started, `${urls.length} found, ${ranked.length} ranked`);
+          return { urls: ranked, warning: null };
+        } catch (error) {
+          const warning =
+            error instanceof FirecrawlQuotaError
+              ? 'Page reader is out of credits; scanned from the repo only.'
+              : 'Could not map the site; scanned from the repo only.';
+          await logEvent(projectId, 'web.map', 'warn', Date.now() - started, warning);
+          return { urls: [], warning };
+        }
+      });
+      if (webMap.warning) warnings.push(webMap.warning);
+
+      const webContext = await step.run('web.scrape', async () => {
+        if (webMap.urls.length === 0) return '';
+        const started = Date.now();
+        try {
+          const pages = await scrapePages(webMap.urls);
+          const context = truncate(
+            pages.map((page) => `### ${page.url}\n${page.markdown}`).join('\n\n'),
+            LIMITS.MAX_WEB_CONTEXT_CHARS,
+          );
+          await logEvent(
+            projectId,
+            'web.scrape',
+            'ok',
+            Date.now() - started,
+            `${pages.length} pages, ~${estimateTokens(context)} tokens`,
+          );
+          return context;
+        } catch (error) {
+          const warning =
+            error instanceof FirecrawlQuotaError
+              ? 'Page reader is out of credits; scanned from the repo only.'
+              : 'Could not read site pages; scanned from the repo only.';
+          await logEvent(projectId, 'web.scrape', 'warn', Date.now() - started, warning);
+          return '';
+        }
+      });
+
+      if (!repoContext && !webContext) {
+        await step.run('scan.fail.no-sources', async () => {
+          await setProject(projectId, {
+            scan_status: 'failed',
+            scan_step: null,
+            scan_error: 'We could not read either source. Check the URL or reconnect GitHub.',
+            scan_completed_at: new Date().toISOString(),
+            scan_warnings: warnings,
+          });
+          await logEvent(projectId, 'scan.fail', 'error', undefined, 'no readable source');
+        });
+        return { status: 'failed' as const };
+      }
+
+      const inventory = await step.run('ai.extract', async () => {
+        const started = Date.now();
+        await setProject(projectId, { scan_step: 'Separating real features from boilerplate' });
+        const output = await runStructured({
+          modelId: MODELS.extract(),
+          schema: FeatureInventorySchema,
+          system: EXTRACT_SYSTEM,
+          prompt: buildExtractPrompt({
+            repoName: project.github_repo,
+            liveUrl: project.live_url,
+            repoContext,
+            webContext,
+          }),
+        });
+        await logEvent(projectId, 'ai.extract', 'ok', Date.now() - started, `${output.features.length} features`);
+        return output;
+      });
+
+      await step.run('persist.extract', async () => {
+        const started = Date.now();
+        await setProject(projectId, { scan_step: 'Preparing the report' });
+        const admin = createAdminClient();
+        // Idempotent on retry: replace this project's extracted rows.
+        await admin.from('project_features').delete().eq('project_id', projectId);
+        const { error: featuresError } = await admin.from('project_features').insert(
+          inventory.features.map((feature) => ({ project_id: projectId, ...feature })),
+        );
+        if (featuresError) throw new Error(featuresError.message);
+
+        const { error: projectError } = await admin
+          .from('projects')
+          .update({
+            product_summary: inventory.product_summary,
+            price_point: inventory.price_point === 'unknown' ? null : inventory.price_point,
+            micro_icps: inventory.micro_icps,
+            radar_keywords: inventory.radar_keywords,
+            scan_warnings: warnings,
+            updated_at: new Date().toISOString(),
+          })
+          .eq('id', projectId);
+        if (projectError) throw new Error(projectError.message);
+        await logEvent(projectId, 'persist.extract', 'ok', Date.now() - started, `${inventory.features.length} rows`);
+      });
+
+      await step.run('scan.finish', async () => {
+        await setProject(projectId, {
+          scan_status: 'ready',
+          scan_step: null,
+          scan_completed_at: new Date().toISOString(),
+        });
+        await logEvent(projectId, 'scan.finish', 'ok');
+      });
+
+      return { status: 'ready' as const, features: inventory.features.length };
+    } catch (error) {
+      await step.run('scan.fail', async () => {
+        await setProject(projectId, {
+          scan_status: 'failed',
+          scan_step: null,
+          scan_error: 'The scan hit an unexpected error. You were not charged. Try again.',
+          scan_completed_at: new Date().toISOString(),
+        });
+        await logEvent(
+          projectId,
+          'scan.fail',
+          'error',
+          undefined,
+          error instanceof Error ? error.name : 'unknown error',
+        );
+      });
+      throw error;
+    }
+  },
+);
