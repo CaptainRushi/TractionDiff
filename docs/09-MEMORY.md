@@ -54,7 +54,7 @@
 | Guardrails | Built, not run end-to-end | 2026-12-09 | `ai.guardrails` step, business-rule validation + one repair, Channels tab; needs AI keys for a real run |
 | Radar | Built, not run end-to-end | 2026-12-09 | Serper + HN clients, query builder, dedupe, batched scoring/drafting, `refresh-radar`, Radar tab; needs keys for a real run |
 | Payment | Built, not run end-to-end | 2026-12-10 | Adapter + verified webhook + entitlement + server-side redaction + paywall + `/pricing` waitlist; no live checkout yet |
-| Email | Not started | — | — |
+| Email | Built, not run end-to-end | 2026-12-10 | Resend audit-ready + receipt emails, Sentry scrub config, PostHog events, structured logs, project deletion; no keys to run |
 | Production | Not started | — | — |
 
 ## Environment facts
@@ -115,7 +115,7 @@ Owner:
 
 ## Next exact action
 
-Set `.env.local`, apply migrations (`0001`–`0004`), `npm run verify:rls`, then run one full scan with AI + Firecrawl + Serper keys (`npm run dev` + `npx inngest-cli dev`). After that, run the two Phase 5 happy paths (URL-only, repo-only), record p50, tag `day-1-core`, verify three radar links and record candidate→qualified, then test one checkout + webhook replay and inspect the unpaid page source (Phase 7).
+Set `.env.local`, apply migrations (`0001`–`0004`), `npm run verify:rls`, then run one full scan with AI + Firecrawl + Serper keys (`npm run dev` + `npx inngest-cli dev`). After that, run the two Phase 5 happy paths (URL-only, repo-only), record p50, tag `day-1-core`, verify three radar links and record candidate→qualified, then test one checkout + webhook replay and inspect the unpaid page source (Phase 7), then confirm both emails, one Sentry error, the six PostHog events and project deletion (Phase 8).
 
 ## Session handoff template
 
@@ -200,3 +200,11 @@ Commands run: `npm run typecheck`, `npm test` (89 tests), `npm run lint`, `npm r
 Real integrations tested: none. No payment provider, no keys, no Supabase.
 Known failures: checkout→entitlement flow not run; duplicate webhook delivery not proven against a real DB; unpaid HTML/Next data payload not inspected in a running app (unit test proves the redacted DTOs carry no paid strings); receipt email deferred to Phase 8; Stripe checkout URL not implemented (no API key/SDK), LemonSqueezy hosted URL is wired; `buildCheckoutUrl` returns null when unconfigured instead of a URL string.
 Next command: with Supabase + provider test keys, run a test checkout, replay the webhook, and inspect unpaid page source.
+
+### Session 2026-12-10 (Phase 8)
+Completed: launch operations. Resend audit-ready email (from the scan) and receipt email (from the webhook) with idempotency keys; Sentry server/edge/client instrumentation with a scrubbing `beforeSend` that drops request data, source text (`extra`), unknown contexts, PII and redacts secret patterns; PostHog events `scan_started`, `scan_ready`, `paywall_viewed`, `checkout_started`, `paid` (server HTTP capture) and `reply_copied`; privacy-safe JSON logs; project deletion action with cascades and an Account section on `/app`.
+Files changed: `lib/clients/{resend.ts,resend.test.ts,posthog.ts}`, `lib/analytics/client.ts`, `lib/observability/{scrub.ts,scrub.test.ts,log.ts,log.test.ts,sentry-options.ts}`, `instrumentation.ts`, `instrumentation-client.ts`, `sentry.{server,edge}.config.ts`, `app/global-error.tsx`, `app/api/webhooks/payments/route.ts`, `lib/inngest/functions/scan-project.ts`, `app/app/{page.tsx,actions.ts,_components/delete-project-button.tsx}`, `app/app/new/actions.ts`, `app/app/p/[projectId]/_components/{paywall,copy-button,radar-list,scan-progress}.tsx`, `docs/09-MEMORY.md`.
+Commands run: `npm run typecheck`, `npm test` (97 tests), `npm run lint`, `npm run build` — all pass.
+Real integrations tested: none. No Resend, Sentry or PostHog keys.
+Known failures: no email actually sent; no Sentry event sent; no PostHog event sent; deletion not exercised against a live DB. `next.config.ts` is not wrapped with `withSentryConfig` (runtime instrumentation only, no source-map upload). Rate limit was already in Phase 2/7 code.
+Next command: with keys, run one scan and one checkout, confirm both emails, one Sentry test error, the six PostHog events, and delete a project.

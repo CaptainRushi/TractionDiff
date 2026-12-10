@@ -148,7 +148,7 @@ export default async function ProjectPage({
         </div>
       </header>
 
-      {paid ? null : <Paywall checkoutUrl={checkoutUrl} />}
+      {paid ? null : <Paywall checkoutUrl={checkoutUrl} projectId={projectId} />}
 
       <Tabs
         defaultValue={

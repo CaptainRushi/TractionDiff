@@ -9,6 +9,8 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { createClient } from '@/lib/supabase/server';
+import { deleteProject } from './actions';
+import { DeleteProjectButton } from './_components/delete-project-button';
 
 export default async function AppPage({
   searchParams,
@@ -67,7 +69,11 @@ export default async function AppPage({
             <Card key={project.id}>
               <CardHeader>
                 <div className="flex items-center justify-between gap-2">
-                  <CardTitle className="text-base">{project.name}</CardTitle>
+                  <CardTitle className="text-base">
+                    <Link href={`/app/p/${project.id}`} className="hover:underline">
+                      {project.name}
+                    </Link>
+                  </CardTitle>
                   <Badge variant="secondary">{project.scan_status}</Badge>
                 </div>
                 <CardDescription>
@@ -75,10 +81,37 @@ export default async function AppPage({
                   {project.clarity_score !== null ? ` · Clarity ${project.clarity_score}/100` : ''}
                 </CardDescription>
               </CardHeader>
+              <CardContent className="flex items-center justify-between gap-2">
+                <Button asChild variant="outline" size="sm">
+                  <Link href={`/app/p/${project.id}`}>Open report</Link>
+                </Button>
+                <form action={deleteProject}>
+                  <input type="hidden" name="projectId" value={project.id} />
+                  <DeleteProjectButton />
+                </form>
+              </CardContent>
             </Card>
           ))}
         </div>
       )}
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Account and data</CardTitle>
+          <CardDescription>What ProofGate can see, and how to remove it.</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-2 text-sm text-zinc-600 dark:text-zinc-400">
+          <p>
+            ProofGate reads your repository and never writes to it. GitHub access is granted at
+            sign-in and can be revoked at any time in GitHub settings.
+          </p>
+          <p>
+            Deleting a scan removes its report, copy audit, guardrails, buyer signals and drafts.
+            Payment receipts stay in your payment history, without the report. Deleting a scan
+            cannot be undone.
+          </p>
+        </CardContent>
+      </Card>
     </div>
   );
 }

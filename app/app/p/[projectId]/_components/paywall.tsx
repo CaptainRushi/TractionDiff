@@ -1,8 +1,22 @@
+'use client';
+
 import Link from 'next/link';
+import { useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { track } from '@/lib/analytics/client';
 
-export function Paywall({ checkoutUrl }: { checkoutUrl: string | null }) {
+export function Paywall({
+  checkoutUrl,
+  projectId,
+}: {
+  checkoutUrl: string | null;
+  projectId: string;
+}) {
+  useEffect(() => {
+    track('paywall_viewed', { projectId });
+  }, [projectId]);
+
   return (
     <Card className="border-zinc-300 dark:border-zinc-700">
       <CardHeader>
@@ -18,7 +32,12 @@ export function Paywall({ checkoutUrl }: { checkoutUrl: string | null }) {
         <div className="flex flex-wrap items-center gap-3">
           {checkoutUrl ? (
             <Button asChild>
-              <a href={checkoutUrl}>Unlock this report — $29</a>
+              <a
+                href={checkoutUrl}
+                onClick={() => track('checkout_started', { projectId })}
+              >
+                Unlock this report — $29
+              </a>
             </Button>
           ) : (
             <Button disabled>Checkout not configured</Button>

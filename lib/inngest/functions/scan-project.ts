@@ -13,6 +13,7 @@ import { CopyAuditSchema, FeatureInventorySchema, GuardrailSchema, type Guardrai
 import { flagJargon } from '@/lib/config/jargon';
 import { FirecrawlQuotaError, mapSite, scrapePages } from '@/lib/clients/firecrawl';
 import { fetchRepoFiles, GitHubAuthError, listRepoTree, selectRepoFiles } from '@/lib/clients/github';
+import { auditReadyEmail, sendEmail } from '@/lib/clients/resend';
 import { LIMITS } from '@/lib/config/limits';
 import { inngest } from '@/lib/inngest/client';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -516,6 +517,30 @@ export const scanProject = inngest.createFunction(
         } catch {
           await logEvent(projectId, 'radar.enqueue', 'warn', undefined, 'Could not start buyer search.');
         }
+      });
+
+      await step.run('email.audit-ready', async () => {
+        const admin = createAdminClient();
+        const { data } = await admin.auth.admin.getUserById(input.userId);
+        const email = data.user?.email;
+        if (!email) return;
+
+        const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000';
+        const sent = await sendEmail({
+          to: email,
+          ...auditReadyEmail({
+            projectName: project.name,
+            projectUrl: `${appUrl}/app/p/${projectId}`,
+          }),
+          idempotencyKey: `audit-ready-${projectId}`,
+        });
+        await logEvent(
+          projectId,
+          'email.audit-ready',
+          sent ? 'ok' : 'warn',
+          undefined,
+          sent ? undefined : 'Email not sent',
+        );
       });
 
       return { status: 'ready' as const, features: inventory.features.length };

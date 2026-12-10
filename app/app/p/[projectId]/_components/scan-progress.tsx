@@ -2,10 +2,11 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { track } from '@/lib/analytics/client';
 
 // The backend has nine steps; the UI shows six stable stages.
 const STAGES = [
@@ -40,6 +41,7 @@ export function ScanProgress({ project }: { project: ProjectProgress }) {
   const [error, setError] = useState(project.scanError);
   const [warnings, setWarnings] = useState<string[]>([]);
   const [elapsed, setElapsed] = useState(0);
+  const readyTracked = useRef(false);
 
   const done = status === 'ready' || status === 'failed';
 
@@ -75,7 +77,13 @@ export function ScanProgress({ project }: { project: ProjectProgress }) {
             ? data.warnings.filter((item): item is string => typeof item === 'string')
             : [],
         );
-        if (data.status === 'ready') router.refresh();
+        if (data.status === 'ready') {
+          if (!readyTracked.current) {
+            readyTracked.current = true;
+            track('scan_ready', { projectId: project.id });
+          }
+          router.refresh();
+        }
         if (data.status === 'failed') setError(data.error ?? 'The scan failed. You were not charged.');
       } catch {
         // Transient network error: keep polling.

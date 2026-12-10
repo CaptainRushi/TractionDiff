@@ -179,9 +179,15 @@ export function RadarList({
                       </Button>
                     ) : null}
                     {card.publicReply ? (
-                      <CopyButton text={card.publicReply} label="Copy public reply" />
+                      <CopyButton
+                        text={card.publicReply}
+                        label="Copy public reply"
+                        event="reply_copied"
+                      />
                     ) : null}
-                    {card.dm ? <CopyButton text={card.dm} label="Copy DM" /> : null}
+                    {card.dm ? (
+                      <CopyButton text={card.dm} label="Copy DM" event="reply_copied" />
+                    ) : null}
                     {card.status === 'new' || card.status === 'copied' ? (
                       <StatusForm signalId={card.id} status="replied" label="Mark replied" />
                     ) : null}

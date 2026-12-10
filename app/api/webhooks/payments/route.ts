@@ -1,5 +1,8 @@
 import { revalidatePath } from 'next/cache';
 import { verifyWebhook } from '@/lib/clients/payments';
+import { captureServerEvent } from '@/lib/clients/posthog';
+import { receiptEmail, sendEmail } from '@/lib/clients/resend';
+import { logEvent } from '@/lib/observability/log';
 import { createAdminClient } from '@/lib/supabase/admin';
 
 export async function POST(request: Request) {
@@ -56,6 +59,34 @@ export async function POST(request: Request) {
   if (entitlementError) {
     return Response.json({ error: 'ENTITLEMENT_WRITE_FAILED' }, { status: 500 });
   }
+
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000';
+  const projectUrl = `${appUrl}/app/p/${event.projectId}`;
+
+  const { data: userData } = await admin.auth.admin.getUserById(event.userId);
+  const email = userData.user?.email;
+  if (email) {
+    await sendEmail({
+      to: email,
+      ...receiptEmail({
+        projectUrl,
+        amountCents: event.amountCents,
+        currency: event.currency,
+      }),
+      idempotencyKey: `receipt-${event.providerEventId}`,
+    });
+  }
+
+  await captureServerEvent(event.userId, 'paid', {
+    projectId: event.projectId,
+    provider: event.provider,
+  });
+
+  logEvent('info', 'payment.webhook', {
+    provider: event.provider,
+    duplicate,
+    projectId: event.projectId,
+  });
 
   revalidatePath(`/app/p/${event.projectId}`);
   return Response.json({ received: true, duplicate });

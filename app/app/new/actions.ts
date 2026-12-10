@@ -2,6 +2,7 @@
 
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
+import { captureServerEvent } from '@/lib/clients/posthog';
 import { LIMITS } from '@/lib/config/limits';
 import { inngest } from '@/lib/inngest/client';
 import { createClient } from '@/lib/supabase/server';
@@ -78,9 +79,12 @@ export async function createProject(formData: FormData) {
       .update({
         scan_status: 'failed',
         scan_error: 'Could not start the scan. Try again.',
+        scan_completed_at: new Date().toISOString(),
       })
       .eq('id', project.id);
   }
+
+  await captureServerEvent(user.id, 'scan_started', { projectId: project.id });
 
   redirect(`/app/p/${project.id}`);
 }
