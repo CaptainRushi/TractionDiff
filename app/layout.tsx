@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import type { ReactNode } from "react";
 import "./globals.css";
 import { ThemeProvider } from '@/components/shared/theme-provider';
 
@@ -18,7 +19,7 @@ export const metadata: Metadata = {
   description: "Connect a repo or paste your SaaS URL. Get a positioning rewrite, channel plan and live buyer signals.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en"
