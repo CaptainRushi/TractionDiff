@@ -33,7 +33,7 @@ export function FeatureInventory({ features }: { features: Feature[] }) {
         if (rows.length === 0) return null;
         return (
           <section key={group.key} className="space-y-3">
-            <h2 className="text-sm font-medium uppercase tracking-wide text-zinc-500">
+            <h2 className="text-sm font-medium uppercase tracking-wide text-muted-foreground">
               {group.label} <span className="font-mono">{rows.length}</span>
             </h2>
             <div className="grid gap-3 md:grid-cols-2">
@@ -46,13 +46,13 @@ export function FeatureInventory({ features }: { features: Feature[] }) {
                         {feature.confidence}%
                       </Badge>
                     </div>
-                    <p className="text-sm text-zinc-600 dark:text-zinc-400">
+                    <p className="text-sm text-muted-foreground dark:text-muted-foreground">
                       {feature.buyer_outcome}
                     </p>
                   </CardHeader>
                   <CardContent className="space-y-2">
-                    <p className="text-xs text-zinc-500">{feature.technical_description}</p>
-                    <p className="break-all font-mono text-xs text-zinc-500">
+                    <p className="text-xs text-muted-foreground">{feature.technical_description}</p>
+                    <p className="break-all font-mono text-xs text-muted-foreground">
                       source: {feature.source_ref}
                     </p>
                   </CardContent>

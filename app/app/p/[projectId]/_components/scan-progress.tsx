@@ -107,12 +107,12 @@ export function ScanProgress({ project }: { project: ProjectProgress }) {
         </div>
       </CardHeader>
       <CardContent className="space-y-6">
-        <p className="text-sm text-zinc-600 dark:text-zinc-400">
+        <p className="text-sm text-muted-foreground dark:text-muted-foreground">
           {elapsedLabel} elapsed · You can leave this page; the scan keeps running.
         </p>
 
         {warnings.length ? (
-          <ul className="space-y-1 text-sm text-amber-600">
+          <ul className="space-y-1 text-sm text-warning-text">
             {warnings.map((warning) => (
               <li key={warning}>{warning}</li>
             ))}
@@ -138,18 +138,18 @@ export function ScanProgress({ project }: { project: ProjectProgress }) {
                 key={stage}
                 className={
                   state === 'upcoming'
-                    ? 'flex items-center gap-3 text-sm text-zinc-400'
-                    : 'flex items-center gap-3 text-sm text-zinc-900 dark:text-zinc-100'
+                    ? 'flex items-center gap-3 text-sm text-muted-foreground'
+                    : 'flex items-center gap-3 text-sm text-foreground dark:text-foreground'
                 }
               >
                 <span
                   aria-hidden
                   className={
                     state === 'done'
-                      ? 'text-emerald-600'
+                      ? 'text-success'
                       : state === 'current'
-                        ? 'animate-pulse text-amber-600'
-                        : 'text-zinc-300'
+                        ? 'animate-pulse text-warning-text'
+                        : 'text-muted-foreground'
                   }
                 >
                   {state === 'done' ? '✓' : state === 'current' ? '●' : '○'}
@@ -165,7 +165,7 @@ export function ScanProgress({ project }: { project: ProjectProgress }) {
 
         {status === 'failed' ? (
           <div className="space-y-3">
-            <p role="alert" className="text-sm text-red-600">
+            <p role="alert" className="text-sm text-danger-text">
               {error ?? 'The scan failed. You were not charged.'}
             </p>
             <Button asChild variant="outline">

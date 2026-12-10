@@ -11,8 +11,8 @@ export async function signInWithGitHub() {
     provider: 'github',
     options: {
       redirectTo: `${appUrl}/auth/callback`,
-      // Read-only profile + repo read needed for private repo scans.
-      scopes: 'read:user repo',
+      // Read-only profile + public repo read only. Never request the full `repo` scope.
+      scopes: 'read:user public_repo',
     },
   });
 

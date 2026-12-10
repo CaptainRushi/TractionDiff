@@ -1,7 +1,7 @@
 ## Product rules
 
-1. ProofGate may read products but never modify repos.
-2. ProofGate drafts replies but never posts them.
+1. TractionDiff may read products but never modify repos.
+2. TractionDiff drafts replies but never posts them.
 3. A result without a source URL/path is not a result.
 4. Fewer high-intent buyer signals are better than a large feed of noise.
 5. Paid acquisition advice is locked until there is evidence of organic conversion.

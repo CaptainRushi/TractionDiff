@@ -66,11 +66,15 @@ export async function createProject(formData: FormData) {
     })
     .select('id')
     .single();
-  if (error || !project) throw new Error(error?.message ?? 'Could not create project');
+  if (error || !project) {
+    // 23505 = unique_violation: projects_one_per_user_idx enforces one project per user.
+    if (error?.code === '23505') redirect('/app/new?error=ALREADY_HAVE_PROJECT');
+    throw new Error(error?.message ?? 'Could not create project');
+  }
 
   try {
     await inngest.send({
-      name: 'proofgate/scan.requested',
+      name: 'tractiondiff/scan.requested',
       data: { projectId: project.id, userId: user.id },
     });
   } catch {

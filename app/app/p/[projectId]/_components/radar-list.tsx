@@ -66,7 +66,7 @@ export function RadarList({
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <form method="get" className="flex flex-wrap items-end gap-2">
-          <label className="space-y-1 text-xs text-zinc-500">
+          <label className="space-y-1 text-xs text-muted-foreground">
             <span className="block">Platform</span>
             <select
               name="platform"
@@ -81,7 +81,7 @@ export function RadarList({
               ))}
             </select>
           </label>
-          <label className="space-y-1 text-xs text-zinc-500">
+          <label className="space-y-1 text-xs text-muted-foreground">
             <span className="block">Status</span>
             <select
               name="status"
@@ -96,7 +96,7 @@ export function RadarList({
               ))}
             </select>
           </label>
-          <label className="space-y-1 text-xs text-zinc-500">
+          <label className="space-y-1 text-xs text-muted-foreground">
             <span className="block">Min score</span>
             <input
               type="number"
@@ -120,14 +120,14 @@ export function RadarList({
         </form>
       </div>
 
-      {notice ? <p className="text-sm text-amber-600">{notice}</p> : null}
+      {notice ? <p className="text-sm text-warning-text">{notice}</p> : null}
 
-      <p className="text-sm text-zinc-500">
+      <p className="text-sm text-muted-foreground">
         {cards.length} signal{cards.length === 1 ? '' : 's'} at or above {filters.minScore}/100.
         Results older than seven days are hidden.
       </p>
-      <p className="text-xs text-zinc-500">
-        ProofGate never posts for you. Read the thread, edit the draft and reply yourself.
+      <p className="text-xs text-muted-foreground">
+        TractionDiff never posts for you. Read the thread, edit the draft and reply yourself.
       </p>
 
       {cards.length === 0 ? (
@@ -148,7 +148,7 @@ export function RadarList({
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge variant="secondary">{card.platform}</Badge>
                   {paid ? (
-                    <span className="text-xs text-zinc-500">
+                    <span className="text-xs text-muted-foreground">
                       {age(card.publishedAt ?? card.createdAt)}
                     </span>
                   ) : null}
@@ -165,7 +165,7 @@ export function RadarList({
             </CardHeader>
             <CardContent className="space-y-3">
               {card.snippet ? (
-                <p className="text-sm text-zinc-600 dark:text-zinc-400">{card.snippet}</p>
+                <p className="text-sm text-muted-foreground dark:text-muted-foreground">{card.snippet}</p>
               ) : null}
 
               {paid ? (
@@ -198,10 +198,10 @@ export function RadarList({
 
                   {card.publicReply || card.dm ? (
                     <details className="text-sm">
-                      <summary className="cursor-pointer text-zinc-500">Reply drafts</summary>
+                      <summary className="cursor-pointer text-muted-foreground">Reply drafts</summary>
                       {card.publicReply ? (
                         <div className="mt-2 space-y-1">
-                          <p className="text-xs uppercase tracking-wide text-zinc-500">
+                          <p className="text-xs uppercase tracking-wide text-muted-foreground">
                             Public reply
                           </p>
                           <p className="whitespace-pre-wrap">{card.publicReply}</p>
@@ -209,7 +209,7 @@ export function RadarList({
                       ) : null}
                       {card.dm ? (
                         <div className="mt-3 space-y-1">
-                          <p className="text-xs uppercase tracking-wide text-zinc-500">DM</p>
+                          <p className="text-xs uppercase tracking-wide text-muted-foreground">DM</p>
                           <p className="whitespace-pre-wrap">{card.dm}</p>
                         </div>
                       ) : null}
@@ -217,7 +217,7 @@ export function RadarList({
                   ) : null}
                 </>
               ) : (
-                <p className="text-sm text-zinc-500">
+                <p className="text-sm text-muted-foreground">
                   The thread link, snippet and drafted replies are part of the Validation Pass.
                 </p>
               )}

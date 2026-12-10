@@ -1,6 +1,6 @@
 ## Threat model
 
-ProofGate handles three sensitive inputs:
+TractionDiff handles three sensitive inputs:
 1. GitHub OAuth tokens.
 2. Proprietary source code and scraped site content.
 3. Payment webhook data.

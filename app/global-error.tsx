@@ -19,7 +19,7 @@ export default function GlobalError({
       <body>
         <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-4 p-6">
           <h1 className="text-xl font-semibold">Something went wrong</h1>
-          <p className="text-sm text-zinc-500">
+          <p className="text-sm text-muted-foreground">
             The error was reported. No source code or prompt content is sent with it.
           </p>
           <button

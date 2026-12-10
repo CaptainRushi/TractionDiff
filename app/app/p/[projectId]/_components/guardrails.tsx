@@ -38,11 +38,11 @@ export function Guardrails({ view }: { view: GuardrailsView | null }) {
           <CardDescription>The full matrix is part of the Validation Pass.</CardDescription>
         </CardHeader>
         <CardContent>
-          <ul className="divide-y divide-zinc-200 dark:divide-zinc-800">
+          <ul className="divide-y divide-border dark:divide-border">
             {SECTIONS.map((section) => (
               <li key={section.key} className="flex items-center justify-between gap-3 py-2 text-sm">
                 <span>{section.label}</span>
-                <span className="font-mono text-zinc-500">{view.counts[section.key]}</span>
+                <span className="font-mono text-muted-foreground">{view.counts[section.key]}</span>
               </li>
             ))}
           </ul>
@@ -58,47 +58,47 @@ export function Guardrails({ view }: { view: GuardrailsView | null }) {
       <div className="grid gap-4 md:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle className="text-base text-emerald-700 dark:text-emerald-400">
-              Go <span className="font-mono text-zinc-500">{go.length}</span>
+            <CardTitle className="text-base text-success-text dark:text-success">
+              Go <span className="font-mono text-muted-foreground">{go.length}</span>
             </CardTitle>
             <CardDescription>Where this product has signal now.</CardDescription>
           </CardHeader>
           <CardContent>
-            <ul className="divide-y divide-zinc-200 dark:divide-zinc-800">
+            <ul className="divide-y divide-border dark:divide-border">
               {go.map((item) => (
                 <li key={item.channel} className="space-y-2 py-3 first:pt-0 last:pb-0">
                   <p className="text-sm font-medium">{item.channel}</p>
-                  <p className="text-sm text-zinc-600 dark:text-zinc-400">{item.why}</p>
-                  <p className="rounded border border-emerald-200 bg-emerald-50 p-2 text-xs text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-200">
+                  <p className="text-sm text-muted-foreground dark:text-muted-foreground">{item.why}</p>
+                  <p className="rounded border border-success bg-success-tint p-2 text-xs text-success-text dark:border-success dark:bg-success-tint dark:text-success">
                     First: {item.first_action}
                   </p>
-                  <p className="font-mono text-xs text-zinc-500">
+                  <p className="font-mono text-xs text-muted-foreground">
                     success: {item.success_threshold}
                   </p>
                 </li>
               ))}
-              {go.length === 0 ? <li className="text-sm text-zinc-500">None stored.</li> : null}
+              {go.length === 0 ? <li className="text-sm text-muted-foreground">None stored.</li> : null}
             </ul>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-base text-red-700 dark:text-red-400">
-              Do not go <span className="font-mono text-zinc-500">{noGo.length}</span>
+            <CardTitle className="text-base text-danger-text dark:text-danger">
+              Do not go <span className="font-mono text-muted-foreground">{noGo.length}</span>
             </CardTitle>
             <CardDescription>Poor use of time or money at this stage.</CardDescription>
           </CardHeader>
           <CardContent>
-            <ul className="divide-y divide-zinc-200 dark:divide-zinc-800">
+            <ul className="divide-y divide-border dark:divide-border">
               {noGo.map((item) => (
                 <li key={item.channel} className="space-y-1 py-3 first:pt-0 last:pb-0">
                   <p className="text-sm font-medium">{item.channel}</p>
-                  <p className="text-sm text-zinc-600 dark:text-zinc-400">{item.why_not_now}</p>
-                  <p className="text-xs text-zinc-500">Reconsider when: {item.reconsider_when}</p>
+                  <p className="text-sm text-muted-foreground dark:text-muted-foreground">{item.why_not_now}</p>
+                  <p className="text-xs text-muted-foreground">Reconsider when: {item.reconsider_when}</p>
                 </li>
               ))}
-              {noGo.length === 0 ? <li className="text-sm text-zinc-500">None stored.</li> : null}
+              {noGo.length === 0 ? <li className="text-sm text-muted-foreground">None stored.</li> : null}
             </ul>
           </CardContent>
         </Card>
@@ -107,12 +107,12 @@ export function Guardrails({ view }: { view: GuardrailsView | null }) {
       <Card>
         <CardHeader>
           <CardTitle className="text-base">
-            Spend only when <span className="font-mono text-zinc-500">{spend.length}</span>
+            Spend only when <span className="font-mono text-muted-foreground">{spend.length}</span>
           </CardTitle>
           <CardDescription>Every rule has a prerequisite, a cap and a stop condition.</CardDescription>
         </CardHeader>
         <CardContent>
-          <ul className="divide-y divide-zinc-200 dark:divide-zinc-800">
+          <ul className="divide-y divide-border dark:divide-border">
             {spend.map((rule) => (
               <li key={rule.spend} className="space-y-2 py-3 first:pt-0 last:pb-0">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -121,15 +121,15 @@ export function Guardrails({ view }: { view: GuardrailsView | null }) {
                     cap ${rule.budget_cap_usd}
                   </Badge>
                 </div>
-                <p className="text-sm text-zinc-600 dark:text-zinc-400">
+                <p className="text-sm text-muted-foreground dark:text-muted-foreground">
                   Only when: {rule.prerequisite}
                 </p>
-                <p className="text-xs text-amber-700 dark:text-amber-500">
+                <p className="text-xs text-warning-text dark:text-warning">
                   Stop: {rule.stop_condition}
                 </p>
               </li>
             ))}
-            {spend.length === 0 ? <li className="text-sm text-zinc-500">None stored.</li> : null}
+            {spend.length === 0 ? <li className="text-sm text-muted-foreground">None stored.</li> : null}
           </ul>
         </CardContent>
       </Card>
@@ -137,23 +137,23 @@ export function Guardrails({ view }: { view: GuardrailsView | null }) {
       <Card>
         <CardHeader>
           <CardTitle className="text-base">
-            Money traps <span className="font-mono text-zinc-500">{traps.length}</span>
+            Money traps <span className="font-mono text-muted-foreground">{traps.length}</span>
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <ul className="divide-y divide-zinc-200 dark:divide-zinc-800">
+          <ul className="divide-y divide-border dark:divide-border">
             {traps.map((trap) => (
               <li key={trap.trap} className="space-y-1 py-3 first:pt-0 last:pb-0">
                 <p className="text-sm font-medium">{trap.trap}</p>
-                <p className="font-mono text-xs text-red-600 dark:text-red-400">
+                <p className="font-mono text-xs text-danger-text dark:text-danger">
                   likely cost: {trap.likely_cost}
                 </p>
-                <p className="text-sm text-zinc-600 dark:text-zinc-400">
+                <p className="text-sm text-muted-foreground dark:text-muted-foreground">
                   Better: {trap.better_use_of_money}
                 </p>
               </li>
             ))}
-            {traps.length === 0 ? <li className="text-sm text-zinc-500">None stored.</li> : null}
+            {traps.length === 0 ? <li className="text-sm text-muted-foreground">None stored.</li> : null}
           </ul>
         </CardContent>
       </Card>
@@ -161,30 +161,30 @@ export function Guardrails({ view }: { view: GuardrailsView | null }) {
       <Card>
         <CardHeader>
           <CardTitle className="text-base">
-            Tool stack <span className="font-mono text-zinc-500">{tools.length}</span>
+            Tool stack <span className="font-mono text-muted-foreground">{tools.length}</span>
           </CardTitle>
           <CardDescription>Free first; pay only when the trigger is real.</CardDescription>
         </CardHeader>
         <CardContent className="overflow-x-auto">
           <table className="w-full min-w-[36rem] text-sm">
             <thead>
-              <tr className="border-b border-zinc-200 text-left text-xs uppercase tracking-wide text-zinc-500 dark:border-zinc-800">
+              <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-muted-foreground dark:border-border">
                 <th className="py-2 pr-3 font-medium">Job</th>
                 <th className="py-2 pr-3 font-medium">Free choice</th>
                 <th className="py-2 font-medium">Paid upgrade when</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
+            <tbody className="divide-y divide-border dark:divide-border">
               {tools.map((tool) => (
                 <tr key={tool.job}>
                   <td className="py-2 pr-3">{tool.job}</td>
-                  <td className="py-2 pr-3 text-zinc-600 dark:text-zinc-400">{tool.free_choice}</td>
-                  <td className="py-2 font-mono text-xs text-zinc-500">{tool.paid_upgrade_trigger}</td>
+                  <td className="py-2 pr-3 text-muted-foreground dark:text-muted-foreground">{tool.free_choice}</td>
+                  <td className="py-2 font-mono text-xs text-muted-foreground">{tool.paid_upgrade_trigger}</td>
                 </tr>
               ))}
             </tbody>
           </table>
-          {tools.length === 0 ? <p className="text-sm text-zinc-500">None stored.</p> : null}
+          {tools.length === 0 ? <p className="text-sm text-muted-foreground">None stored.</p> : null}
         </CardContent>
       </Card>
     </div>

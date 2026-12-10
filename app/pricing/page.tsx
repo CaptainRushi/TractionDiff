@@ -30,13 +30,13 @@ export default async function PricingPage({
     <main className="mx-auto max-w-5xl space-y-8 px-4 py-12">
       <div className="space-y-2">
         <h1 className="text-3xl font-semibold">Pricing</h1>
-        <p className="text-zinc-600 dark:text-zinc-400">
+        <p className="text-muted-foreground dark:text-muted-foreground">
           Scan free. Pay once when you want the full report.
         </p>
       </div>
 
       {waitlist ? (
-        <p role="status" className="text-sm text-zinc-600 dark:text-zinc-400">
+        <p role="status" className="text-sm text-muted-foreground dark:text-muted-foreground">
           {waitlistMessage[waitlist] ?? waitlistMessage.failed}
         </p>
       ) : null}
@@ -47,7 +47,7 @@ export default async function PricingPage({
             <CardTitle>Free scan</CardTitle>
             <CardDescription>$0</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4 text-sm text-zinc-600 dark:text-zinc-400">
+          <CardContent className="space-y-4 text-sm text-muted-foreground dark:text-muted-foreground">
             <ul className="list-disc space-y-1 pl-5">
               <li>Feature inventory and three Micro-ICPs.</li>
               <li>Clarity score and jargon flags.</li>
@@ -60,12 +60,12 @@ export default async function PricingPage({
           </CardContent>
         </Card>
 
-        <Card className="border-zinc-400 dark:border-zinc-500">
+        <Card className="border-border dark:border-border">
           <CardHeader>
             <CardTitle>Validation Pass</CardTitle>
             <CardDescription>$29 one-time</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4 text-sm text-zinc-600 dark:text-zinc-400">
+          <CardContent className="space-y-4 text-sm text-muted-foreground dark:text-muted-foreground">
             <ul className="list-disc space-y-1 pl-5">
               <li>Full landing-page rewrite.</li>
               <li>Channel and spend guardrails.</li>
@@ -81,10 +81,10 @@ export default async function PricingPage({
 
         <Card>
           <CardHeader>
-            <CardTitle>ProofGate Copilot</CardTitle>
+            <CardTitle>TractionDiff Copilot</CardTitle>
             <CardDescription>$59/month · waitlist</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-3 text-sm text-zinc-600 dark:text-zinc-400">
+          <CardContent className="space-y-3 text-sm text-muted-foreground dark:text-muted-foreground">
             <p>Ongoing buyer radar and reply help. Not sold yet: join the list and we will email you.</p>
             <form action={joinWaitlist} className="flex flex-col gap-2 sm:flex-row">
               <label htmlFor="waitlist-email" className="sr-only">
@@ -105,7 +105,7 @@ export default async function PricingPage({
         </Card>
       </div>
 
-      <p className="text-sm text-zinc-500">
+      <p className="text-sm text-muted-foreground">
         The $29 pass is per report. The $59 Copilot tier is waitlist-only in v0.1.
       </p>
     </main>

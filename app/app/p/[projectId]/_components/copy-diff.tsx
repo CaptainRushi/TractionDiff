@@ -29,22 +29,22 @@ export function CopyDiff({ copy }: { copy: CopyView }) {
         <CardContent className="space-y-4">
           <div className="flex items-baseline gap-2">
             <span className="font-mono text-4xl font-semibold">{score}</span>
-            <span className="text-sm text-zinc-500">/100</span>
+            <span className="text-sm text-muted-foreground">/100</span>
           </div>
           <Progress value={score} />
           {copy.breakdown ? (
-            <ul className="divide-y divide-zinc-200 text-sm dark:divide-zinc-800">
+            <ul className="divide-y divide-border text-sm dark:divide-border">
               {BREAKDOWN.map((item) => (
                 <li key={item.key} className="flex items-center justify-between gap-3 py-2">
                   <span>{item.label}</span>
-                  <span className="font-mono text-zinc-600 dark:text-zinc-400">
+                  <span className="font-mono text-muted-foreground dark:text-muted-foreground">
                     {copy.breakdown?.[item.key]}/{item.max}
                   </span>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="text-sm text-zinc-500">Breakdown not stored for this scan.</p>
+            <p className="text-sm text-muted-foreground">Breakdown not stored for this scan.</p>
           )}
         </CardContent>
       </Card>
@@ -55,10 +55,10 @@ export function CopyDiff({ copy }: { copy: CopyView }) {
             <CardTitle className="text-base">Before</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
-            <p className="text-sm text-zinc-500 line-through decoration-zinc-400">
+            <p className="text-sm text-muted-foreground line-through decoration-zinc-400">
               {copy.originalHero ?? 'No hero found'}
             </p>
-            <p className="text-sm text-zinc-500">
+            <p className="text-sm text-muted-foreground">
               {copy.originalSubheadline ?? 'No subheadline found'}
             </p>
           </CardContent>
@@ -74,7 +74,7 @@ export function CopyDiff({ copy }: { copy: CopyView }) {
             </CardHeader>
             <CardContent className="space-y-3">
               <p className="text-base font-medium">{copy.rewritten.hero}</p>
-              <p className="text-sm text-zinc-600 dark:text-zinc-400">
+              <p className="text-sm text-muted-foreground dark:text-muted-foreground">
                 {copy.rewritten.subheadline}
               </p>
               <CopyButton text={copy.rewritten.subheadline} label="Copy subheadline" />
@@ -86,7 +86,7 @@ export function CopyDiff({ copy }: { copy: CopyView }) {
               <CardTitle className="text-base">After</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-sm text-zinc-500">
+              <p className="text-sm text-muted-foreground">
                 The rewritten hero, subheadline and bullets are part of the Validation Pass.
               </p>
             </CardContent>
@@ -118,16 +118,16 @@ export function CopyDiff({ copy }: { copy: CopyView }) {
         </CardHeader>
         <CardContent>
           {copy.jargonFlags.length === 0 ? (
-            <p className="text-sm text-zinc-500">No jargon flagged.</p>
+            <p className="text-sm text-muted-foreground">No jargon flagged.</p>
           ) : (
-            <ul className="divide-y divide-zinc-200 dark:divide-zinc-800">
+            <ul className="divide-y divide-border dark:divide-border">
               {copy.jargonFlags.map((flag) => (
                 <li key={flag.term} className="space-y-1 py-3">
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge variant="destructive">{flag.term}</Badge>
-                    <span className="text-xs text-zinc-500">→ {flag.replacement}</span>
+                    <span className="text-xs text-muted-foreground">→ {flag.replacement}</span>
                   </div>
-                  <p className="text-sm text-zinc-600 dark:text-zinc-400">{flag.why_it_fails}</p>
+                  <p className="text-sm text-muted-foreground dark:text-muted-foreground">{flag.why_it_fails}</p>
                 </li>
               ))}
             </ul>

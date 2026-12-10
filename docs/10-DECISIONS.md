@@ -90,6 +90,15 @@
 **Reason:** The Copy tab must show the per-component breakdown, and `docs/03-DATA-MODEL.md` has no column for it.
 **Trade-off:** The data model is now four migrations instead of the documented three; run `0004` with the others.
 
+## ADR-014 — Platform name: TractionDiff
+
+**Status:** Accepted
+**Decision:** The working product name is renamed to **TractionDiff**. User-facing spelling is one word with a capital T and a capital D; internal identifiers, package name and Inngest client id use lowercase `tractiondiff`; the Inngest event namespace is `tractiondiff/` (`tractiondiff/scan.requested`, `tractiondiff/radar.refresh`). The paid product is the "TractionDiff Validation Pass".
+**Reason:** "Traction" describes the founder's goal; "Diff" describes the technical before-and-after output (the copy diff, the feature inventory diff). The old working name described neither.
+**Trade-off:** Every repository reference, environment value and external provider dashboard (GitHub OAuth app, Vercel project, Inngest app, Sentry, PostHog, Resend sender, payment product) must be updated by hand.
+**Unchanged:** Database enum values (for example `validation_pass`) keep their existing names, and the PostHog event names (`scan_started`, `scan_ready`, `paywall_viewed`, `checkout_started`, `paid`, `reply_copied`) are not renamed.
+**Naming note:** ADR-011 in this document was already taken by the Tailwind v4 config decision, so the rename decision is recorded here as ADR-014. This ADR is the only place in the repository allowed to reference the old working name, and only to explain the rename.
+
 ## Future decision backlog
 
 - Replace OAuth app with a GitHub App for short-lived installation tokens.

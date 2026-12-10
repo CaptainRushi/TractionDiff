@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "ProofGate",
+  title: "TractionDiff",
   description: "Connect a repo or paste your SaaS URL. Get a positioning rewrite, channel plan and live buyer signals.",
 };
 

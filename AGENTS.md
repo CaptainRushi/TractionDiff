@@ -2,7 +2,7 @@
 
 ## Project
 
-ProofGate: a GTM operating system for technical SaaS founders. A founder connects a GitHub repo and/or live URL; we scan it, rewrite the positioning, generate channel guardrails, and surface live buyer complaints from Reddit/X/HN with drafted replies.
+TractionDiff: a GTM operating system for technical SaaS founders. A founder connects a GitHub repo and/or live URL; we scan it, rewrite the positioning, generate channel guardrails, and surface live buyer complaints from Reddit/X/HN with drafted replies.
 
 ## Non-negotiable rules
 
@@ -26,7 +26,8 @@ ProofGate: a GTM operating system for technical SaaS founders. A founder connect
 - Tailwind utility classes inline; no CSS modules, no styled-components.
 - shadcn/ui primitives only: `button card badge dialog tabs skeleton sonner input textarea progress`.
 - File names kebab-case, React components PascalCase, DB columns snake_case.
-- Copy in the product follows the jargon ban list in `docs/05-AI-PROMPT-SPEC.md`. ProofGate's own UI is not allowed to say "seamless", "AI-powered", "streamline" or "all-in-one".
+- Copy in the product follows the jargon ban list in `docs/05-AI-PROMPT-SPEC.md`. TractionDiff's own UI is not allowed to say "seamless", "AI-powered", "streamline" or "all-in-one".
+- Read `DESIGN.md` before any UI work. Tokens and components there override shadcn/ui defaults.
 
 ## Definition of done for any task
 
@@ -37,7 +38,7 @@ ProofGate: a GTM operating system for technical SaaS founders. A founder connect
 
 ## Session memory
 
-`docs/09-MEMORY.md` is the kit build log only. Durable session memory lives in `C:\Users\rushi\OneDrive\Documents\DevMemory`: read that vault's `AGENTS.md`, then `Memory/projects/TractionDiff-ProofGate.md`; append a short entry to `Daily/YYYY-MM-DD.md` before stopping. Never store secrets.
+`docs/09-MEMORY.md` is the kit build log only. Durable session memory lives in `C:\Users\rushi\OneDrive\Documents\DevMemory`: read that vault's `AGENTS.md`, then `Memory/projects/TractionDiff.md`; append a short entry to `Daily/YYYY-MM-DD.md` before stopping. Never store secrets.
 
 ## When you are stuck
 

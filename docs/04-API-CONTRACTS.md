@@ -4,7 +4,7 @@
 
 Input: `{ liveUrl?: string; githubRepo?: string; name?: string; pricePoint?: PricePoint }`
 Rules: auth required; at least one of liveUrl/githubRepo; URL must pass `isPublicHttpUrl`; rate limit 3 scans per user per 24h (count `projects` rows).
-Effect: insert project (`pending`), send `proofgate/scan.requested`, `redirect('/app/p/{id}')`.
+Effect: insert project (`pending`), send `tractiondiff/scan.requested`, `redirect('/app/p/{id}')`.
 Errors returned as `{ ok: false, error: 'INVALID_URL' | 'RATE_LIMITED' | 'UNAUTHENTICATED' }`.
 
 ### `setSignalStatus({ signalId, status })`
@@ -17,7 +17,7 @@ Auth + RLS enforced. Allowed transitions: `new → copied|replied|dismissed`, `c
 
 ### `retryRadar({ projectId })`
 
-Entitlement required. Sends `proofgate/radar.refresh`. Only allowed when the last radar run is older than 6 hours or failed.
+Entitlement required. Sends `tractiondiff/radar.refresh`. Only allowed when the last radar run is older than 6 hours or failed.
 
 ### `joinWaitlist({ email })`
 
@@ -45,8 +45,8 @@ Inngest serve handler. `export const maxDuration = 300` and `export const runtim
 
 | Event | Payload | Function | Concurrency |
 | --- | --- | --- | --- |
-| `proofgate/scan.requested` | `{ projectId, userId }` | `scanProject` | 3 per user, 10 global |
-| `proofgate/radar.refresh` | `{ projectId, userId }` | `refreshRadar` | 2 per user |
+| `tractiondiff/scan.requested` | `{ projectId, userId }` | `scanProject` | 3 per user, 10 global |
+| `tractiondiff/radar.refresh` | `{ projectId, userId }` | `refreshRadar` | 2 per user |
 
 Both functions use `idempotency: 'event.data.projectId'` within a 60-second window so a double-click cannot run two scans.
 

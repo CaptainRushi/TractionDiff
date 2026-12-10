@@ -1,6 +1,6 @@
 ## 1. Summary
 
-ProofGate turns a technical founder's repo or live URL into a concrete go-to-market plan and a daily feed of real buyers. The 2-day MVP ships four features: the Deep Scanner, the Zero-Buzzword Rewriter, the Channel & Money Guardrail, and the Live Buyer Radar with drafted replies. Monetisation is a single $29 one-time Validation Pass that unlocks the full report and 15 radar signals. Target on launch day: 10 dogfood audits sent to real founders, 1 paying customer.
+TractionDiff turns a technical founder's repo or live URL into a concrete go-to-market plan and a daily feed of real buyers. The 2-day MVP ships four features: the Deep Scanner, the Zero-Buzzword Rewriter, the Channel & Money Guardrail, and the Live Buyer Radar with drafted replies. Monetisation is a single $29 one-time Validation Pass that unlocks the full report and 15 radar signals. Target on launch day: 10 dogfood audits sent to real founders, 1 paying customer.
 
 ## 2. Problem
 
@@ -65,7 +65,7 @@ Competitor 1-star mining from G2/Capterra, daily cron digests, multi-project sup
 
 **FR-2 Project creation.** Accepts a URL, a repo full name, or both. At least one required. URL validated as http/https, public, not localhost, not an IP literal.
 
-**FR-3 Scan pipeline.** Enqueues `proofgate/scan.requested`. Steps, in order: fetch repo tree → select ≤15 high-signal files → fetch contents (≤40KB each, truncate) → Firecrawl map → scrape ≤5 pages → LLM extract features + ICPs → LLM copy rewrite → LLM guardrails → radar search → radar scoring → status `ready` → send email.
+**FR-3 Scan pipeline.** Enqueues `tractiondiff/scan.requested`. Steps, in order: fetch repo tree → select ≤15 high-signal files → fetch contents (≤40KB each, truncate) → Firecrawl map → scrape ≤5 pages → LLM extract features + ICPs → LLM copy rewrite → LLM guardrails → radar search → radar scoring → status `ready` → send email.
 
 **FR-4 Degradation.** No repo → URL-only scan. No URL → repo-only scan. Firecrawl error or quota → continue, append warning. Serper error → report ships without radar, with a retry button.
 
@@ -73,9 +73,9 @@ Competitor 1-star mining from G2/Capterra, daily cron digests, multi-project sup
 
 **FR-6 Radar.** Queries built from `radar_keywords` plus templates (`"[problem] alternative"`, `"hate [competitor]"`, `"recommend a tool for [job]"`). Restricted with `site:` to reddit.com, x.com, news.ycombinator.com, indiehackers.com, date-filtered to the last 7 days. Deduped on `external_url`.
 
-**FR-7 Reply drafting.** Generated for signals with intent ≥ 60 only. Public reply: 60–110 words, answers the question first, mentions ProofGate's user's product only if genuinely relevant, never links in the first sentence. DM: 3 lines, under 50 words, no pitch in line 1.
+**FR-7 Reply drafting.** Generated for signals with intent ≥ 60 only. Public reply: 60–110 words, answers the question first, mentions TractionDiff's user's product only if genuinely relevant, never links in the first sentence. DM: 3 lines, under 50 words, no pitch in line 1.
 
-**FR-8 Human in the loop.** Nothing is ever posted by ProofGate. Copy button only. This is a product principle and a ban-avoidance requirement; state it in the UI.
+**FR-8 Human in the loop.** Nothing is ever posted by TractionDiff. Copy button only. This is a product principle and a ban-avoidance requirement; state it in the UI.
 
 ## 8. Non-functional requirements
 

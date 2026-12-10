@@ -72,7 +72,7 @@ export async function retryRadar(formData: FormData) {
 
   try {
     await inngest.send({
-      name: 'proofgate/radar.refresh',
+      name: 'tractiondiff/radar.refresh',
       data: { projectId: project.id, userId: user.id },
     });
   } catch {

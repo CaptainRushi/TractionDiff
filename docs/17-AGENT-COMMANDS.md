@@ -29,7 +29,7 @@ Read the installed package type definitions or relevant local source before prop
 ## Security review prompt
 
 ```prompt
-Act as a hostile reviewer of this ProofGate diff. Read AGENTS.md and docs/12-SECURITY.md.
+Act as a hostile reviewer of this TractionDiff diff. Read AGENTS.md and docs/12-SECURITY.md.
 
 Check:
 1. cross-user access and RLS,
@@ -59,7 +59,7 @@ If a criterion cannot be tested because credentials or human approval are requir
 ## Context-recovery prompt
 
 ```prompt
-You are resuming ProofGate after another agent session. Read AGENTS.md, docs/09-MEMORY.md, the latest five git commits and the current git diff. Do not edit yet.
+You are resuming TractionDiff after another agent session. Read AGENTS.md, docs/09-MEMORY.md, the latest five git commits and the current git diff. Do not edit yet.
 
 Summarise:
 - what is actually implemented,

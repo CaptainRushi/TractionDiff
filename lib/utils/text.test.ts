@@ -52,9 +52,9 @@ describe('deriveHeroCopy', () => {
   });
 
   it('falls back to the README when there is no web context', () => {
-    const repo = '### README\n# ProofGate\nFind what buyers complain about.\n### src/x.ts\ncode';
+    const repo = '### README\n# TractionDiff\nFind what buyers complain about.\n### src/x.ts\ncode';
     expect(deriveHeroCopy('', repo)).toEqual({
-      hero: 'ProofGate',
+      hero: 'TractionDiff',
       subheadline: 'Find what buyers complain about.',
     });
   });

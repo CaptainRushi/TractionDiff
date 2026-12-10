@@ -28,8 +28,8 @@ export default async function AppPage({
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-zinc-900 dark:text-zinc-50">Your scans</h1>
-          <p className="text-sm text-zinc-600 dark:text-zinc-400">
+          <h1 className="text-2xl font-semibold text-foreground dark:text-foreground">Your scans</h1>
+          <p className="text-sm text-muted-foreground dark:text-muted-foreground">
             Each scan is private to your account.
           </p>
         </div>
@@ -39,12 +39,12 @@ export default async function AppPage({
       </div>
 
       {warning === 'github_token_not_saved' ? (
-        <p role="alert" className="text-sm text-amber-600">
+        <p role="alert" className="text-sm text-warning-text">
           GitHub access was not saved. Sign out and back in before scanning a repo.
         </p>
       ) : null}
       {error ? (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-sm text-danger-text">
           Could not load projects. Refresh and try again.
         </p>
       ) : null}
@@ -100,9 +100,9 @@ export default async function AppPage({
           <CardTitle className="text-base">Account and data</CardTitle>
           <CardDescription>What ProofGate can see, and how to remove it.</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-2 text-sm text-zinc-600 dark:text-zinc-400">
+        <CardContent className="space-y-2 text-sm text-muted-foreground dark:text-muted-foreground">
           <p>
-            ProofGate reads your repository and never writes to it. GitHub access is granted at
+            TractionDiff reads your repository and never writes to it. GitHub access is granted at
             sign-in and can be revoked at any time in GitHub settings.
           </p>
           <p>

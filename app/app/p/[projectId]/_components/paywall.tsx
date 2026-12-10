@@ -18,12 +18,12 @@ export function Paywall({
   }, [projectId]);
 
   return (
-    <Card className="border-zinc-300 dark:border-zinc-700">
+    <Card className="border-border dark:border-border">
       <CardHeader>
         <CardTitle>Your buyers are already talking. See where.</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        <ul className="list-disc space-y-1 pl-5 text-sm text-zinc-600 dark:text-zinc-400">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground dark:text-muted-foreground">
           <li>Full landing-page rewrite.</li>
           <li>Channel and spend guardrails.</li>
           <li>15 current buyer threads with drafted replies.</li>

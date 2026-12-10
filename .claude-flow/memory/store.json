@@ -449,6 +449,1023 @@
       "lastAccessed": "2026-12-09T08:32:49.918Z",
       "accessCount": 0,
       "expiresAt": "2027-01-08T08:32:49.918Z"
+    },
+    "cmd-1796888086372": {
+      "key": "cmd-1796888086372",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && git grep -niE 'proofgate|proof-gate|proof_gate|proof gate' -- . ':(exclude)node_modules' ':(exclude).next' ':(exclude).git' ':(exclude)docs/10-DECISIONS.md' ':(exclude)docs/09-MEMORY.md' | head -50\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T07:34:46.372Z",
+      "lastAccessed": "2026-12-10T07:34:46.372Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T07:34:46.372Z"
+    },
+    "cmd-1796888119839": {
+      "key": "cmd-1796888119839",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && git grep -niE 'proofgate|proof-gate|proof_gate|proof gate' -- . ':(exclude)node_modules' ':(exclude).next' ':(exclude).git' ':(exclude)docs/10-DECISIONS.md' ':(exclude)docs/09-MEMORY.md' ':(exclude).claude-flow' | head -50\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T07:35:19.839Z",
+      "lastAccessed": "2026-12-10T07:35:19.839Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T07:35:19.839Z"
+    },
+    "cmd-1796888163204": {
+      "key": "cmd-1796888163204",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && cat .env.example | grep -E 'RESEND_FROM|ProofGate|TractionDiff' | head -5\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T07:36:03.204Z",
+      "lastAccessed": "2026-12-10T07:36:03.204Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T07:36:03.204Z"
+    },
+    "cmd-1796888163451": {
+      "key": "cmd-1796888163451",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && grep -rn 'tractiondiff' --include='*.ts' --include='*.tsx' --include='*.json' app/ lib/ | grep -iE '(scan\\\\.requested|radar\\\\.refresh)' | head -10\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T07:36:03.451Z",
+      "lastAccessed": "2026-12-10T07:36:03.451Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T07:36:03.451Z"
+    },
+    "cmd-1796888164622": {
+      "key": "cmd-1796888164622",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && find . -name '*.bak' -o -name '*~' | grep -v node_modules | head -20\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T07:36:04.622Z",
+      "lastAccessed": "2026-12-10T07:36:04.622Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T07:36:04.622Z"
+    },
+    "cmd-1796888196708": {
+      "key": "cmd-1796888196708",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && npm run typecheck 2>&1\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T07:36:36.708Z",
+      "lastAccessed": "2026-12-10T07:36:36.708Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T07:36:36.708Z"
+    },
+    "cmd-1796888234791": {
+      "key": "cmd-1796888234791",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && npm run lint 2>&1 | head -30\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T07:37:14.791Z",
+      "lastAccessed": "2026-12-10T07:37:14.791Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T07:37:14.791Z"
+    },
+    "cmd-1796888254738": {
+      "key": "cmd-1796888254738",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && npm test 2>&1 | tail -30\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T07:37:34.738Z",
+      "lastAccessed": "2026-12-10T07:37:34.738Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T07:37:34.738Z"
+    },
+    "cmd-1796888292416": {
+      "key": "cmd-1796888292416",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && npm run build 2>&1 | tail -40\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T07:38:12.416Z",
+      "lastAccessed": "2026-12-10T07:38:12.416Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T07:38:12.416Z"
+    },
+    "cmd-1796888337165": {
+      "key": "cmd-1796888337165",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && head -5 lib/supabase/admin.ts\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T07:38:57.165Z",
+      "lastAccessed": "2026-12-10T07:38:57.165Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T07:38:57.165Z"
+    },
+    "cmd-1796888337214": {
+      "key": "cmd-1796888337214",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && grep -rn 'generateObject' --include='*.ts' --include='*.tsx' lib/ app/ | head -10\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T07:38:57.214Z",
+      "lastAccessed": "2026-12-10T07:38:57.214Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T07:38:57.214Z"
+    },
+    "cmd-1796888337261": {
+      "key": "cmd-1796888337261",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && cat lib/config/limits.ts\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T07:38:57.261Z",
+      "lastAccessed": "2026-12-10T07:38:57.261Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T07:38:57.261Z"
+    },
+    "cmd-1796888352757": {
+      "key": "cmd-1796888352757",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && grep -rn 'NEXT_PUBLIC_.*SECRET\\\\|NEXT_PUBLIC_.*SERVICE\\\\|NEXT_PUBLIC_.*_KEY' --include='*.env*' --include='*.ts' --include='*.tsx' . | grep -v node_modules | head -10\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T07:39:12.757Z",
+      "lastAccessed": "2026-12-10T07:39:12.757Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T07:39:12.757Z"
+    },
+    "cmd-1796888453196": {
+      "key": "cmd-1796888453196",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && grep -rn 'tractiondiff' app/app/new/actions.ts app/app/p/\\\\[projectId\\\\]/actions.ts lib/inngest/client.ts app/api/inngest/route.ts 2>/dev/null | head -10\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T07:40:53.196Z",
+      "lastAccessed": "2026-12-10T07:40:53.196Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T07:40:53.196Z"
+    },
+    "cmd-1796888453280": {
+      "key": "cmd-1796888453280",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && grep -rn 'Output.object' lib/ai/run.ts | head -5 && echo '---' && grep -rn 'maxDuration' app/api/inngest/route.ts && echo '---' && grep -rn 'maxRuntime' lib/inngest/\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T07:40:53.280Z",
+      "lastAccessed": "2026-12-10T07:40:53.280Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T07:40:53.280Z"
+    },
+    "cmd-1796888453393": {
+      "key": "cmd-1796888453393",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && ls supabase/migrations/ 2>/dev/null; ls lib/clients/; ls lib/ai/\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T07:40:53.393Z",
+      "lastAccessed": "2026-12-10T07:40:53.393Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T07:40:53.393Z"
+    },
+    "cmd-1796888491322": {
+      "key": "cmd-1796888491322",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && grep -n 'triggers\\\\|event:' lib/inngest/functions/*.ts | head -10\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T07:41:31.322Z",
+      "lastAccessed": "2026-12-10T07:41:31.322Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T07:41:31.322Z"
+    },
+    "cmd-1796888491366": {
+      "key": "cmd-1796888491366",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && grep -n 'id:' lib/inngest/client.ts | head -3; grep -n 'serve' app/api/inngest/route.ts | head -10; grep -rn 'send(' app/app/new/actions.ts app/app/p/\\\\[projectId\\\\]/actions.ts lib/inngest/functions/*.ts | head -10\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T07:41:31.366Z",
+      "lastAccessed": "2026-12-10T07:41:31.366Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T07:41:31.366Z"
+    },
+    "cmd-1796888491469": {
+      "key": "cmd-1796888491469",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && grep -rn 'TractionDiff\\\\|ProofGate' app/_components/logo.tsx lib/clients/resend.ts 2>/dev/null | head -10; ls app/_components 2>/dev/null; grep -rn 'logo' app/layout.tsx app/app/layout.tsx 2>/dev/null | head -5\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T07:41:31.469Z",
+      "lastAccessed": "2026-12-10T07:41:31.469Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T07:41:31.469Z"
+    },
+    "cmd-1796888544902": {
+      "key": "cmd-1796888544902",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && grep -n 'ADR-011' -A 8 docs/10-DECISIONS.md\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T07:42:24.902Z",
+      "lastAccessed": "2026-12-10T07:42:24.902Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T07:42:24.902Z"
+    },
+    "cmd-1796888563449": {
+      "key": "cmd-1796888563449",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && grep -rniE 'traction diff|traction-diff|trackdiff' --include='*.md' --include='*.ts' --include='*.tsx' --include='*.json' . 2>/dev/null | grep -v node_modules | grep -v '.next' | head -20\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T07:42:43.449Z",
+      "lastAccessed": "2026-12-10T07:42:43.449Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T07:42:43.449Z"
+    },
+    "cmd-1796888594735": {
+      "key": "cmd-1796888594735",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && grep -rn 'create table\\\\|create table if not exists' supabase/migrations/*.sql -i | sed 's/.*create table[^a-z]*//i' | head -20\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T07:43:14.735Z",
+      "lastAccessed": "2026-12-10T07:43:14.735Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T07:43:14.735Z"
+    },
+    "cmd-1796888631722": {
+      "key": "cmd-1796888631722",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && grep -rn 'pkce\\\\|flowType\\\\|read:user\\\\|public_repo' lib/supabase/*.ts app/auth/callback/route.ts app/login/*.tsx 2>/dev/null | head -10\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T07:43:51.722Z",
+      "lastAccessed": "2026-12-10T07:43:51.722Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T07:43:51.722Z"
+    },
+    "cmd-1796888631774": {
+      "key": "cmd-1796888631774",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && grep -n 'enable row level security' supabase/migrations/*.sql | head -20\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T07:43:51.774Z",
+      "lastAccessed": "2026-12-10T07:43:51.774Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T07:43:51.774Z"
+    },
+    "cmd-1796888631820": {
+      "key": "cmd-1796888631820",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && grep -n 'unique' supabase/migrations/0001_init.sql supabase/migrations/0003_billing.sql -i | head -20\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T07:43:51.820Z",
+      "lastAccessed": "2026-12-10T07:43:51.820Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T07:43:51.820Z"
+    },
+    "cmd-1796888631872": {
+      "key": "cmd-1796888631872",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && grep -rn 'one project\\\\|unique.*user_id\\\\|user_id.*unique' supabase/migrations/*.sql lib/inngest/functions/scan-project.ts app/app/new/actions.ts -i | head -10\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T07:43:51.872Z",
+      "lastAccessed": "2026-12-10T07:43:51.872Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T07:43:51.872Z"
+    },
+    "cmd-1796888722663": {
+      "key": "cmd-1796888722663",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && ls app/auth/ app/auth/callback/ 2>/dev/null; echo '---'; grep -rn 'signInWithOAuth\\\\|provider\\\\|scopes' app/login/page.tsx lib/supabase/*.ts 2>/dev/null | head -15\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T07:45:22.663Z",
+      "lastAccessed": "2026-12-10T07:45:22.663Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T07:45:22.663Z"
+    },
+    "cmd-1796888722716": {
+      "key": "cmd-1796888722716",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && grep -rn 'projects' supabase/migrations/0001_init.sql | grep -i 'unique\\\\|user_id' | head -5; echo '--- policies ---'; grep -n 'create policy' supabase/migrations/0002_rls.sql | head -30\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T07:45:22.716Z",
+      "lastAccessed": "2026-12-10T07:45:22.716Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T07:45:22.716Z"
+    },
+    "cmd-1796888793792": {
+      "key": "cmd-1796888793792",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && cat app/app/new/actions.ts\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T07:46:33.792Z",
+      "lastAccessed": "2026-12-10T07:46:33.792Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T07:46:33.792Z"
+    },
+    "cmd-1796888793835": {
+      "key": "cmd-1796888793835",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && grep -rn 'signInWithOAuth' -A 15 app/login/page.tsx lib/ 2>/dev/null | head -30\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T07:46:33.835Z",
+      "lastAccessed": "2026-12-10T07:46:33.835Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T07:46:33.835Z"
+    },
+    "cmd-1796888845793": {
+      "key": "cmd-1796888845793",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && grep -rn 'signInWithOAuth\\\\|scopes' app/ lib/ --include='*.tsx' --include='*.ts' | grep -v node_modules | head -10\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T07:47:25.793Z",
+      "lastAccessed": "2026-12-10T07:47:25.793Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T07:47:25.793Z"
+    },
+    "cmd-1796888845896": {
+      "key": "cmd-1796888845896",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && ls app/login/ && cat app/login/page.tsx | head -60\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T07:47:25.896Z",
+      "lastAccessed": "2026-12-10T07:47:25.896Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T07:47:25.896Z"
+    },
+    "cmd-1796888950337": {
+      "key": "cmd-1796888950337",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && cat lib/ai/schemas.ts | head -120\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T07:49:10.337Z",
+      "lastAccessed": "2026-12-10T07:49:10.337Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T07:49:10.337Z"
+    },
+    "cmd-1796888950386": {
+      "key": "cmd-1796888950386",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && cat lib/supabase/server.ts | head -25\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T07:49:10.386Z",
+      "lastAccessed": "2026-12-10T07:49:10.386Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T07:49:10.386Z"
+    },
+    "cmd-1796889064518": {
+      "key": "cmd-1796889064518",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && grep -n 'site:\\\\|reddit\\\\|x\\\\.com\\\\|news\\\\.ycombinator\\\\|indiehackers\\\\|qdr' lib/radar/*.ts lib/clients/serper.ts 2>/dev/null | head -20\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T07:51:04.518Z",
+      "lastAccessed": "2026-12-10T07:51:04.518Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T07:51:04.518Z"
+    },
+    "cmd-1796889064583": {
+      "key": "cmd-1796889064583",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && grep -n 'banned\\\\|jargon\\\\|BANNED' lib/ai/prompts/*.ts | head -10; echo '---'; grep -n 'seamless\\\\|AI-powered\\\\|streamline\\\\|all-in-one\\\\|revolutionary\\\\|cutting-edge' lib/ai/prompts/*.ts | head -10\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T07:51:04.583Z",
+      "lastAccessed": "2026-12-10T07:51:04.583Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T07:51:04.583Z"
+    },
+    "cmd-1796889064647": {
+      "key": "cmd-1796889064647",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && grep -rn '60\\\\|110\\\\|word' lib/radar/*.ts lib/ai/prompts/*.ts 2>/dev/null | grep -i 'reply\\\\|dm\\\\|word' | head -15\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T07:51:04.647Z",
+      "lastAccessed": "2026-12-10T07:51:04.647Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T07:51:04.647Z"
+    },
+    "cmd-1796889177669": {
+      "key": "cmd-1796889177669",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && grep -n 'qdr\\\\|time\\\\|week\\\\|7' lib/clients/serper.ts | head -15; echo '---'; grep -rn 'post\\\\|fetch' lib/radar/*.ts | grep -v 'test' | head -10\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T07:52:57.669Z",
+      "lastAccessed": "2026-12-10T07:52:57.669Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T07:52:57.669Z"
+    },
+    "cmd-1796889292523": {
+      "key": "cmd-1796889292523",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && grep -n 'MAX_REPO_FILES\\\\|MAX_FILE_CHARS\\\\|MAX_WEB_PAGES\\\\|MAX_REPO_CONTEXT\\\\|MAX_WEB_CONTEXT\\\\|slice\\\\|limit' lib/scan/*.ts lib/clients/github.ts lib/clients/firecrawl.ts 2>/dev/null | head -20\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T07:54:52.523Z",
+      "lastAccessed": "2026-12-10T07:54:52.523Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T07:54:52.523Z"
+    },
+    "cmd-1796889292620": {
+      "key": "cmd-1796889292620",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && grep -n 'concurrency\\\\|idempotency\\\\|retries\\\\|limit' lib/inngest/functions/scan-project.ts lib/inngest/functions/refresh-radar.ts | head -15\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T07:54:52.620Z",
+      "lastAccessed": "2026-12-10T07:54:52.620Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T07:54:52.620Z"
+    },
+    "cmd-1796889388107": {
+      "key": "cmd-1796889388107",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && sed -n '55,70p' lib/inngest/functions/scan-project.ts; echo '--- firecrawl caps ---'; grep -n 'MAX_WEB_PAGES\\\\|slice\\\\|limit' lib/clients/firecrawl.ts\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T07:56:28.107Z",
+      "lastAccessed": "2026-12-10T07:56:28.107Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T07:56:28.107Z"
+    },
+    "cmd-1796889388171": {
+      "key": "cmd-1796889388171",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && grep -rn 'scan_started\\\\|scan_ready\\\\|paywall_viewed\\\\|checkout_started\\\\|reply_copied\\\\|.paid.' lib/ app/ --include='*.ts' --include='*.tsx' | grep -v test | head -20\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T07:56:28.171Z",
+      "lastAccessed": "2026-12-10T07:56:28.171Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T07:56:28.171Z"
+    },
+    "cmd-1796889503697": {
+      "key": "cmd-1796889503697",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && grep -n 'MAX_WEB_PAGES\\\\|map\\\\|scrape' lib/clients/firecrawl.ts | head; echo ---; grep -rn 'MAX_WEB_PAGES' lib/ --include='*.ts' | grep -v test | head\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T07:58:23.697Z",
+      "lastAccessed": "2026-12-10T07:58:23.697Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T07:58:23.697Z"
+    },
+    "cmd-1796889516572": {
+      "key": "cmd-1796889516572",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && grep -rn 'scan_ready\\\\|paywall_viewed\\\\|checkout_started\\\\|reply_copied' --include='*.ts' --include='*.tsx' . | grep -v node_modules | grep -v test\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T07:58:36.572Z",
+      "lastAccessed": "2026-12-10T07:58:36.572Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T07:58:36.572Z"
+    },
+    "cmd-1796889576444": {
+      "key": "cmd-1796889576444",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && sed -n '195,240p' lib/inngest/functions/scan-project.ts\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T07:59:36.444Z",
+      "lastAccessed": "2026-12-10T07:59:36.444Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T07:59:36.444Z"
+    },
+    "cmd-1796889576485": {
+      "key": "cmd-1796889576485",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && grep -n 'scan_warnings\\\\|warn' lib/inngest/functions/scan-project.ts | head -20\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T07:59:36.485Z",
+      "lastAccessed": "2026-12-10T07:59:36.485Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T07:59:36.485Z"
+    },
+    "cmd-1796889617931": {
+      "key": "cmd-1796889617931",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && sed -n '1,120p' \\\"app/app/p/[projectId]/_components/reports-view.tsx\\\" 2>/dev/null || ls \\\"app/app/p/[projectId]/_components/\\\"\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T08:00:17.931Z",
+      "lastAccessed": "2026-12-10T08:00:17.931Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T08:00:17.931Z"
+    },
+    "cmd-1796889663430": {
+      "key": "cmd-1796889663430",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && sed -n '1,140p' \\\"app/app/p/[projectId]/page.tsx\\\"\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T08:01:03.430Z",
+      "lastAccessed": "2026-12-10T08:01:03.430Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T08:01:03.430Z"
+    },
+    "cmd-1796889711283": {
+      "key": "cmd-1796889711283",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && sed -n '1,60p' app/app/p/\\\\[projectId\\\\]/_components/paywall.tsx && echo --- && grep -n 'blur' -ri app/ components/ --include='*.tsx' | head\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T08:01:51.283Z",
+      "lastAccessed": "2026-12-10T08:01:51.283Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T08:01:51.283Z"
+    },
+    "cmd-1796890217629": {
+      "key": "cmd-1796890217629",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && cat supabase/migrations/0003_billing.sql\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T08:10:17.629Z",
+      "lastAccessed": "2026-12-10T08:10:17.629Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T08:10:17.629Z"
+    },
+    "cmd-1796890217816": {
+      "key": "cmd-1796890217816",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && grep -rniE 'cron|digest|attribution|pdf|mcp server|team account|multi-project|subscription' --include='*.ts' --include='*.tsx' --include='*.yml' app/ lib/ supabase/ .github/ 2>/dev/null | grep -v node_modules | head -15\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T08:10:17.816Z",
+      "lastAccessed": "2026-12-10T08:10:17.816Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T08:10:17.816Z"
+    },
+    "cmd-1796890241038": {
+      "key": "cmd-1796890241038",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && ls DESIGN.md 2>&1; echo ---; grep -rniE 'capterra|capterra|capterra' --include='*.ts' --include='*.tsx' --include='*.sql' --include='*.md' . | grep -v node_modules | grep -v docs/ | head; echo ---; grep -rniE 'g2\\\\.com|g2 review' --include='*.ts' --include='*.tsx' . | grep -v node_modules | head\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T08:10:41.038Z",
+      "lastAccessed": "2026-12-10T08:10:41.038Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T08:10:41.038Z"
+    },
+    "cmd-1796890352746": {
+      "key": "cmd-1796890352746",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && sed -n '1,40p' app/app/page.tsx; echo '=== delete action ==='; grep -n 'projects\\\\|delete' app/app/actions.ts | head -10\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T08:12:32.746Z",
+      "lastAccessed": "2026-12-10T08:12:32.746Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T08:12:32.746Z"
+    },
+    "cmd-1796890364012": {
+      "key": "cmd-1796890364012",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && ls docs/ && echo '--- design refs ---' && grep -rn 'DESIGN.md' --include='*.md' --include='*.ts' . | grep -v node_modules | head\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T08:12:44.012Z",
+      "lastAccessed": "2026-12-10T08:12:44.012Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T08:12:44.012Z"
+    },
+    "cmd-1796890504424": {
+      "key": "cmd-1796890504424",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && grep -rn 'gradient\\\\|glass\\\\|blur' app/globals.css | head -10; echo '--- raw hex in tsx ---'; grep -rnE '#[0-9a-fA-F]{6}|tailwind.*blue|text-red-|bg-green-' app/ components/ --include='*.tsx' | grep -v 'globals' | head -10\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T08:15:04.424Z",
+      "lastAccessed": "2026-12-10T08:15:04.424Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T08:15:04.424Z"
+    },
+    "cmd-1796890504507": {
+      "key": "cmd-1796890504507",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && grep -rn '17\\\\|18' docs/16-CI-CD.md | head -3; echo '--- ui spec sections ---'; grep -n '^##' docs/06-UI-SPEC.md | head -30\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T08:15:04.507Z",
+      "lastAccessed": "2026-12-10T08:15:04.507Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T08:15:04.507Z"
+    },
+    "cmd-1796890602544": {
+      "key": "cmd-1796890602544",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && sed -n '1,20p' docs/06-UI-SPEC.md; echo '--- palette ---'; sed -n '149,175p' docs/06-UI-SPEC.md\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T08:16:42.544Z",
+      "lastAccessed": "2026-12-10T08:16:42.544Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T08:16:42.544Z"
+    },
+    "cmd-1796890602613": {
+      "key": "cmd-1796890602613",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && grep -rn 'ban list\\\\|banned\\\\|never use\\\\|must not say\\\\|forbidden' docs/06-UI-SPEC.md | head -10\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T08:16:42.613Z",
+      "lastAccessed": "2026-12-10T08:16:42.613Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T08:16:42.613Z"
+    },
+    "cmd-1796890637777": {
+      "key": "cmd-1796890637777",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && grep -rn 'Skeleton\\\\|aria-busy\\\\|empty\\\\|error' \\\"app/app/p/[projectId]/_components/\\\"*.tsx | head -15\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T08:17:17.777Z",
+      "lastAccessed": "2026-12-10T08:17:17.777Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T08:17:17.777Z"
+    },
+    "cmd-1796890637836": {
+      "key": "cmd-1796890637836",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && grep -rn 'seamless\\\\|AI-powered\\\\|streamline\\\\|all-in-one\\\\|revolutionary\\\\|game-changing' app/ components/ --include='*.tsx' | head -5; echo '--- one primary button per view ---'; grep -rn 'bg-green-600\\\\|variant=\\\"default\\\"' app/page.tsx app/app/new/page.tsx app/app/page.tsx app/pricing/page.tsx | head -10\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T08:17:17.836Z",
+      "lastAccessed": "2026-12-10T08:17:17.836Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T08:17:17.836Z"
+    },
+    "cmd-1796890637883": {
+      "key": "cmd-1796890637883",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && grep -n ':root\\\\|\\\\.dark\\\\|--background\\\\|--primary' app/globals.css | head -20\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T08:17:17.883Z",
+      "lastAccessed": "2026-12-10T08:17:17.883Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T08:17:17.883Z"
+    },
+    "cmd-1796890678736": {
+      "key": "cmd-1796890678736",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && grep -rn 'onConflict\\\\|upsert\\\\|radar_signals' lib/inngest/functions/refresh-radar.ts | head -10\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T08:17:58.736Z",
+      "lastAccessed": "2026-12-10T08:17:58.736Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T08:17:58.736Z"
+    },
+    "cmd-1796890678821": {
+      "key": "cmd-1796890678821",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && grep -rn 'Skeleton\\\\|aria-busy' app/ components/ --include='*.tsx' | head -10; echo '--- empty states ---'; grep -rn 'No signals\\\\|No features\\\\|Nothing yet\\\\|empty' app/ --include='*.tsx' | head -10\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T08:17:58.821Z",
+      "lastAccessed": "2026-12-10T08:17:58.821Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T08:17:58.821Z"
+    },
+    "cmd-1796890678922": {
+      "key": "cmd-1796890678922",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && grep -rn 'source_ref' lib/ app/ --include='*.ts' --include='*.tsx' | grep -v test | head -10\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T08:17:58.922Z",
+      "lastAccessed": "2026-12-10T08:17:58.922Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T08:17:58.922Z"
+    },
+    "cmd-1796890720715": {
+      "key": "cmd-1796890720715",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && sed -n '1,60p' \\\"app/app/p/[projectId]/_components/feature-inventory.tsx\\\"\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T08:18:40.715Z",
+      "lastAccessed": "2026-12-10T08:18:40.715Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T08:18:40.715Z"
+    },
+    "cmd-1796890720801": {
+      "key": "cmd-1796890720801",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && grep -rn 'delete project\\\\|features.*audit\\\\|cascade' supabase/migrations/0001_init.sql | head -10\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T08:18:40.801Z",
+      "lastAccessed": "2026-12-10T08:18:40.801Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T08:18:40.801Z"
+    },
+    "cmd-1796890749209": {
+      "key": "cmd-1796890749209",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && sed -n '1,40p' app/app/layout.tsx\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T08:19:09.209Z",
+      "lastAccessed": "2026-12-10T08:19:09.209Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T08:19:09.209Z"
+    },
+    "cmd-1796890750680": {
+      "key": "cmd-1796890750680",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && ls components/ | head; echo ---; ls components/ui/; echo '--- logo ---'; find . -name 'logo*' -not -path './node_modules/*' | head\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T08:19:10.680Z",
+      "lastAccessed": "2026-12-10T08:19:10.680Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T08:19:10.680Z"
+    },
+    "cmd-1796890777495": {
+      "key": "cmd-1796890777495",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && grep -rnE 'slice\\\\(0, *(15|5|6|20|40)\\\\)|>= *60|> *60|240|120000|120_000|40000|40_000|REPLY_REGENERATIONS|MAX_SEARCH_HITS' lib/ app/ --include='*.ts' --include='*.tsx' | grep -v test | grep -v 'limits.ts' | head -20\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T08:19:37.495Z",
+      "lastAccessed": "2026-12-10T08:19:37.495Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T08:19:37.495Z"
+    },
+    "cmd-1796890790993": {
+      "key": "cmd-1796890790993",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && grep -rn 'LIMITS\\\\.' lib/ app/ --include='*.ts' --include='*.tsx' | grep -v test | sed 's/.*LIMITS\\\\.//' | sed 's/[^A-Z_].*//' | sort | uniq -c | sort -rn\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T08:19:50.993Z",
+      "lastAccessed": "2026-12-10T08:19:50.993Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T08:19:50.993Z"
+    },
+    "cmd-1796890816128": {
+      "key": "cmd-1796890816128",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && grep -rn 'isWithinDays\\\\|sinceDays\\\\|7 ' lib/radar/recency.ts lib/inngest/functions/refresh-radar.ts | head -10; echo '--- reply word validation ---'; grep -rn 'split.*  *\\\\\\\\s\\\\\\\\|wordCount\\\\|words' lib/radar/*.ts lib/ai/*.ts | grep -v test | head -10\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T08:20:16.128Z",
+      "lastAccessed": "2026-12-10T08:20:16.128Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T08:20:16.128Z"
+    },
+    "cmd-1796890830190": {
+      "key": "cmd-1796890830190",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && grep -rn 'paid_users\\\\|one project\\\\|projects.length\\\\|already have' app/ lib/ --include='*.ts' --include='*.tsx' | grep -vi 'plural' | head -5; echo '--- .env.example full key list (names only) ---'; grep -oE '^[A-Z0-9_]+' .env.example\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T08:20:30.190Z",
+      "lastAccessed": "2026-12-10T08:20:30.190Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T08:20:30.190Z"
+    },
+    "cmd-1796890858464": {
+      "key": "cmd-1796890858464",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && grep -rn 'idempotency' lib/inngest/functions/*.ts; echo '--- 60 second ---'; grep -rn '60' lib/inngest/functions/scan-project.ts lib/inngest/functions/refresh-radar.ts | grep -v 'maxRuntime\\\\|LIMITS\\\\|60s' | head\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T08:20:58.464Z",
+      "lastAccessed": "2026-12-10T08:20:58.464Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T08:20:58.464Z"
+    },
+    "cmd-1796890858625": {
+      "key": "cmd-1796890858625",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && grep -rn 'word\\\\|split' lib/ai/guardrails.ts lib/ai/run.ts lib/inngest/functions/refresh-radar.ts | head -10; echo '--- reply validation fn? ---'; grep -rln 'drafted_public_reply\\\\|drafted_dm' lib/ app/ | head\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T08:20:58.625Z",
+      "lastAccessed": "2026-12-10T08:20:58.625Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T08:20:58.625Z"
+    },
+    "cmd-1796890898327": {
+      "key": "cmd-1796890898327",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && sed -n '1,130p' supabase/migrations/0001_init.sql\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T08:21:38.327Z",
+      "lastAccessed": "2026-12-10T08:21:38.327Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T08:21:38.327Z"
+    },
+    "cmd-1796890898423": {
+      "key": "cmd-1796890898423",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && grep -n 'original_hero\\\\|rewritten_hero\\\\|original_subheadline\\\\|rewritten_subheadline' supabase/migrations/0001_init.sql\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T08:21:38.423Z",
+      "lastAccessed": "2026-12-10T08:21:38.423Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T08:21:38.423Z"
+    },
+    "cmd-1796890898524": {
+      "key": "cmd-1796890898524",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && grep -n 'high_signal_channels\\\\|dead_zone_channels\\\\|smart_spend_rules\\\\|money_traps' \\\"app/app/p/[projectId]/_components/guardrails.tsx\\\" | head -10\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T08:21:38.524Z",
+      "lastAccessed": "2026-12-10T08:21:38.524Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T08:21:38.524Z"
+    },
+    "cmd-1796890935757": {
+      "key": "cmd-1796890935757",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && grep -rniE 'pdf|wrapped|team|org(anization)?|stripe.*attribution|mcp' lib/ app/ --include='*.ts' --include='*.tsx' | grep -v test | grep -viE 'pdf\\\\|png\\\\|jpe?g|gif|svg|webp' | head -10\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T08:22:15.757Z",
+      "lastAccessed": "2026-12-10T08:22:15.757Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T08:22:15.757Z"
+    },
+    "cmd-1796890951150": {
+      "key": "cmd-1796890951150",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && grep -rn 'track(' lib/analytics/client.ts app/app/p/\\\\[projectId\\\\]/_components/*.tsx | head -10; echo '--- copy button ---'; sed -n '1,40p' app/app/p/\\\\[projectId\\\\]/_components/copy-button.tsx\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T08:22:31.150Z",
+      "lastAccessed": "2026-12-10T08:22:31.150Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T08:22:31.150Z"
+    },
+    "cmd-1796890983030": {
+      "key": "cmd-1796890983030",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && sed -n '1,50p' lib/clients/payments.ts\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T08:23:03.030Z",
+      "lastAccessed": "2026-12-10T08:23:03.030Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T08:23:03.030Z"
+    },
+    "cmd-1796890983075": {
+      "key": "cmd-1796890983075",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && grep -n '^## ADR' docs/10-DECISIONS.md\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T08:23:03.075Z",
+      "lastAccessed": "2026-12-10T08:23:03.075Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T08:23:03.075Z"
+    },
+    "cmd-1796891025392": {
+      "key": "cmd-1796891025392",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && grep -n 'ADR-009\\\\|one project\\\\|single project' docs/10-DECISIONS.md | head -10\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T08:23:45.392Z",
+      "lastAccessed": "2026-12-10T08:23:45.392Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T08:23:45.392Z"
+    },
+    "cmd-1796891070309": {
+      "key": "cmd-1796891070309",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && git grep -niE 'proofgate|proof-gate|proof_gate|proof gate' -- . ':(exclude)node_modules' ':(exclude).next' ':(exclude).git' ':(exclude)docs/10-DECISIONS.md' ':(exclude)docs/09-MEMORY.md' ':(exclude).claude-flow' ':(exclude)ProofGate-2-Day-AI-Agent-Build-Kit-PRD-Architecture-Rules-Phases-Memory.md' ':(exclude)proofgate_complete_product_blueprint.md' | head -30\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T08:24:30.309Z",
+      "lastAccessed": "2026-12-10T08:24:30.309Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T08:24:30.309Z"
+    },
+    "cmd-1796891096880": {
+      "key": "cmd-1796891096880",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && grep -c 'ProofGate\\\\|proofgate' AGENTS.md README.md app/**/*.tsx app/**/*.ts docs/*.md lib/**/*.ts 2>/dev/null | grep -v ':0$' | wc -l\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T08:24:56.880Z",
+      "lastAccessed": "2026-12-10T08:24:56.880Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T08:24:56.880Z"
+    },
+    "cmd-1796891119975": {
+      "key": "cmd-1796891119975",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && cat .env.example | grep -i 'from\\\\|email' | head -3\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T08:25:19.975Z",
+      "lastAccessed": "2026-12-10T08:25:19.975Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T08:25:19.975Z"
+    },
+    "cmd-1796891120025": {
+      "key": "cmd-1796891120025",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && cat lib/inngest/client.ts | grep 'id:'\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T08:25:20.025Z",
+      "lastAccessed": "2026-12-10T08:25:20.025Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T08:25:20.025Z"
+    },
+    "cmd-1796891120076": {
+      "key": "cmd-1796891120076",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && cat package.json | grep '\\\"name\\\"'\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T08:25:20.076Z",
+      "lastAccessed": "2026-12-10T08:25:20.076Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T08:25:20.076Z"
+    },
+    "cmd-1796892204074": {
+      "key": "cmd-1796892204074",
+      "value": "{\"command\":\"composio search \\\"linear create issue\\\" 2>&1 | head -30\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T08:43:24.074Z",
+      "lastAccessed": "2026-12-10T08:43:24.074Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T08:43:24.074Z"
+    },
+    "cmd-1796892232777": {
+      "key": "cmd-1796892232777",
+      "value": "{\"command\":\"composio --help 2>&1 | head -40\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T08:43:52.777Z",
+      "lastAccessed": "2026-12-10T08:43:52.777Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T08:43:52.777Z"
+    },
+    "cmd-1796892254458": {
+      "key": "cmd-1796892254458",
+      "value": "{\"command\":\"composio apps list 2>&1 | grep -i linear | head -5; echo \\\"---\\\"; composio actions --help 2>&1 | tail -20\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T08:44:14.458Z",
+      "lastAccessed": "2026-12-10T08:44:14.458Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T08:44:14.458Z"
+    },
+    "cmd-1796892275886": {
+      "key": "cmd-1796892275886",
+      "value": "{\"command\":\"export PYTHONIOENCODING=utf-8 PYTHONUTF8=1; composio actions --help 2>&1 | tail -25; echo \\\"===\\\"; composio apps list 2>&1 | head -10\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T08:44:35.886Z",
+      "lastAccessed": "2026-12-10T08:44:35.886Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T08:44:35.886Z"
+    },
+    "cmd-1796892649811": {
+      "key": "cmd-1796892649811",
+      "value": "{\"command\":\"composio search \\\"linear issues\\\" 2>&1 | head -40\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T08:50:49.811Z",
+      "lastAccessed": "2026-12-10T08:50:49.811Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T08:50:49.811Z"
+    },
+    "cmd-1796892691948": {
+      "key": "cmd-1796892691948",
+      "value": "{\"command\":\"composio --help 2>&1 | head -40\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T08:51:31.948Z",
+      "lastAccessed": "2026-12-10T08:51:31.948Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T08:51:31.948Z"
+    },
+    "cmd-1796892822151": {
+      "key": "cmd-1796892822151",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && claude mcp list 2>/dev/null | head -40\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T08:53:42.151Z",
+      "lastAccessed": "2026-12-10T08:53:42.151Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T08:53:42.151Z"
+    },
+    "cmd-1796898410316": {
+      "key": "cmd-1796898410316",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && echo \\\"REQUEST: fix audit findings F-001..F-009 (rename to TractionDiff, ADR-011, root DESIGN.md, tokens, DoD, OAuth scope, one-project constraint, limits check, architecture preservation) with evidence. THIS COMMAND: lists project test files and tracked files containing the old name, so I know the edit surface.\\\" && git ls-files | grep -iE 'proofgate' ; echo '--- tests ---'; git ls-files | grep '\\\\.test\\\\.'\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T10:26:50.316Z",
+      "lastAccessed": "2026-12-10T10:26:50.316Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T10:26:50.316Z"
+    },
+    "cmd-1796899141061": {
+      "key": "cmd-1796899141061",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && echo \\\"REQUEST: fix audit findings F-001..F-009 with evidence. THIS COMMAND: shows posthog event names, refresh-radar trigger, and full old-name hit list inside app/ and lib/ so I can edit each one.\\\" && grep -rn \\\"captureServerEvent\\\\|capture_after\\\\|'scan_started'\\\\|'scan_ready'\\\\|'paywall_viewed'\\\\|'checkout_started'\\\\|'paid'\\\\|'reply_copied'\\\" lib app --include='*.ts' --include='*.tsx' | head -40\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T10:39:01.061Z",
+      "lastAccessed": "2026-12-10T10:39:01.061Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T10:39:01.061Z"
+    },
+    "cmd-1796900274687": {
+      "key": "cmd-1796900274687",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && echo \\\"REQUEST: fix F-001 rename across docs. THIS COMMAND: performs token replacement ProofGate->TractionDiff and proofgate->tractiondiff in docs/*.md (excluding ADR file, edited separately), then prints remaining hits.\\\" && sed -i 's/ProofGate/TractionDiff/g; s/proofgate/tractiondiff/g; s/proof-gate/tractiondiff/g; s/proof_gate/tractiondiff/g' docs/*.md README.md && grep -rniE 'proofgate|proof-gate|proof_gate|proof gate' docs README.md AGENTS.md | head -20\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T10:57:54.687Z",
+      "lastAccessed": "2026-12-10T10:57:54.687Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T10:57:54.687Z"
+    },
+    "cmd-1796900610359": {
+      "key": "cmd-1796900610359",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && echo \\\"REQUEST: F-001 rename + F-005 DoD placement. THIS COMMAND: inspect the two legacy root markdown files and locate any design spec, to decide rename vs delete vs move.\\\" && ls -la *.md docs/ && echo '--- head of legacy ---' && head -12 'ProofGate-2-Day-AI-Agent-Build-Kit-PRD-Architecture-Rules-Phases-Memory.md' && echo '--- blueprint ---' && head -12 proofgate_complete_product_blueprint.md && echo '--- docs list ---' && ls docs/\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T11:03:30.359Z",
+      "lastAccessed": "2026-12-10T11:03:30.359Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T11:03:30.359Z"
+    },
+    "cmd-1796900663399": {
+      "key": "cmd-1796900663399",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && echo \\\"REQUEST: F-003/F-005. THIS COMMAND: checks for DESIGN.md, reads DoD file and UI spec so I know whether to move/copy or author.\\\" && ls DESIGN.md 2>&1; echo '--- DoD ---'; cat docs/18-DEFINITION-OF-DONE.md; echo '--- UI spec headings ---'; grep -n '^#' docs/06-UI-SPEC.md\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T11:04:23.399Z",
+      "lastAccessed": "2026-12-10T11:04:23.399Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T11:04:23.399Z"
+    },
+    "cmd-1796900768920": {
+      "key": "cmd-1796900768920",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && echo \\\"REQUEST: F-004 token fix. THIS COMMAND: shows globals.css token blocks and every raw-palette class in app/ + components/ so I know which tokens exist and what to replace.\\\" && grep -n 'success\\\\|warning\\\\|danger\\\\|info\\\\|--destructive' app/globals.css | head -40; echo '--- raw palette ---'; grep -rnE '(text|bg|border)-(red|green|emerald|amber|yellow|blue|zinc|rose|teal|sky|indigo|violet|orange|lime|cyan|fuchsia|pink|slate|gray|neutral|stone)-[0-9]+' app components --include='*.tsx' --include='*.ts' | grep -v globals.css | wc -l; grep -rlE '(text|bg|border)-(red|green|emerald|amber|yellow|blue|zinc|rose|teal|sky|indigo|violet|orange|lime|cyan|fuchsia|pink|slate|gray|neutral|stone)-[0-9]+' app components --include='*.tsx' --include='*.ts' | grep -v globals.css\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T11:06:08.920Z",
+      "lastAccessed": "2026-12-10T11:06:08.920Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T11:06:08.920Z"
+    },
+    "cmd-1796900842180": {
+      "key": "cmd-1796900842180",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && echo \\\"REQUEST: F-004. THIS COMMAND: prints the token blocks (:root and .dark) precisely, and the exact colour classes used per file, so replacements map correctly.\\\" && sed -n '48,120p' app/globals.css; echo '=== files/classes ==='; for f in app/app/layout.tsx app/app/new/page.tsx app/app/p/[projectId]/page.tsx app/app/p/[projectId]/_components/copy-diff.tsx app/app/p/[projectId]/_components/feature-inventory.tsx app/app/p/[projectId]/_components/paywall.tsx app/app/p/[projectId]/_components/radar-list.tsx app/app/p/[projectId]/_components/scan-progress.tsx app/app/page.tsx app/global-error.tsx app/login/page.tsx app/page.tsx app/pricing/page.tsx; do echo \\\"## $f\\\"; grep -oE '(text|bg|border|divide|ring|from|to|via|dark:)(dark:)?[a-z]+-(red|green|emerald|amber|yellow|blue|zinc|rose|teal|sky|indigo|violet|orange|lime|cyan|fuchsia|pink|slate|gray|neutral|stone)-[0-9]+' \\\"$f\\\" | sort | uniq -c | sort -rn; done\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T11:07:22.180Z",
+      "lastAccessed": "2026-12-10T11:07:22.180Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T11:07:22.180Z"
+    },
+    "cmd-1796900919584": {
+      "key": "cmd-1796900919584",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && echo \\\"REQUEST: F-004. THIS COMMAND: prints the @theme inline block (lines 1-50) and per-file palette class sets compactly.\\\" && sed -n '1,50p' app/globals.css; echo '=== classes ==='; grep -rhoE '(dark:)?(text|bg|border|divide|ring)-(red|green|emerald|amber|yellow|blue|zinc|rose|teal|sky|indigo|violet|orange|lime|cyan|fuchsia|pink|slate|gray|neutral|stone)-[0-9]+' app components --include='*.tsx' --include='*.ts' | sed 's/^dark://' | sort | uniq -c | sort -rn\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T11:08:39.584Z",
+      "lastAccessed": "2026-12-10T11:08:39.584Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T11:08:39.584Z"
+    },
+    "cmd-1796900963502": {
+      "key": "cmd-1796900963502",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && echo \\\"REQUEST: F-004. THIS COMMAND: aggregates remaining raw palette classes across app+components.\\\" && grep -rhoE '(dark:)?(text|bg|border|divide|ring)-(red|green|emerald|amber|yellow|blue|zinc|rose|teal|sky|indigo|violet|orange|lime|cyan|fuchsia|pink|slate|gray|neutral|stone)-[0-9]+' app components --include='*.tsx' --include='*.ts' | sed 's/^dark://' | sort | uniq -c | sort -rn\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T11:09:23.502Z",
+      "lastAccessed": "2026-12-10T11:09:23.502Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T11:09:23.502Z"
+    },
+    "cmd-1796901014921": {
+      "key": "cmd-1796901014921",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && echo \\\"REQUEST: F-004. THIS COMMAND: dumps every line with a raw palette class, grouped by file, to choose correct token mapping.\\\" && grep -rnE '(dark:)?(text|bg|border|divide|ring)-(red|green|emerald|amber|yellow|blue|zinc|rose|teal|sky|indigo|violet|orange|lime|cyan|fuchsia|pink|slate|gray|neutral|stone)-[0-9]+' app components --include='*.tsx' | grep -v globals.css\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T11:10:14.921Z",
+      "lastAccessed": "2026-12-10T11:10:14.921Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T11:10:14.921Z"
+    },
+    "cmd-1796901072128": {
+      "key": "cmd-1796901072128",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && grep -rnE '(dark:)?(text|bg|border|divide|ring|from|to|via)-(red|green|emerald|amber|yellow|blue|zinc|rose|teal|sky|indigo|violet|orange|lime|cyan|fuchsia|pink|slate|gray|neutral|stone)-[0-9]+' app components --include='*.tsx' | grep -v globals.css > /tmp/palette.txt; wc -l /tmp/palette.txt; grep -oE '(dark:)?(text|bg|border|divide|ring)-(red|green|emerald|amber|yellow|blue|zinc|rose|teal|sky|indigo|violet|orange|lime|cyan|fuchsia|pink|slate|gray|neutral|stone)-[0-9]+' /tmp/palette.txt | sort | uniq -c | sort -rn\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T11:11:12.128Z",
+      "lastAccessed": "2026-12-10T11:11:12.128Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T11:11:12.128Z"
+    },
+    "cmd-1796901379071": {
+      "key": "cmd-1796901379071",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && echo \\\"REQUEST: F-004 bulk replacement. THIS COMMAND: sed-maps raw palette classes to semantic tokens in app/ and components/, then prints the residue.\\\" && FILES=$(grep -rlE '(text|bg|border|divide|ring|from|to|via)-(red|green|emerald|amber|yellow|blue|zinc|rose|teal|sky|indigo|violet|orange|lime|cyan|fuchsia|pink|slate|gray|neutral|stone)-[0-9]+' app components --include='*.tsx' | grep -v globals.css); echo \\\"$FILES\\\"; for f in $FILES; do sed -i \\\\\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T11:16:19.071Z",
+      "lastAccessed": "2026-12-10T11:16:19.071Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T11:16:19.071Z"
+    },
+    "cmd-1796901545990": {
+      "key": "cmd-1796901545990",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && echo \\\"REQUEST: F-004/F-006/F-007/F-008/F-009 validation. THIS COMMAND: runs typecheck, lint, test, build, then grep for old-name residue, wrong OAuth scope, generateObject, and .bak files.\\\" && npm run typecheck 2>&1 | tail -5; echo \\\"--- lint ---\\\"; npm run lint 2>&1 | tail -5; echo \\\"--- test ---\\\"; npm test 2>&1 | tail -10; echo \\\"--- build ---\\\"; npm run build 2>&1 | tail -10\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T11:19:05.990Z",
+      "lastAccessed": "2026-12-10T11:19:05.990Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T11:19:05.990Z"
+    },
+    "cmd-1796901633161": {
+      "key": "cmd-1796901633161",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && echo \\\"REQUEST: F-004/F-006/F-007/F-008/F-009 validation. THIS COMMAND: runs typecheck, lint, test, build, then grep for old-name residue, wrong OAuth scope, generateObject, and .bak files.\\\" && npm run typecheck 2>&1 | tail -5; echo \\\"--- lint ---\\\"; npm run lint 2>&1 | tail -5; echo \\\"--- test ---\\\"; npm test 2>&1 | tail -10; echo \\\"--- build ---\\\"; npm run build 2>&1 | tail -10\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T11:20:33.161Z",
+      "lastAccessed": "2026-12-10T11:20:33.161Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T11:20:33.161Z"
+    },
+    "cmd-1796902169621": {
+      "key": "cmd-1796902169621",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && npx vitest run 2>&1 | grep -A 20 -E \\\"FAIL|AssertionError|expected\\\" | head -40\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T11:29:29.621Z",
+      "lastAccessed": "2026-12-10T11:29:29.621Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T11:29:29.621Z"
+    },
+    "cmd-1796906844080": {
+      "key": "cmd-1796906844080",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && ls supabase/migrations/\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T12:47:24.080Z",
+      "lastAccessed": "2026-12-10T12:47:24.080Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T12:47:24.080Z"
+    },
+    "cmd-1796907110989": {
+      "key": "cmd-1796907110989",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && find . -name \\\"*.test.ts\\\" -not -path \\\"./node_modules/*\\\" -not -path \\\"./.next/*\\\" | sort\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T12:51:50.989Z",
+      "lastAccessed": "2026-12-10T12:51:50.989Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T12:51:50.989Z"
+    },
+    "cmd-1796907316623": {
+      "key": "cmd-1796907316623",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && grep -n \\\"LIMITS\\\" lib/config/limits.ts | head -3 && grep -rn \\\"createProject\\\" app/ lib/ --include=\\\"*.ts\\\" --include=\\\"*.tsx\\\" | grep -v node_modules | grep -v \\\"actions.ts:\\\"\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T12:55:16.623Z",
+      "lastAccessed": "2026-12-10T12:55:16.623Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T12:55:16.623Z"
+    },
+    "cmd-1796907517658": {
+      "key": "cmd-1796907517658",
+      "value": "{\"command\":\"cd C:/Users/rushi/Downloads/TractionDiff && head -30 lib/clients/payments.test.ts && echo \\\"---VITEST CONFIG---\\\" && cat vitest.config.* 2>/dev/null; cat package.json | grep -A3 '\\\"test\\\"'\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-10T12:58:37.658Z",
+      "lastAccessed": "2026-12-10T12:58:37.658Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-09T12:58:37.658Z"
     }
   },
   "version": "3.0.0"

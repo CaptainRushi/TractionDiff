@@ -32,18 +32,18 @@ export default async function LoginPage({
   if (user) redirect('/app');
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-zinc-50 px-6 dark:bg-zinc-950">
+    <main className="flex min-h-screen items-center justify-center bg-background px-6 dark:bg-background">
       <Card className="w-full max-w-md">
         <CardHeader>
-          <CardTitle>Sign in to ProofGate</CardTitle>
+          <CardTitle>Sign in to TractionDiff</CardTitle>
           <CardDescription>
-            Use GitHub. GitHub asks for repo access; ProofGate only reads your
+            Use GitHub. GitHub asks for public repo access; TractionDiff only reads your
             code and never writes to it.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           {error ? (
-            <p role="alert" className="text-sm text-red-600">
+            <p role="alert" className="text-sm text-danger-text">
               {errors[error] ?? 'Sign-in failed. Try again.'}
             </p>
           ) : null}
@@ -52,8 +52,8 @@ export default async function LoginPage({
               Continue with GitHub
             </Button>
           </form>
-          <p className="text-xs text-zinc-500">
-            ProofGate never writes to your repo. You can delete your data from the account page.
+          <p className="text-xs text-muted-foreground">
+            TractionDiff never writes to your repo. You can delete your data from the account page.
           </p>
         </CardContent>
       </Card>

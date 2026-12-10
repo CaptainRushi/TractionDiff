@@ -46,7 +46,7 @@ export const refreshRadar = inngest.createFunction(
   {
     id: 'refresh-radar',
     name: 'Refresh buyer radar',
-    triggers: [{ event: 'proofgate/radar.refresh' }],
+    triggers: [{ event: 'tractiondiff/radar.refresh' }],
     idempotency: 'event.data.projectId',
     concurrency: [{ limit: 2, key: 'event.data.userId' }],
     retries: 2,

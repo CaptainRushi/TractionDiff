@@ -10,7 +10,7 @@ function client(): Resend {
 }
 
 function from(): string {
-  return process.env.RESEND_FROM_EMAIL ?? 'ProofGate <audit@example.com>';
+  return process.env.RESEND_FROM_EMAIL ?? 'TractionDiff <audit@example.com>';
 }
 
 export interface EmailMessage {
@@ -33,7 +33,7 @@ function escapeHtml(value: string): string {
 export function auditReadyEmail(input: { projectName: string; projectUrl: string }): Omit<EmailMessage, 'to'> {
   const name = input.projectName;
   return {
-    subject: `Your ProofGate report for ${name} is ready`,
+    subject: `Your TractionDiff report for ${name} is ready`,
     text: `Your report for ${name} is ready: ${input.projectUrl}`,
     html: `<p>Your report for <strong>${escapeHtml(name)}</strong> is ready.</p><p><a href="${escapeHtml(input.projectUrl)}">Open the report</a></p>`,
   };
@@ -46,9 +46,9 @@ export function receiptEmail(input: {
 }): Omit<EmailMessage, 'to'> {
   const amount = `$${(input.amountCents / 100).toFixed(2)} ${input.currency.toUpperCase()}`;
   return {
-    subject: 'Your ProofGate Validation Pass receipt',
-    text: `Thanks for buying the Validation Pass (${amount}). Your report is unlocked: ${input.projectUrl}`,
-    html: `<p>Thanks for buying the Validation Pass (<strong>${escapeHtml(amount)}</strong>).</p><p>Your report is unlocked: <a href="${escapeHtml(input.projectUrl)}">open it</a></p>`,
+    subject: 'Your TractionDiff Validation Pass receipt',
+    text: `Thanks for buying the TractionDiff Validation Pass (${amount}). Your report is unlocked: ${input.projectUrl}`,
+    html: `<p>Thanks for buying the TractionDiff Validation Pass (<strong>${escapeHtml(amount)}</strong>).</p><p>Your report is unlocked: <a href="${escapeHtml(input.projectUrl)}">open it</a></p>`,
   };
 }
 

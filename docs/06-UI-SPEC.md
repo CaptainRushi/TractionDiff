@@ -1,6 +1,6 @@
 ## 1. Visual direction
 
-ProofGate should look like an operating console, not a generic AI chat. Use neutral zinc/slate surfaces, one green success colour, amber warnings and red traps. No gradients, glassmorphism, floating orb graphics or chat bubbles.
+TractionDiff should look like an operating console, not a generic AI chat. Use neutral zinc/slate surfaces, one green success colour, amber warnings and red traps. No gradients, glassmorphism, floating orb graphics or chat bubbles.
 
 **Typography:** Geist Sans for interface, Geist Mono for source references, scores and technical metadata.
 
@@ -44,7 +44,7 @@ ProofGate should look like an operating console, not a generic AI chat. Use neut
    - Free, $29 one-time, $59/mo waitlist.
 
 6. **FAQ**
-   - Does ProofGate write to my repo? No.
+   - Does TractionDiff write to my repo? No.
    - Does it auto-post replies? No.
    - Can it read a private repo? Yes, only after GitHub permission.
    - What happens to my source code? Explain exact retention policy from Security.
@@ -117,7 +117,7 @@ Filters: platform, intent score, status. Default sort: score descending, then ne
 - Matched pain.
 - `Open thread`, `Copy public reply`, `Copy DM`, `Dismiss`.
 - Replies are collapsed by default.
-- Persistent note: `ProofGate never posts for you. Read the thread, edit the draft and reply yourself.`
+- Persistent note: `TractionDiff never posts for you. Read the thread, edit the draft and reply yourself.`
 
 Free users see the first three cards with title, platform and score, but snippets and replies are absent from the server response. Cards 4+ show counts only.
 

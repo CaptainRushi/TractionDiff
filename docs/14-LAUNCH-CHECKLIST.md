@@ -51,7 +51,7 @@ Run HP-1, HP-3 and HP-4 from QA against production using a fresh account.
 
 ### 09:00 — Dogfood outreach
 
-Select 10 founders who publicly shared a low-traction SaaS. Run ProofGate only on public material. Send a short, transparent note with:
+Select 10 founders who publicly shared a low-traction SaaS. Run TractionDiff only on public material. Send a short, transparent note with:
 - One specific observation from their public landing page.
 - A private preview link or screenshot.
 - No claim that they requested the audit.
@@ -120,37 +120,37 @@ Do not add requested features on launch day.
 ### Scan failed
 
 ```email
-Subject: Your ProofGate scan did not complete
+Subject: Your TractionDiff scan did not complete
 
 Your scan could not read enough information from the URL or repository to produce a trustworthy report.
 
 You were not charged. Reply with the product URL or repository you expected us to read, and we will inspect the failure.
 
-ProofGate
+TractionDiff
 ```
 
 ### Radar returned few results
 
 ```email
-Subject: Why your ProofGate report has fewer buyer threads
+Subject: Why your TractionDiff report has fewer buyer threads
 
-ProofGate only shows threads that clear a 60/100 buying-or-complaint intent score. We found discussions for your topic, but most were general advice or promotional posts.
+TractionDiff only shows threads that clear a 60/100 buying-or-complaint intent score. We found discussions for your topic, but most were general advice or promotional posts.
 
 Your report includes the search phrases we used. Reply if one of them misses how your buyers describe the problem.
 
-ProofGate
+TractionDiff
 ```
 
 ### Refund request
 
 ```email
-Subject: Your ProofGate refund
+Subject: Your TractionDiff refund
 
 We have received your refund request for the $29 Validation Pass.
 
 We will confirm the payment status and process it through the original payment method. Access to the paid report may be removed once the refund is confirmed.
 
-ProofGate
+TractionDiff
 ```
 
 ## Post-launch backlog order

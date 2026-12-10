@@ -16,6 +16,7 @@ const errors: Record<string, string> = {
   INVALID_REPO: 'Repo must look like owner/name.',
   RATE_LIMITED: `Three scans per day is the limit (${LIMITS.SCANS_PER_USER_PER_DAY}). Try again tomorrow.`,
   INVALID_INPUT: 'Check the fields and try again.',
+  ALREADY_HAVE_PROJECT: 'You already have a project. Delete it from /app before creating another.',
 };
 
 const pricePoints = [
@@ -36,8 +37,8 @@ export default async function NewProjectPage({
   return (
     <div className="mx-auto max-w-xl space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold text-zinc-900 dark:text-zinc-50">Analyse my product</h1>
-        <p className="text-sm text-zinc-600 dark:text-zinc-400">
+        <h1 className="text-2xl font-semibold text-foreground dark:text-foreground">Analyse my product</h1>
+        <p className="text-sm text-muted-foreground dark:text-muted-foreground">
           Connect a repo, a URL, or both.
         </p>
       </div>
@@ -49,26 +50,26 @@ export default async function NewProjectPage({
         </CardHeader>
         <CardContent className="space-y-4">
           {error ? (
-            <p role="alert" className="text-sm text-red-600">
+            <p role="alert" className="text-sm text-danger-text">
               {errors[error] ?? 'Something went wrong. Try again.'}
             </p>
           ) : null}
           <form action={createProject} className="space-y-4">
             <div className="space-y-2">
               <label htmlFor="name" className="text-sm font-medium">
-                Product name <span className="text-zinc-500">(optional)</span>
+                Product name <span className="text-muted-foreground">(optional)</span>
               </label>
-              <Input id="name" name="name" placeholder="ProofGate" />
+              <Input id="name" name="name" placeholder="TractionDiff" />
             </div>
             <div className="space-y-2">
               <label htmlFor="liveUrl" className="text-sm font-medium">
-                Live URL <span className="text-zinc-500">(optional)</span>
+                Live URL <span className="text-muted-foreground">(optional)</span>
               </label>
               <Input id="liveUrl" name="liveUrl" type="url" placeholder="https://yourproduct.com" />
             </div>
             <div className="space-y-2">
               <label htmlFor="githubRepo" className="text-sm font-medium">
-                GitHub repo <span className="text-zinc-500">(optional)</span>
+                GitHub repo <span className="text-muted-foreground">(optional)</span>
               </label>
               <Input id="githubRepo" name="githubRepo" placeholder="owner/name" />
             </div>
@@ -90,7 +91,7 @@ export default async function NewProjectPage({
               </select>
             </div>
             <Button type="submit">Analyse my product</Button>
-            <p className="text-xs text-zinc-500">
+            <p className="text-xs text-muted-foreground">
               Usually 60–120 seconds. You can leave this page; the scan keeps running.
             </p>
           </form>

@@ -15,22 +15,22 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   if (!user) redirect('/login');
 
   return (
-    <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950">
-      <header className="border-b border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+    <div className="min-h-screen bg-background dark:bg-background">
+      <header className="border-b border-border bg-card dark:border-border dark:bg-card">
         <div className="mx-auto flex max-w-[1120px] items-center justify-between gap-4 px-6 py-4">
           <nav className="flex items-center gap-6">
-            <Link href="/app" className="font-semibold text-zinc-900 dark:text-zinc-50">
-              ProofGate
+            <Link href="/app" className="font-semibold text-foreground dark:text-foreground">
+              TractionDiff
             </Link>
-            <Link href="/app" className="text-sm text-zinc-600 hover:text-zinc-900 dark:text-zinc-400">
+            <Link href="/app" className="text-sm text-muted-foreground hover:text-foreground dark:text-muted-foreground">
               Projects
             </Link>
-            <Link href="/app/new" className="text-sm text-zinc-600 hover:text-zinc-900 dark:text-zinc-400">
+            <Link href="/app/new" className="text-sm text-muted-foreground hover:text-foreground dark:text-muted-foreground">
               New scan
             </Link>
           </nav>
           <div className="flex items-center gap-3">
-            <span className="hidden text-xs text-zinc-500 sm:inline">{user.email}</span>
+            <span className="hidden text-xs text-muted-foreground sm:inline">{user.email}</span>
             <form action="/auth/signout" method="post">
               <Button type="submit" variant="outline" size="sm">
                 Sign out

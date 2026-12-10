@@ -511,7 +511,7 @@ export const scanProject = inngest.createFunction(
       await step.run('radar.enqueue', async () => {
         try {
           await inngest.send({
-            name: 'proofgate/radar.refresh',
+            name: 'tractiondiff/radar.refresh',
             data: { projectId, userId: input.userId },
           });
         } catch {

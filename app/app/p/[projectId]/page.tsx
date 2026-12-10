@@ -127,12 +127,12 @@ export default async function ProjectPage({
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl font-semibold text-zinc-900 dark:text-zinc-50">
+            <h1 className="text-2xl font-semibold text-foreground dark:text-foreground">
               {project.name}
             </h1>
             <Badge>Ready</Badge>
           </div>
-          <p className="break-all text-sm text-zinc-500">
+          <p className="break-all text-sm text-muted-foreground">
             {source}
             {project.scan_completed_at
               ? ` · scanned ${new Date(project.scan_completed_at).toLocaleString()}`
@@ -140,10 +140,10 @@ export default async function ProjectPage({
           </p>
         </div>
         <div className="sm:text-right">
-          <p className="text-xs uppercase tracking-wide text-zinc-500">Clarity</p>
+          <p className="text-xs uppercase tracking-wide text-muted-foreground">Clarity</p>
           <p className="font-mono text-3xl font-semibold">
             {project.clarity_score ?? '—'}
-            <span className="text-sm font-normal text-zinc-500">/100</span>
+            <span className="text-sm font-normal text-muted-foreground">/100</span>
           </p>
         </div>
       </header>
@@ -170,14 +170,14 @@ export default async function ProjectPage({
               <CardTitle className="text-base">What it does</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-sm text-zinc-600 dark:text-zinc-400">
+              <p className="text-sm text-muted-foreground dark:text-muted-foreground">
                 {project.product_summary ?? 'No product summary stored.'}
               </p>
             </CardContent>
           </Card>
 
           <section className="space-y-3">
-            <h2 className="text-sm font-medium uppercase tracking-wide text-zinc-500">
+            <h2 className="text-sm font-medium uppercase tracking-wide text-muted-foreground">
               Micro-ICPs
             </h2>
             {icps.success && icps.data.length > 0 ? (
@@ -188,7 +188,7 @@ export default async function ProjectPage({
                       <CardTitle className="text-base">{icp.job_title}</CardTitle>
                       <CardDescription>{icp.daily_pain_trigger}</CardDescription>
                     </CardHeader>
-                    <CardContent className="space-y-2 text-xs text-zinc-500">
+                    <CardContent className="space-y-2 text-xs text-muted-foreground">
                       <p className="font-mono">budget: {icp.budget_band_usd_month}</p>
                       <p className="font-mono break-all">search: {icp.search_phrase}</p>
                       <p>hangs out: {icp.where_they_hang_out.join(', ') || '—'}</p>
@@ -197,12 +197,12 @@ export default async function ProjectPage({
                 ))}
               </div>
             ) : (
-              <p className="text-sm text-zinc-500">No Micro-ICPs stored.</p>
+              <p className="text-sm text-muted-foreground">No Micro-ICPs stored.</p>
             )}
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-sm font-medium uppercase tracking-wide text-zinc-500">
+            <h2 className="text-sm font-medium uppercase tracking-wide text-muted-foreground">
               Feature inventory
             </h2>
             <FeatureInventory features={features ?? []} />

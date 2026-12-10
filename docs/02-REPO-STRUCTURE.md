@@ -1,7 +1,7 @@
 Create this tree in Phase 0 and do not improvise new top-level folders later.
 
 ```text
-proofgate/
+tractiondiff/
 ├─ AGENTS.md
 ├─ README.md
 ├─ .env.example

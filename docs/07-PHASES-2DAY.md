@@ -32,7 +32,7 @@
 ```prompt
 Read AGENTS.md, docs/00-PRD.md, docs/01-ARCHITECTURE.md and docs/02-REPO-STRUCTURE.md completely.
 
-Bootstrap the ProofGate repository with the current stable Next.js App Router, TypeScript strict mode, Tailwind, ESLint and Turbopack. Use a src-less structure exactly matching docs/02-REPO-STRUCTURE.md. Install Supabase SSR/JS, Zod, Inngest v4, AI SDK, Octokit, Firecrawl client, Resend, Sentry, PostHog and the minimal shadcn components named in AGENTS.md.
+Bootstrap the TractionDiff repository with the current stable Next.js App Router, TypeScript strict mode, Tailwind, ESLint and Turbopack. Use a src-less structure exactly matching docs/02-REPO-STRUCTURE.md. Install Supabase SSR/JS, Zod, Inngest v4, AI SDK, Octokit, Firecrawl client, Resend, Sentry, PostHog and the minimal shadcn components named in AGENTS.md.
 
 Do not implement product features yet. Create:
 1. the directory tree,
@@ -49,7 +49,7 @@ Use the actual installed package types. Do not guess APIs. Run npm run typecheck
 - `npm run build` passes.
 - Marketing page loads.
 - No actual key appears in Git history.
-- Commit: `chore: bootstrap proofgate app and docs`.
+- Commit: `chore: bootstrap tractiondiff app and docs`.
 
 ### Phase 1 — 09:00–11:00: Database and GitHub auth
 
@@ -91,7 +91,7 @@ Read AGENTS.md and docs/01-ARCHITECTURE.md sections 2–6, docs/04-API-CONTRACTS
 Implement the create-project flow and the Inngest scan pipeline through ai.extract only:
 1. form validation,
 2. project insert,
-3. proofgate/scan.requested event,
+3. tractiondiff/scan.requested event,
 4. Octokit repo tree selection and bounded content fetch,
 5. Firecrawl map and scrape with graceful degradation,
 6. untrusted-source wrapping,

@@ -1,6 +1,6 @@
-## ProofGate
+## TractionDiff
 
-Paste your SaaS URL or GitHub repo. ProofGate reads what you actually built, strips the engineering jargon out of your copy, tells you which channels to ignore, and hands you a feed of real people complaining about the problem you solve this week.
+Paste your SaaS URL or GitHub repo. TractionDiff reads what you actually built, strips the engineering jargon out of your copy, tells you which channels to ignore, and hands you a feed of real people complaining about the problem you solve this week.
 
 ### Status
 

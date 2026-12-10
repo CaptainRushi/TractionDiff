@@ -25,7 +25,7 @@ Supabase Postgres  ◄───────────────┤
 
 **Flow A — Sign in.** `/login` → `signInWithOAuth({ provider: 'github', options: { redirectTo: '/auth/callback', scopes: 'read:user public_repo' } })` → GitHub → `app/auth/callback/route.ts` runs `exchangeCodeForSession`, reads `session.provider_token`, upserts it into `user_integrations`, redirects to `/app` [18].
 
-**Flow B — Start scan.** `/app/new` server action: auth check → Zod parse → insert `projects` row with `scan_status='pending'` → `inngest.send('proofgate/scan.requested', { data: { projectId, userId } })` → redirect to `/app/p/[id]` which polls `scan_status` and `scan_steps` every 2s.
+**Flow B — Start scan.** `/app/new` server action: auth check → Zod parse → insert `projects` row with `scan_status='pending'` → `inngest.send('tractiondiff/scan.requested', { data: { projectId, userId } })` → redirect to `/app/p/[id]` which polls `scan_status` and `scan_steps` every 2s.
 
 **Flow C — Scan execution.** One Inngest function, nine `step.run` calls. Each step is independently retried by Inngest and its result is checkpointed, so a model timeout at step 7 does not re-pay for steps 1–6. Set `maxRuntime` on the client and `export const maxDuration = 300` on the serve route, as Inngest v4 requires on serverless [15].
 

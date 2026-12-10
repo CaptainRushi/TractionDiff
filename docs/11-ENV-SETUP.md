@@ -73,7 +73,7 @@ Select the provider actually available to the business. Required features:
 - Test mode.
 - Refund support.
 
-Create one product: `ProofGate Validation Pass`, $29 USD, one-time.
+Create one product: `TractionDiff Validation Pass`, $29 USD, one-time.
 
 ### 9. Vercel
 

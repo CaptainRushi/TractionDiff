@@ -1,12 +1,12 @@
-> Kit build log only. Durable session memory lives in the DevMemory vault: `C:\Users\rushi\OneDrive\Documents\DevMemory\Memory\projects\TractionDiff-ProofGate.md` (read the vault's `AGENTS.md` first). Keep facts, not transcripts.
+> Kit build log only. Durable session memory lives in the DevMemory vault: `C:\Users\rushi\OneDrive\Documents\DevMemory\Memory\projects\TractionDiff-TractionDiff.md` (read the vault's `AGENTS.md` first). Keep facts, not transcripts.
 
 ## Product identity
 
-- Name: ProofGate.
+- Name: TractionDiff.
 - User: technical SaaS founders with a shipped product and little traction.
 - Promise: understand the product, fix its message, identify channels to ignore, and surface current buyer complaints.
 - Business model: free teaser → $29 one-time Validation Pass. $59/month is waitlist-only in v0.1.
-- Human-in-the-loop: ProofGate never posts a reply.
+- Human-in-the-loop: TractionDiff never posts a reply.
 
 ## v0.1 scope
 
