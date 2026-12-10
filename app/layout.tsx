@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   description: "Connect a repo or paste your SaaS URL. Get a positioning rewrite, channel plan and live buyer signals.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
       lang="en"
