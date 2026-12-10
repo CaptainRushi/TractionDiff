@@ -34,7 +34,7 @@ export default async function PricingPage({
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       <SiteHeader />
 
-      <main className="mx-auto w-full max-w-[1180px] flex-1 px-5 py-16 sm:px-6 sm:py-24 lg:px-8">
+      <main id="main-content" className="mx-auto w-full max-w-[1180px] flex-1 px-5 py-16 sm:px-6 sm:py-24 lg:px-8">
         <div className="mx-auto max-w-[680px] space-y-4 text-center">
           <h1 className="type-cta-title text-foreground">Pricing</h1>
           <p className="type-hero-subtitle text-muted-foreground">

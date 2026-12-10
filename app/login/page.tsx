@@ -49,7 +49,7 @@ export default async function LoginPage({
         </Button>
       </header>
 
-      <main className="flex flex-1 items-center justify-center px-5 py-12">
+      <main id="main-content" className="flex flex-1 items-center justify-center px-5 py-12">
         <Card className="w-full max-w-[440px] bg-background p-2">
           <CardHeader className="space-y-3 text-center">
             <div className="mx-auto inline-flex size-12 items-center justify-center rounded-[18px] bg-muted text-foreground">
