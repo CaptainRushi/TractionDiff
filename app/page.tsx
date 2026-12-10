@@ -1,199 +1,34 @@
 import Link from 'next/link';
-
-import { Badge } from '@/components/ui/badge';
+import { ArrowRight, Check, ChevronDown, FileCode2, GitCompareArrows, Radio, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
+import { Logo } from '@/components/shared/logo';
+import { SiteHeader } from '@/components/shared/site-header';
+import { HeroReport, SampleReport } from '@/components/shared/sample-report';
 
 export default function Home() {
   return (
-    <div className="min-h-screen bg-background dark:bg-background">
-      <main className="mx-auto max-w-[1120px] px-6 py-16">
+    <div className="min-h-screen bg-background">
+      <SiteHeader />
+      <main id="main-content">
         {/* Hero */}
-        <section className="mb-24 text-center">
-          <p className="mb-4 text-sm font-medium uppercase tracking-wider text-muted-foreground">
-            Built for SaaS founders stuck after shipping
-          </p>
-          <h1 className="mb-6 text-5xl font-bold leading-tight tracking-tight text-foreground dark:text-foreground">
-            Your code is done. Your distribution is not.
-          </h1>
-          <p className="mx-auto mb-8 max-w-[720px] text-lg leading-relaxed text-muted-foreground dark:text-muted-foreground">
-            Connect a repo or paste your SaaS URL. Get a plain-English positioning rewrite,
-            channel plan and real buyer complaints from this week.
-          </p>
-          <div className="flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
-            <Button asChild size="lg" className="bg-success hover:bg-success">
-              <Link href="/app">Scan my SaaS free</Link>
-            </Button>
-            <Button asChild size="lg" variant="outline">
-              <Link href="#sample-report">See a sample report</Link>
-            </Button>
+        <section className="hero-mesh border-b border-border">
+          <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-12 sm:px-8 sm:py-20 lg:grid-cols-[0.95fr_1.05fr] lg:gap-16 lg:py-24">
+            <div><h1 className="max-w-xl text-[clamp(2.5rem,4.6vw,4.25rem)] font-semibold leading-[1.08] tracking-[-0.04em]">Your code is done.<br /><span className="text-muted-foreground">Your distribution<br className="hidden xl:block" /> is not.</span></h1><p className="mt-6 max-w-md text-base leading-relaxed text-muted-foreground sm:text-lg">Connect a repo or paste your SaaS URL. Get a clearer message, a channel plan, and real buyer complaints from this week.</p><div className="mt-8 flex flex-wrap items-center gap-4"><Button asChild size="lg"><Link href="/app/new">Scan my SaaS free<ArrowRight /></Link></Button><a href="#sample-report" className="inline-flex min-h-11 items-center gap-2 text-sm text-muted-foreground hover:text-foreground">See a sample report<ArrowRight className="size-3.5" /></a></div><p className="mt-5 flex items-start gap-2 text-xs leading-relaxed text-muted-foreground"><ShieldCheck className="mt-0.5 size-3.5 shrink-0" />Read-only scan. Nothing is posted.<br />Delete your data any time.</p><div className="mt-10 flex flex-wrap gap-x-5 gap-y-2 border-t border-border pt-5 font-mono text-[11px] text-muted-foreground"><span>GITHUB + YOUR URL</span><span>NO CARD REQUIRED</span></div></div>
+            <HeroReport />
           </div>
-          <p className="mt-4 text-sm text-muted-foreground">
-            Read-only scan. Nothing is posted. Delete your data any time.
-          </p>
         </section>
-
         {/* Three-output strip */}
-        <section className="mb-24 grid gap-6 md:grid-cols-3">
-          <Card className="border-border p-6 dark:border-border">
-            <h3 className="mb-2 font-mono text-sm font-semibold text-foreground dark:text-foreground">
-              What you actually built
-            </h3>
-            <p className="text-sm text-muted-foreground dark:text-muted-foreground">
-              Real features separated from boilerplate, with file references.
-            </p>
-          </Card>
-          <Card className="border-border p-6 dark:border-border">
-            <h3 className="mb-2 font-mono text-sm font-semibold text-foreground dark:text-foreground">
-              What buyers should hear
-            </h3>
-            <p className="text-sm text-muted-foreground dark:text-muted-foreground">
-              Plain-English positioning rewrite and a channel plan with spend limits.
-            </p>
-          </Card>
-          <Card className="border-border p-6 dark:border-border">
-            <h3 className="mb-2 font-mono text-sm font-semibold text-foreground dark:text-foreground">
-              Who is asking for it now
-            </h3>
-            <p className="text-sm text-muted-foreground dark:text-muted-foreground">
-              Current buyer complaints and demand signals from this week.
-            </p>
-          </Card>
-        </section>
-
+        <section className="mx-auto grid max-w-7xl gap-8 border-b border-border px-4 py-12 sm:px-8 md:grid-cols-3 md:gap-10">{[{ icon: FileCode2, title: 'What you actually built', text: 'Real features separated from boilerplate. Every finding tied to its source.', detail: 'Code → product evidence' }, { icon: GitCompareArrows, title: 'What buyers should hear', text: 'Positioning that names the problem, the buyer, and the reason to care.', detail: 'Jargon → clear outcomes' }, { icon: Radio, title: 'Who is asking for it now', text: 'Current conversations, scored for intent. Reply drafts you edit and send.', detail: 'Buyer pain → first conversation' }].map(({ icon: Icon, title, text, detail }) => <div key={title}><Icon className="mb-4 size-5 text-muted-foreground" strokeWidth={1.75} /><h2 className="font-medium">{title}</h2><p className="mt-2 max-w-xs text-sm leading-relaxed text-muted-foreground">{text}</p><p className="mt-5 font-mono text-[11px] text-muted-foreground">{detail}</p></div>)}</section>
         {/* Sample report */}
-        <section id="sample-report" className="mb-24">
-          <h2 className="mb-8 text-center text-3xl font-bold text-foreground dark:text-foreground">
-            Sample report
-          </h2>
-          <div className="space-y-6">
-            <Card className="border-border p-6 dark:border-border">
-              <Badge className="mb-4 bg-warning-tint text-warning-text dark:bg-warning-tint/20 dark:text-warning">
-                Sample data - not live results
-              </Badge>
-              <h3 className="mb-4 font-mono text-lg font-semibold text-foreground dark:text-foreground">
-                Copy diff
-              </h3>
-              <div className="space-y-2 font-mono text-sm">
-                <p className="text-danger-text dark:text-danger">
-                  - {'"AI-powered task management platform"'}
-                </p>
-                <p className="text-success dark:text-success">
-                  + {'"Stop rewriting the same project plan in three different tools"'}
-                </p>
-              </div>
-            </Card>
-
-            <Card className="border-border p-6 dark:border-border">
-              <Badge className="mb-4 bg-warning-tint text-warning-text dark:bg-warning-tint/20 dark:text-warning">
-                Sample data - not live results
-              </Badge>
-              <h3 className="mb-4 font-mono text-lg font-semibold text-foreground dark:text-foreground">
-                Guardrails
-              </h3>
-              <p className="font-mono text-sm text-muted-foreground dark:text-muted-foreground">
-                No auto-posting. No paid spend without your approval. No source code in
-                your public replies.
-              </p>
-            </Card>
-
-            <Card className="border-border p-6 dark:border-border">
-              <Badge className="mb-4 bg-warning-tint text-warning-text dark:bg-warning-tint/20 dark:text-warning">
-                Sample data - not live results
-              </Badge>
-              <h3 className="mb-4 font-mono text-lg font-semibold text-foreground dark:text-foreground">
-                Radar rows
-              </h3>
-              <ul className="space-y-2 font-mono text-sm text-muted-foreground dark:text-muted-foreground">
-                <li>{'r/SomeSaaS - "Is there a tool that keeps the plan and the code in sync?"'}</li>
-                <li>{'Hacker News - "Show HN: I stopped rebuilding my own project tracker"'}</li>
-                <li>{'Product Hunt comment - "How do you handle multi-repo teams?"'}</li>
-              </ul>
-            </Card>
-          </div>
-        </section>
-
+        <section id="sample-report" className="mx-auto max-w-6xl px-4 py-16 sm:px-8 sm:py-24"><div className="mb-8 flex flex-wrap items-end justify-between gap-4"><div><h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Less guesswork. More evidence.</h2><p className="mt-3 text-sm text-muted-foreground sm:text-base">Explore a sample report. This is what you take away.</p></div><span className="font-mono text-xs text-muted-foreground">4 views. One next move.</span></div><SampleReport /></section>
         {/* How it works */}
-        <section className="mb-24">
-          <h2 className="mb-12 text-center text-3xl font-bold text-foreground dark:text-foreground">
-            How it works
-          </h2>
-          <div className="grid gap-8 md:grid-cols-4">
-            {[
-              { step: '1', label: 'Connect', desc: 'Link a repo or paste your URL' },
-              { step: '2', label: 'Scan', desc: 'Analyse features and positioning' },
-              { step: '3', label: 'Fix the message', desc: 'Get the rewrite and channel plan' },
-              { step: '4', label: 'Reply to buyers', desc: 'Draft answers to live leads' },
-            ].map((item) => (
-              <div key={item.step} className="text-center">
-                <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-full bg-muted font-mono text-lg font-bold dark:bg-muted">
-                  {item.step}
-                </div>
-                <h3 className="mb-2 font-semibold text-foreground dark:text-foreground">{item.label}</h3>
-                <p className="text-sm text-muted-foreground dark:text-muted-foreground">{item.desc}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
+        <section id="how-it-works" className="border-y border-border bg-card"><div className="mx-auto max-w-7xl px-4 py-16 sm:px-8 sm:py-20"><h2 className="mb-10 text-3xl font-semibold tracking-tight">From shipped to understood.</h2><ol className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">{[{ title: 'Connect', text: 'Paste your live URL or connect a GitHub repo. Both gives the scan more context.' }, { title: 'Scan', text: 'Separate real features from boilerplate. Read the product before rewriting the pitch.' }, { title: 'Fix the message', text: 'Review your positioning, copy, and channel guardrails in one report.' }, { title: 'Reply to buyers', text: 'Open a relevant conversation. Edit the draft. Send it yourself.' }].map((step, index) => <li key={step.title} className="border-t border-border pt-5"><span className="mb-5 flex size-7 items-center justify-center rounded-full border border-border font-mono text-xs text-muted-foreground">{index + 1}</span><h3 className="font-medium">{step.title}</h3><p className="mt-2 text-sm leading-relaxed text-muted-foreground">{step.text}</p></li>)}</ol></div></section>
         {/* Pricing */}
-        <section className="mb-24">
-          <h2 className="mb-12 text-center text-3xl font-bold text-foreground dark:text-foreground">
-            Pricing
-          </h2>
-          <div className="grid gap-6 md:grid-cols-3">
-            <Card className="border-border p-6 dark:border-border">
-              <h3 className="mb-2 text-xl font-bold text-foreground dark:text-foreground">Free</h3>
-              <p className="mb-4 text-sm text-muted-foreground dark:text-muted-foreground">Teaser report</p>
-              <p className="text-3xl font-bold text-foreground dark:text-foreground">$0</p>
-            </Card>
-            <Card className="border-border p-6 dark:border-border">
-              <h3 className="mb-2 text-xl font-bold text-foreground dark:text-foreground">
-                Validation Pass
-              </h3>
-              <p className="mb-4 text-sm text-muted-foreground dark:text-muted-foreground">Full report, one time</p>
-              <p className="text-3xl font-bold text-foreground dark:text-foreground">$29</p>
-            </Card>
-            <Card className="border-border p-6 dark:border-border">
-              <h3 className="mb-2 text-xl font-bold text-foreground dark:text-foreground">Waitlist</h3>
-              <p className="mb-4 text-sm text-muted-foreground dark:text-muted-foreground">Continuous radar monitoring</p>
-              <p className="text-3xl font-bold text-foreground dark:text-foreground">$59/mo</p>
-            </Card>
-          </div>
-        </section>
-
+        <section className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-8 sm:py-24 md:grid-cols-2"><div><h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Start with the free scan.<br /><span className="text-muted-foreground">Decide with evidence.</span></h2><p className="mt-5 max-w-sm text-sm leading-relaxed text-muted-foreground">See what the scan finds before buying the full report. No subscription for the Validation Pass.</p><Link href="/pricing" className="mt-6 inline-flex min-h-11 items-center gap-2 text-sm hover:underline">Compare plans<ArrowRight className="size-4" /></Link></div><div className="space-y-5 rounded-lg border border-border bg-card p-6 sm:p-8"><div className="flex items-baseline justify-between gap-4"><h3 className="font-medium">Validation Pass</h3><p className="font-mono text-3xl tabular-nums">$29<span className="ml-2 text-xs text-muted-foreground">one-time</span></p></div><ul className="space-y-3 text-sm text-muted-foreground">{['Full landing-page rewrite', 'Channel and spend guardrails', 'Buyer threads with drafted replies'].map((item) => <li key={item} className="flex items-center gap-3"><Check className="size-4 text-success" />{item}</li>)}</ul><p className="border-t border-border pt-4 text-xs text-muted-foreground">Available from your finished report. Free scan first.</p></div></section>
         {/* FAQ */}
-        <section>
-          <h2 className="mb-12 text-center text-3xl font-bold text-foreground dark:text-foreground">
-            FAQ
-          </h2>
-          <div className="mx-auto max-w-[720px] space-y-6">
-            {[
-              {
-                q: 'Does TractionDiff write to my repo?',
-                a: 'No. The scan is read-only.',
-              },
-              {
-                q: 'Does it auto-post replies?',
-                a: 'No. Every reply is a draft you approve and send yourself.',
-              },
-              {
-                q: 'Can it read a private repo?',
-                a: 'Yes, but only after you grant GitHub permission for that repo.',
-              },
-              {
-                q: 'What happens to my source code?',
-                a: 'Repo contents are processed transiently during the scan and are not stored as raw source. Only extracted feature evidence, such as file paths and short descriptions, is kept. Project deletion cascades and removes all findings, signals and events.',
-              },
-            ].map((faq) => (
-              <div key={faq.q}>
-                <h3 className="mb-2 font-semibold text-foreground dark:text-foreground">{faq.q}</h3>
-                <p className="text-sm text-muted-foreground dark:text-muted-foreground">{faq.a}</p>
-              </div>
-            ))}
-          </div>
-        </section>
+        <section className="mx-auto grid max-w-7xl gap-8 border-t border-border px-4 py-16 sm:px-8 md:grid-cols-[1fr_1.5fr]"><h2 className="text-3xl font-semibold tracking-tight">Good questions.</h2><div className="divide-y divide-border">{[{ q: 'Does TractionDiff write to my repo?', a: 'No. The scan is read-only.' }, { q: 'Does it auto-post replies?', a: 'No. Every reply is a draft you edit and send yourself.' }, { q: 'Can it read a private repo?', a: 'Only when your GitHub integration has access to that repository.' }, { q: 'What happens to my source code?', a: 'Repo contents are processed during the scan and are not stored as raw source. Extracted findings retain file paths and short descriptions. Deleting a project removes its findings, signals, and events.' }].map((faq) => <details key={faq.q} className="group py-5 first:pt-0"><summary className="flex list-none items-center justify-between gap-4 text-sm font-medium">{faq.q}<ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" /></summary><p className="mt-4 max-w-xl text-sm leading-relaxed text-muted-foreground">{faq.a}</p></details>)}</div></section>
       </main>
+      <footer className="border-t border-border"><div className="mx-auto flex max-w-7xl flex-col justify-between gap-6 px-4 py-8 sm:flex-row sm:items-center sm:px-8"><Link href="/" className="inline-flex min-h-11 items-center"><Logo /></Link><p className="text-xs text-muted-foreground">Built for founders stuck after shipping.</p><div className="flex gap-6 text-xs text-muted-foreground"><Link href="/pricing" className="inline-flex min-h-11 min-w-11 items-center hover:text-foreground">Pricing</Link><Link href="/app" className="inline-flex min-h-11 min-w-11 items-center hover:text-foreground">Your workspace</Link></div></div></footer>
     </div>
   );
 }

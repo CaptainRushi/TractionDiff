@@ -7,6 +7,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import type { GuardrailsView } from '@/lib/entitlements/redact';
+import { ArrowUpRight, Ban } from 'lucide-react';
 
 const SECTIONS = [
   { key: 'go', label: 'Go' },
@@ -58,8 +59,8 @@ export function Guardrails({ view }: { view: GuardrailsView | null }) {
       <div className="grid gap-4 md:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle className="text-base text-success-text dark:text-success">
-              Go <span className="font-mono text-muted-foreground">{go.length}</span>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <ArrowUpRight className="size-4 text-success" />Go here <span className="ml-auto font-mono tabular-nums text-muted-foreground">{go.length}</span>
             </CardTitle>
             <CardDescription>Where this product has signal now.</CardDescription>
           </CardHeader>
@@ -69,7 +70,7 @@ export function Guardrails({ view }: { view: GuardrailsView | null }) {
                 <li key={item.channel} className="space-y-2 py-3 first:pt-0 last:pb-0">
                   <p className="text-sm font-medium">{item.channel}</p>
                   <p className="text-sm text-muted-foreground dark:text-muted-foreground">{item.why}</p>
-                  <p className="rounded border border-success bg-success-tint p-2 text-xs text-success-text dark:border-success dark:bg-success-tint dark:text-success">
+                  <p className="rounded border border-border bg-muted p-3 text-xs leading-relaxed">
                     First: {item.first_action}
                   </p>
                   <p className="font-mono text-xs text-muted-foreground">
@@ -84,8 +85,8 @@ export function Guardrails({ view }: { view: GuardrailsView | null }) {
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-base text-danger-text dark:text-danger">
-              Do not go <span className="font-mono text-muted-foreground">{noGo.length}</span>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <Ban className="size-4 text-danger" />Not yet <span className="ml-auto font-mono tabular-nums text-muted-foreground">{noGo.length}</span>
             </CardTitle>
             <CardDescription>Poor use of time or money at this stage.</CardDescription>
           </CardHeader>
@@ -165,7 +166,7 @@ export function Guardrails({ view }: { view: GuardrailsView | null }) {
           </CardTitle>
           <CardDescription>Free first; pay only when the trigger is real.</CardDescription>
         </CardHeader>
-        <CardContent className="overflow-x-auto">
+        <CardContent className="overflow-x-auto" role="region" aria-label="Recommended tool stack" tabIndex={0}>
           <table className="w-full min-w-[36rem] text-sm">
             <thead>
               <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-muted-foreground dark:border-border">
