@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
+import { ArrowLeft } from 'lucide-react';
 import { z } from 'zod';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -123,30 +124,43 @@ export default async function ProjectPage({
   const source = project.live_url ?? project.github_repo ?? 'No source recorded';
 
   return (
-    <div className="space-y-6">
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div className="space-y-1">
-          <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl font-semibold text-foreground dark:text-foreground">
-              {project.name}
-            </h1>
-            <Badge>Ready</Badge>
+    <div className="space-y-8">
+      <div className="space-y-4 border-b border-border pb-6">
+        <Link
+          href="/app"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+        >
+          <ArrowLeft className="size-3.5" aria-hidden="true" />
+          Back to projects
+        </Link>
+
+        <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center gap-3">
+              <h1 className="type-title-3 text-foreground sm:text-[2rem]">{project.name}</h1>
+              <Badge variant="secondary" className="bg-success-tint text-success-text">
+                Ready
+              </Badge>
+            </div>
+            <p className="break-all font-mono text-xs text-muted-foreground">
+              {source}
+              {project.scan_completed_at
+                ? ` · scanned ${new Date(project.scan_completed_at).toLocaleString()}`
+                : ''}
+            </p>
           </div>
-          <p className="break-all text-sm text-muted-foreground">
-            {source}
-            {project.scan_completed_at
-              ? ` · scanned ${new Date(project.scan_completed_at).toLocaleString()}`
-              : ''}
-          </p>
-        </div>
-        <div className="sm:text-right">
-          <p className="text-xs uppercase tracking-wide text-muted-foreground">Clarity</p>
-          <p className="font-mono text-3xl font-semibold">
-            {project.clarity_score ?? '—'}
-            <span className="text-sm font-normal text-muted-foreground">/100</span>
-          </p>
-        </div>
-      </header>
+
+          <div className="flex items-baseline gap-2 rounded-[20px] bg-muted px-5 py-3 sm:text-right">
+            <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              Clarity
+            </span>
+            <span className="font-mono text-3xl font-semibold tabular-nums text-foreground">
+              {project.clarity_score ?? '—'}
+              <span className="text-sm font-normal text-muted-foreground">/100</span>
+            </span>
+          </div>
+        </header>
+      </div>
 
       {paid ? null : <Paywall checkoutUrl={checkoutUrl} projectId={projectId} />}
 
@@ -156,41 +170,44 @@ export default async function ProjectPage({
             ? 'radar'
             : 'product'
         }
+        className="space-y-6"
       >
-        <TabsList>
+        <TabsList className="w-full overflow-x-auto sm:w-fit">
           <TabsTrigger value="product">Product</TabsTrigger>
           <TabsTrigger value="copy">Copy</TabsTrigger>
           <TabsTrigger value="channels">Channels</TabsTrigger>
           <TabsTrigger value="radar">Buyer Radar</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="product" className="space-y-6">
-          <Card>
+        <TabsContent value="product" className="space-y-8">
+          <Card className="bg-muted/40">
             <CardHeader>
               <CardTitle className="text-base">What it does</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-sm text-muted-foreground dark:text-muted-foreground">
+              <p className="max-w-[72ch] text-sm leading-relaxed text-muted-foreground">
                 {project.product_summary ?? 'No product summary stored.'}
               </p>
             </CardContent>
           </Card>
 
-          <section className="space-y-3">
-            <h2 className="text-sm font-medium uppercase tracking-wide text-muted-foreground">
+          <section className="space-y-4">
+            <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
               Micro-ICPs
             </h2>
             {icps.success && icps.data.length > 0 ? (
-              <div className="grid gap-3 md:grid-cols-3">
+              <div className="grid gap-4 md:grid-cols-3">
                 {icps.data.map((icp) => (
-                  <Card key={icp.job_title}>
+                  <Card key={icp.job_title} className="justify-between bg-background">
                     <CardHeader>
                       <CardTitle className="text-base">{icp.job_title}</CardTitle>
                       <CardDescription>{icp.daily_pain_trigger}</CardDescription>
                     </CardHeader>
-                    <CardContent className="space-y-2 text-xs text-muted-foreground">
-                      <p className="font-mono">budget: {icp.budget_band_usd_month}</p>
-                      <p className="font-mono break-all">search: {icp.search_phrase}</p>
+                    <CardContent className="space-y-2 border-t border-border pt-4 text-xs text-muted-foreground">
+                      <p className="font-mono text-foreground">
+                        budget: {icp.budget_band_usd_month}
+                      </p>
+                      <p className="break-all font-mono">search: {icp.search_phrase}</p>
                       <p>hangs out: {icp.where_they_hang_out.join(', ') || '—'}</p>
                     </CardContent>
                   </Card>
@@ -201,8 +218,8 @@ export default async function ProjectPage({
             )}
           </section>
 
-          <section className="space-y-3">
-            <h2 className="text-sm font-medium uppercase tracking-wide text-muted-foreground">
+          <section className="space-y-4">
+            <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
               Feature inventory
             </h2>
             <FeatureInventory features={features ?? []} />
@@ -244,9 +261,11 @@ export default async function ProjectPage({
         </TabsContent>
       </Tabs>
 
-      <Button asChild variant="ghost" size="sm">
-        <Link href="/app">Back to projects</Link>
-      </Button>
+      <div className="pt-2">
+        <Button asChild variant="ghost" size="sm">
+          <Link href="/app">Back to projects</Link>
+        </Button>
+      </div>
     </div>
   );
 }

@@ -1,3 +1,5 @@
+import Link from 'next/link';
+import { ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -35,52 +37,66 @@ export default async function NewProjectPage({
   const { error } = await searchParams;
 
   return (
-    <div className="mx-auto max-w-xl space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold text-foreground dark:text-foreground">Analyse my product</h1>
-        <p className="text-sm text-muted-foreground dark:text-muted-foreground">
-          Connect a repo, a URL, or both.
+    <div className="mx-auto max-w-[600px] space-y-6">
+      <div className="space-y-2">
+        <Link
+          href="/app"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+        >
+          <ArrowLeft className="size-3.5" aria-hidden="true" />
+          Back to projects
+        </Link>
+        <h1 className="type-title-3 text-foreground sm:text-[2rem]">Analyse my product</h1>
+        <p className="text-sm text-muted-foreground">
+          Connect a GitHub repository, paste a live URL, or provide both.
         </p>
       </div>
 
-      <Card>
+      <Card className="bg-background">
         <CardHeader>
-          <CardTitle>Sources</CardTitle>
+          <CardTitle className="text-lg">Sources</CardTitle>
           <CardDescription>At least one source is required.</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className="space-y-5">
           {error ? (
-            <p role="alert" className="text-sm text-danger-text">
+            <p
+              role="alert"
+              className="rounded-2xl bg-danger-tint px-4 py-3 text-sm font-medium text-danger-text"
+            >
               {errors[error] ?? 'Something went wrong. Try again.'}
             </p>
           ) : null}
-          <form action={createProject} className="space-y-4">
+
+          <form action={createProject} className="space-y-5">
             <div className="space-y-2">
-              <label htmlFor="name" className="text-sm font-medium">
-                Product name <span className="text-muted-foreground">(optional)</span>
+              <label htmlFor="name" className="block text-sm font-semibold text-foreground">
+                Product name <span className="font-normal text-muted-foreground">(optional)</span>
               </label>
               <Input id="name" name="name" placeholder="TractionDiff" />
             </div>
+
             <div className="space-y-2">
-              <label htmlFor="liveUrl" className="text-sm font-medium">
-                Live URL <span className="text-muted-foreground">(optional)</span>
+              <label htmlFor="liveUrl" className="block text-sm font-semibold text-foreground">
+                Live URL <span className="font-normal text-muted-foreground">(optional)</span>
               </label>
               <Input id="liveUrl" name="liveUrl" type="url" placeholder="https://yourproduct.com" />
             </div>
+
             <div className="space-y-2">
-              <label htmlFor="githubRepo" className="text-sm font-medium">
-                GitHub repo <span className="text-muted-foreground">(optional)</span>
+              <label htmlFor="githubRepo" className="block text-sm font-semibold text-foreground">
+                GitHub repo <span className="font-normal text-muted-foreground">(optional)</span>
               </label>
               <Input id="githubRepo" name="githubRepo" placeholder="owner/name" />
             </div>
+
             <div className="space-y-2">
-              <label htmlFor="pricePoint" className="text-sm font-medium">
+              <label htmlFor="pricePoint" className="block text-sm font-semibold text-foreground">
                 Price point
               </label>
               <select
                 id="pricePoint"
                 name="pricePoint"
-                className="border-input h-9 w-full rounded-md border bg-transparent px-3 text-sm shadow-xs"
+                className="h-11 w-full rounded-full border border-transparent bg-secondary px-4 text-sm text-foreground transition-colors outline-none hover:bg-accent focus-visible:border-foreground focus-visible:bg-background focus-visible:ring-4 focus-visible:ring-ring"
               >
                 <option value="">Not sure</option>
                 {pricePoints.map((point) => (
@@ -90,10 +106,15 @@ export default async function NewProjectPage({
                 ))}
               </select>
             </div>
-            <Button type="submit">Analyse my product</Button>
-            <p className="text-xs text-muted-foreground">
-              Usually 60–120 seconds. You can leave this page; the scan keeps running.
-            </p>
+
+            <div className="space-y-3 pt-2">
+              <Button type="submit" size="lg" className="w-full">
+                Analyse my product
+              </Button>
+              <p className="text-center text-xs text-muted-foreground">
+                Usually 60–120 seconds. You can leave this page; the scan keeps running.
+              </p>
+            </div>
           </form>
         </CardContent>
       </Card>

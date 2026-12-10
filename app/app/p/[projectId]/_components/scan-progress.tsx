@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
+import { CheckCircle2, Circle, Loader2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -99,27 +100,27 @@ export function ScanProgress({ project }: { project: ProjectProgress }) {
   const elapsedLabel = `${Math.floor(elapsed / 60)}:${String(elapsed % 60).padStart(2, '0')}`;
 
   return (
-    <Card className="mx-auto max-w-xl">
+    <Card className="mx-auto max-w-[580px] bg-background">
       <CardHeader>
         <div className="flex items-center justify-between gap-3">
-          <CardTitle>{project.name}</CardTitle>
+          <CardTitle className="text-xl">{project.name}</CardTitle>
           <Badge variant={status === 'failed' ? 'destructive' : 'secondary'}>{status}</Badge>
         </div>
       </CardHeader>
       <CardContent className="space-y-6">
-        <p className="text-sm text-muted-foreground dark:text-muted-foreground">
+        <p className="font-mono text-xs tabular-nums text-muted-foreground">
           {elapsedLabel} elapsed · You can leave this page; the scan keeps running.
         </p>
 
         {warnings.length ? (
-          <ul className="space-y-1 text-sm text-warning-text">
+          <ul className="space-y-1.5 rounded-2xl bg-warning-tint px-4 py-3 text-sm text-warning-text">
             {warnings.map((warning) => (
               <li key={warning}>{warning}</li>
             ))}
           </ul>
         ) : null}
 
-        <ol className="space-y-3" aria-live="polite">
+        <ol className="divide-y divide-border rounded-[20px] bg-muted/40 px-4" aria-live="polite">
           {STAGES.map((stage, index) => {
             const state =
               status === 'failed'
@@ -138,22 +139,20 @@ export function ScanProgress({ project }: { project: ProjectProgress }) {
                 key={stage}
                 className={
                   state === 'upcoming'
-                    ? 'flex items-center gap-3 text-sm text-muted-foreground'
-                    : 'flex items-center gap-3 text-sm text-foreground dark:text-foreground'
+                    ? 'flex items-center gap-3 py-3.5 text-sm text-muted-foreground'
+                    : 'flex items-center gap-3 py-3.5 text-sm font-medium text-foreground'
                 }
               >
-                <span
-                  aria-hidden
-                  className={
-                    state === 'done'
-                      ? 'text-success'
-                      : state === 'current'
-                        ? 'animate-pulse text-warning-text'
-                        : 'text-muted-foreground'
-                  }
-                >
-                  {state === 'done' ? '✓' : state === 'current' ? '●' : '○'}
-                </span>
+                {state === 'done' ? (
+                  <CheckCircle2 className="size-4 shrink-0 text-success" aria-hidden="true" />
+                ) : state === 'current' ? (
+                  <Loader2
+                    className="size-4 shrink-0 animate-spin text-foreground"
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <Circle className="size-4 shrink-0 text-muted-foreground/60" aria-hidden="true" />
+                )}
                 <span>
                   {stage}
                   {state === 'current' ? <span className="sr-only"> (current step)</span> : null}
@@ -165,7 +164,10 @@ export function ScanProgress({ project }: { project: ProjectProgress }) {
 
         {status === 'failed' ? (
           <div className="space-y-3">
-            <p role="alert" className="text-sm text-danger-text">
+            <p
+              role="alert"
+              className="rounded-2xl bg-danger-tint px-4 py-3 text-sm font-medium text-danger-text"
+            >
               {error ?? 'The scan failed. You were not charged.'}
             </p>
             <Button asChild variant="outline">

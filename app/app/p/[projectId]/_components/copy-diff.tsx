@@ -17,27 +17,27 @@ export function CopyDiff({ copy }: { copy: CopyView }) {
 
   return (
     <div className="space-y-6">
-      <Card>
+      <Card className="bg-background">
         <CardHeader>
           <div className="flex items-center justify-between gap-3">
-            <CardTitle>Clarity Score</CardTitle>
+            <CardTitle className="text-lg">Clarity Score</CardTitle>
             <Badge variant="secondary" className="font-mono">
               {copy.psychologicalAngle ?? 'no angle'}
             </Badge>
           </div>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className="space-y-5">
           <div className="flex items-baseline gap-2">
-            <span className="font-mono text-4xl font-semibold">{score}</span>
+            <span className="font-mono text-4xl font-semibold tabular-nums">{score}</span>
             <span className="text-sm text-muted-foreground">/100</span>
           </div>
           <Progress value={score} />
           {copy.breakdown ? (
-            <ul className="divide-y divide-border text-sm dark:divide-border">
+            <ul className="divide-y divide-border text-sm">
               {BREAKDOWN.map((item) => (
-                <li key={item.key} className="flex items-center justify-between gap-3 py-2">
-                  <span>{item.label}</span>
-                  <span className="font-mono text-muted-foreground dark:text-muted-foreground">
+                <li key={item.key} className="flex items-center justify-between gap-3 py-2.5">
+                  <span className="text-foreground">{item.label}</span>
+                  <span className="font-mono tabular-nums text-muted-foreground">
                     {copy.breakdown?.[item.key]}/{item.max}
                   </span>
                 </li>
@@ -50,38 +50,38 @@ export function CopyDiff({ copy }: { copy: CopyView }) {
       </Card>
 
       <div className="grid gap-4 md:grid-cols-2">
-        <Card>
+        <Card className="bg-muted/40">
           <CardHeader>
             <CardTitle className="text-base">Before</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
-            <p className="text-sm text-muted-foreground line-through decoration-zinc-400">
+            <p className="text-sm text-muted-foreground line-through">
               {copy.originalHero ?? 'No hero found'}
             </p>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-sm leading-relaxed text-muted-foreground">
               {copy.originalSubheadline ?? 'No subheadline found'}
             </p>
           </CardContent>
         </Card>
 
         {copy.rewritten ? (
-          <Card>
+          <Card className="bg-background">
             <CardHeader>
               <div className="flex items-center justify-between gap-2">
                 <CardTitle className="text-base">After</CardTitle>
                 <CopyButton text={copy.rewritten.hero} label="Copy hero" />
               </div>
             </CardHeader>
-            <CardContent className="space-y-3">
-              <p className="text-base font-medium">{copy.rewritten.hero}</p>
-              <p className="text-sm text-muted-foreground dark:text-muted-foreground">
+            <CardContent className="space-y-4">
+              <p className="text-base font-semibold text-foreground">{copy.rewritten.hero}</p>
+              <p className="text-sm leading-relaxed text-muted-foreground">
                 {copy.rewritten.subheadline}
               </p>
               <CopyButton text={copy.rewritten.subheadline} label="Copy subheadline" />
             </CardContent>
           </Card>
         ) : (
-          <Card>
+          <Card className="bg-muted/40">
             <CardHeader>
               <CardTitle className="text-base">After</CardTitle>
             </CardHeader>
@@ -95,15 +95,18 @@ export function CopyDiff({ copy }: { copy: CopyView }) {
       </div>
 
       {copy.rewritten ? (
-        <Card>
+        <Card className="bg-background">
           <CardHeader>
             <CardTitle className="text-base">Rewritten bullets</CardTitle>
           </CardHeader>
           <CardContent>
-            <ul className="space-y-3">
+            <ul className="divide-y divide-border">
               {copy.rewritten.bullets.map((bullet) => (
-                <li key={bullet} className="flex items-start justify-between gap-3">
-                  <span className="text-sm">{bullet}</span>
+                <li
+                  key={bullet}
+                  className="flex items-start justify-between gap-4 py-3 first:pt-0 last:pb-0"
+                >
+                  <span className="text-sm leading-relaxed text-foreground">{bullet}</span>
                   <CopyButton text={bullet} />
                 </li>
               ))}
@@ -112,7 +115,7 @@ export function CopyDiff({ copy }: { copy: CopyView }) {
         </Card>
       ) : null}
 
-      <Card>
+      <Card className="bg-background">
         <CardHeader>
           <CardTitle className="text-base">Jargon flags</CardTitle>
         </CardHeader>
@@ -120,14 +123,16 @@ export function CopyDiff({ copy }: { copy: CopyView }) {
           {copy.jargonFlags.length === 0 ? (
             <p className="text-sm text-muted-foreground">No jargon flagged.</p>
           ) : (
-            <ul className="divide-y divide-border dark:divide-border">
+            <ul className="divide-y divide-border">
               {copy.jargonFlags.map((flag) => (
-                <li key={flag.term} className="space-y-1 py-3">
+                <li key={flag.term} className="space-y-1.5 py-3.5 first:pt-0 last:pb-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge variant="destructive">{flag.term}</Badge>
-                    <span className="text-xs text-muted-foreground">→ {flag.replacement}</span>
+                    <span className="text-xs font-medium text-foreground">
+                      Replace with: {flag.replacement}
+                    </span>
                   </div>
-                  <p className="text-sm text-muted-foreground dark:text-muted-foreground">{flag.why_it_fails}</p>
+                  <p className="text-sm text-muted-foreground">{flag.why_it_fails}</p>
                 </li>
               ))}
             </ul>
