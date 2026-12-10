@@ -1,4 +1,3 @@
-import { z } from 'zod';
 import { Badge } from '@/components/ui/badge';
 import {
   Card,
@@ -7,24 +6,18 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import {
-  ChannelItemSchema,
-  DeadZoneChannelSchema,
-  MoneyTrapSchema,
-  SpendRuleSchema,
-  ToolStackItemSchema,
-} from '@/lib/ai/schemas';
-import type { Database } from '@/lib/supabase/types';
+import type { GuardrailsView } from '@/lib/entitlements/redact';
 
-type Row = Database['public']['Tables']['channel_guardrails']['Row'];
+const SECTIONS = [
+  { key: 'go', label: 'Go' },
+  { key: 'noGo', label: 'Do not go' },
+  { key: 'spend', label: 'Spend only when' },
+  { key: 'traps', label: 'Money traps' },
+  { key: 'tools', label: 'Tool stack' },
+] as const;
 
-const parseList = <T extends z.ZodType>(schema: T, value: unknown): z.infer<T>[] => {
-  const parsed = z.array(schema).safeParse(value);
-  return parsed.success ? parsed.data : [];
-};
-
-export function Guardrails({ guardrails }: { guardrails: Row | null }) {
-  if (!guardrails) {
+export function Guardrails({ view }: { view: GuardrailsView | null }) {
+  if (!view) {
     return (
       <Card>
         <CardHeader>
@@ -37,11 +30,28 @@ export function Guardrails({ guardrails }: { guardrails: Row | null }) {
     );
   }
 
-  const go = parseList(ChannelItemSchema, guardrails.high_signal_channels);
-  const noGo = parseList(DeadZoneChannelSchema, guardrails.dead_zone_channels);
-  const spend = parseList(SpendRuleSchema, guardrails.smart_spend_rules);
-  const traps = parseList(MoneyTrapSchema, guardrails.money_traps);
-  const tools = parseList(ToolStackItemSchema, guardrails.tool_stack);
+  if (!view.data) {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Channel guardrails</CardTitle>
+          <CardDescription>The full matrix is part of the Validation Pass.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <ul className="divide-y divide-zinc-200 dark:divide-zinc-800">
+            {SECTIONS.map((section) => (
+              <li key={section.key} className="flex items-center justify-between gap-3 py-2 text-sm">
+                <span>{section.label}</span>
+                <span className="font-mono text-zinc-500">{view.counts[section.key]}</span>
+              </li>
+            ))}
+          </ul>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  const { go, noGo, spend, traps, tools } = view.data;
 
   return (
     <div className="space-y-4">

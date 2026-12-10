@@ -7,11 +7,9 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import type { Database } from '@/lib/supabase/types';
+import type { RadarCard } from '@/lib/entitlements/redact';
 import { retryRadar, setSignalStatus } from '../actions';
 import { CopyButton } from './copy-button';
-
-type Signal = Database['public']['Tables']['radar_signals']['Row'];
 
 const PLATFORMS = ['reddit', 'x', 'hn', 'indiehackers'] as const;
 const STATUSES = ['new', 'copied', 'replied', 'dismissed'] as const;
@@ -50,12 +48,16 @@ function StatusForm({
 }
 
 export function RadarList({
-  signals,
+  cards,
+  hiddenCount,
+  paid,
   projectId,
   filters,
   notice,
 }: {
-  signals: Signal[];
+  cards: RadarCard[];
+  hiddenCount: number;
+  paid: boolean;
   projectId: string;
   filters: RadarFilters;
   notice?: string;
@@ -121,14 +123,14 @@ export function RadarList({
       {notice ? <p className="text-sm text-amber-600">{notice}</p> : null}
 
       <p className="text-sm text-zinc-500">
-        {signals.length} signal{signals.length === 1 ? '' : 's'} at or above {filters.minScore}/100.
+        {cards.length} signal{cards.length === 1 ? '' : 's'} at or above {filters.minScore}/100.
         Results older than seven days are hidden.
       </p>
       <p className="text-xs text-zinc-500">
         ProofGate never posts for you. Read the thread, edit the draft and reply yourself.
       </p>
 
-      {signals.length === 0 ? (
+      {cards.length === 0 ? (
         <Card>
           <CardHeader>
             <CardTitle className="text-base">No buyer signals yet</CardTitle>
@@ -139,68 +141,97 @@ export function RadarList({
           </CardHeader>
         </Card>
       ) : (
-        signals.map((signal) => (
-          <Card key={signal.id}>
+        cards.map((card) => (
+          <Card key={card.id}>
             <CardHeader className="space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
-                  <Badge variant="secondary">{signal.platform}</Badge>
-                  <span className="text-xs text-zinc-500">
-                    {age(signal.published_at ?? signal.created_at)}
-                  </span>
-                  {signal.status !== 'new' ? (
-                    <Badge variant="outline">{signal.status}</Badge>
+                  <Badge variant="secondary">{card.platform}</Badge>
+                  {paid ? (
+                    <span className="text-xs text-zinc-500">
+                      {age(card.publishedAt ?? card.createdAt)}
+                    </span>
+                  ) : null}
+                  {paid && card.status !== 'new' ? (
+                    <Badge variant="outline">{card.status}</Badge>
                   ) : null}
                 </div>
-                <Badge className="font-mono">{signal.pain_intent_score}/100</Badge>
+                <Badge className="font-mono">{card.score}/100</Badge>
               </div>
-              <CardTitle className="text-base">{signal.post_title ?? 'Untitled thread'}</CardTitle>
-              {signal.matched_pain ? (
-                <CardDescription>Matched pain: {signal.matched_pain}</CardDescription>
+              <CardTitle className="text-base">{card.title ?? 'Untitled thread'}</CardTitle>
+              {card.matchedPain ? (
+                <CardDescription>Matched pain: {card.matchedPain}</CardDescription>
               ) : null}
             </CardHeader>
             <CardContent className="space-y-3">
-              <p className="text-sm text-zinc-600 dark:text-zinc-400">{signal.post_snippet}</p>
-
-              <div className="flex flex-wrap items-center gap-2">
-                <Button asChild variant="outline" size="sm">
-                  <a href={signal.external_url} target="_blank" rel="noopener noreferrer">
-                    Open thread
-                  </a>
-                </Button>
-                {signal.drafted_public_reply ? (
-                  <CopyButton text={signal.drafted_public_reply} label="Copy public reply" />
-                ) : null}
-                {signal.drafted_dm ? <CopyButton text={signal.drafted_dm} label="Copy DM" /> : null}
-                {signal.status === 'new' || signal.status === 'copied' ? (
-                  <StatusForm signalId={signal.id} status="replied" label="Mark replied" />
-                ) : null}
-                {signal.status === 'new' || signal.status === 'copied' ? (
-                  <StatusForm signalId={signal.id} status="dismissed" label="Dismiss" />
-                ) : null}
-              </div>
-
-              {signal.drafted_public_reply || signal.drafted_dm ? (
-                <details className="text-sm">
-                  <summary className="cursor-pointer text-zinc-500">Reply drafts</summary>
-                  {signal.drafted_public_reply ? (
-                    <div className="mt-2 space-y-1">
-                      <p className="text-xs uppercase tracking-wide text-zinc-500">Public reply</p>
-                      <p className="whitespace-pre-wrap">{signal.drafted_public_reply}</p>
-                    </div>
-                  ) : null}
-                  {signal.drafted_dm ? (
-                    <div className="mt-3 space-y-1">
-                      <p className="text-xs uppercase tracking-wide text-zinc-500">DM</p>
-                      <p className="whitespace-pre-wrap">{signal.drafted_dm}</p>
-                    </div>
-                  ) : null}
-                </details>
+              {card.snippet ? (
+                <p className="text-sm text-zinc-600 dark:text-zinc-400">{card.snippet}</p>
               ) : null}
+
+              {paid ? (
+                <>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {card.externalUrl ? (
+                      <Button asChild variant="outline" size="sm">
+                        <a href={card.externalUrl} target="_blank" rel="noopener noreferrer">
+                          Open thread
+                        </a>
+                      </Button>
+                    ) : null}
+                    {card.publicReply ? (
+                      <CopyButton text={card.publicReply} label="Copy public reply" />
+                    ) : null}
+                    {card.dm ? <CopyButton text={card.dm} label="Copy DM" /> : null}
+                    {card.status === 'new' || card.status === 'copied' ? (
+                      <StatusForm signalId={card.id} status="replied" label="Mark replied" />
+                    ) : null}
+                    {card.status === 'new' || card.status === 'copied' ? (
+                      <StatusForm signalId={card.id} status="dismissed" label="Dismiss" />
+                    ) : null}
+                  </div>
+
+                  {card.publicReply || card.dm ? (
+                    <details className="text-sm">
+                      <summary className="cursor-pointer text-zinc-500">Reply drafts</summary>
+                      {card.publicReply ? (
+                        <div className="mt-2 space-y-1">
+                          <p className="text-xs uppercase tracking-wide text-zinc-500">
+                            Public reply
+                          </p>
+                          <p className="whitespace-pre-wrap">{card.publicReply}</p>
+                        </div>
+                      ) : null}
+                      {card.dm ? (
+                        <div className="mt-3 space-y-1">
+                          <p className="text-xs uppercase tracking-wide text-zinc-500">DM</p>
+                          <p className="whitespace-pre-wrap">{card.dm}</p>
+                        </div>
+                      ) : null}
+                    </details>
+                  ) : null}
+                </>
+              ) : (
+                <p className="text-sm text-zinc-500">
+                  The thread link, snippet and drafted replies are part of the Validation Pass.
+                </p>
+              )}
             </CardContent>
           </Card>
         ))
       )}
+
+      {hiddenCount > 0 ? (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">
+              {hiddenCount} more signal{hiddenCount === 1 ? '' : 's'} locked
+            </CardTitle>
+            <CardDescription>
+              Unlock the report to see every matching thread and its drafts.
+            </CardDescription>
+          </CardHeader>
+        </Card>
+      ) : null}
     </div>
   );
 }

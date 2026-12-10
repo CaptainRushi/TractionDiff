@@ -53,7 +53,7 @@
 | Copy audit | Built, not run end-to-end | 2026-12-09 | `ai.copy` step, `CopyAuditSchema`, jargon flags, report shell with Product/Copy tabs; needs AI keys for a real run |
 | Guardrails | Built, not run end-to-end | 2026-12-09 | `ai.guardrails` step, business-rule validation + one repair, Channels tab; needs AI keys for a real run |
 | Radar | Built, not run end-to-end | 2026-12-09 | Serper + HN clients, query builder, dedupe, batched scoring/drafting, `refresh-radar`, Radar tab; needs keys for a real run |
-| Payment | Not started | — | — |
+| Payment | Built, not run end-to-end | 2026-12-10 | Adapter + verified webhook + entitlement + server-side redaction + paywall + `/pricing` waitlist; no live checkout yet |
 | Email | Not started | — | — |
 | Production | Not started | — | — |
 
@@ -115,7 +115,7 @@ Owner:
 
 ## Next exact action
 
-Set `.env.local`, apply migrations (`0001`–`0004`), `npm run verify:rls`, then run one full scan with AI + Firecrawl + Serper keys (`npm run dev` + `npx inngest-cli dev`). After that, run the two Phase 5 happy paths (URL-only, repo-only), record p50, tag `day-1-core`, verify three radar links and record candidate→qualified, then Phase 7 (paywall and billing).
+Set `.env.local`, apply migrations (`0001`–`0004`), `npm run verify:rls`, then run one full scan with AI + Firecrawl + Serper keys (`npm run dev` + `npx inngest-cli dev`). After that, run the two Phase 5 happy paths (URL-only, repo-only), record p50, tag `day-1-core`, verify three radar links and record candidate→qualified, then test one checkout + webhook replay and inspect the unpaid page source (Phase 7).
 
 ## Session handoff template
 
@@ -192,3 +192,11 @@ Commands run: `npm run typecheck`, `npm test` (72 tests), `npm run lint`, `npm r
 Real integrations tested: none. Serper, HN and the AI calls need keys.
 Known failures: no live search run, candidate→qualified ratio unknown, three result links not opened, Radar tab not viewed in a browser; free-user redaction still belongs to Phase 7. Entitlement check on retry deferred to Phase 7.
 Next command: with keys, run one scan, let radar refresh, verify links and record the ratio.
+
+### Session 2026-12-10 (Phase 7)
+Completed: provider adapter without a new SDK (`node:crypto` HMAC: LemonSqueezy hex signature; Stripe `t=/v1=` with a five-minute tolerance), hosted checkout URL carrying `user_id`/`project_id`/email, webhook route (raw body first, verify, project-ownership check, idempotent payment insert, entitlement upsert, revalidate), server-side entitlement check, server-side redaction for copy/guardrails/radar, $29 paywall card, and `/pricing` with the $59 Copilot waitlist form.
+Files changed: `lib/clients/{payments.ts,payments.test.ts}`, `lib/entitlements/{check.ts,redact.ts,redact.test.ts}`, `app/api/webhooks/payments/route.ts`, `app/app/p/[projectId]/{page.tsx,_components/paywall.tsx}`, `_components/{copy-diff.tsx,guardrails.tsx,radar-list.tsx}`, `app/pricing/{page.tsx,actions.ts}`, `docs/09-MEMORY.md`.
+Commands run: `npm run typecheck`, `npm test` (89 tests), `npm run lint`, `npm run build` — all pass.
+Real integrations tested: none. No payment provider, no keys, no Supabase.
+Known failures: checkout→entitlement flow not run; duplicate webhook delivery not proven against a real DB; unpaid HTML/Next data payload not inspected in a running app (unit test proves the redacted DTOs carry no paid strings); receipt email deferred to Phase 8; Stripe checkout URL not implemented (no API key/SDK), LemonSqueezy hosted URL is wired; `buildCheckoutUrl` returns null when unconfigured instead of a URL string.
+Next command: with Supabase + provider test keys, run a test checkout, replay the webhook, and inspect unpaid page source.

@@ -1,0 +1,135 @@
+import { createHmac } from 'node:crypto';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { buildCheckoutUrl, verifyWebhook } from './payments';
+
+const USER_ID = '11111111-1111-4111-8111-111111111111';
+const PROJECT_ID = '22222222-2222-4222-8222-222222222222';
+const SECRET = 'test-webhook-secret';
+
+const lemonBody = JSON.stringify({
+  meta: {
+    event_name: 'order_created',
+    custom_data: { user_id: USER_ID, project_id: PROJECT_ID },
+  },
+  data: {
+    id: 'order_123',
+    type: 'orders',
+    attributes: { status: 'paid', total: 2900, currency: 'USD' },
+  },
+});
+
+const lemonSignature = createHmac('sha256', SECRET).update(lemonBody).digest('hex');
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
+
+describe('verifyWebhook (lemonsqueezy)', () => {
+  it('accepts a valid signature and returns the payment event', () => {
+    vi.stubEnv('PAYMENT_PROVIDER', 'lemonsqueezy');
+    vi.stubEnv('PAYMENT_WEBHOOK_SECRET', SECRET);
+    expect(verifyWebhook(lemonBody, lemonSignature)).toMatchObject({
+      provider: 'lemonsqueezy',
+      providerEventId: 'order_123',
+      userId: USER_ID,
+      projectId: PROJECT_ID,
+      amountCents: 2900,
+      currency: 'USD',
+      productKey: 'validation_pass',
+    });
+  });
+
+  it('rejects a bad signature', () => {
+    vi.stubEnv('PAYMENT_PROVIDER', 'lemonsqueezy');
+    vi.stubEnv('PAYMENT_WEBHOOK_SECRET', SECRET);
+    expect(verifyWebhook(lemonBody, 'deadbeef')).toBeNull();
+  });
+
+  it('rejects a tampered body', () => {
+    vi.stubEnv('PAYMENT_PROVIDER', 'lemonsqueezy');
+    vi.stubEnv('PAYMENT_WEBHOOK_SECRET', SECRET);
+    const tampered = lemonBody.replace('2900', '100');
+    expect(verifyWebhook(tampered, lemonSignature)).toBeNull();
+  });
+
+  it('ignores non-order events', () => {
+    vi.stubEnv('PAYMENT_PROVIDER', 'lemonsqueezy');
+    vi.stubEnv('PAYMENT_WEBHOOK_SECRET', SECRET);
+    const body = lemonBody.replace('order_created', 'subscription_created');
+    const signature = createHmac('sha256', SECRET).update(body).digest('hex');
+    expect(verifyWebhook(body, signature)).toBeNull();
+  });
+
+  it('rejects an unpaid order', () => {
+    vi.stubEnv('PAYMENT_PROVIDER', 'lemonsqueezy');
+    vi.stubEnv('PAYMENT_WEBHOOK_SECRET', SECRET);
+    const body = lemonBody.replace('"paid"', '"pending"');
+    const signature = createHmac('sha256', SECRET).update(body).digest('hex');
+    expect(verifyWebhook(body, signature)).toBeNull();
+  });
+
+  it('rejects missing or invalid metadata', () => {
+    vi.stubEnv('PAYMENT_PROVIDER', 'lemonsqueezy');
+    vi.stubEnv('PAYMENT_WEBHOOK_SECRET', SECRET);
+    const body = lemonBody.replace(PROJECT_ID, 'not-a-uuid');
+    const signature = createHmac('sha256', SECRET).update(body).digest('hex');
+    expect(verifyWebhook(body, signature)).toBeNull();
+  });
+});
+
+describe('verifyWebhook (stripe)', () => {
+  const stripeBody = JSON.stringify({
+    id: 'evt_1',
+    type: 'checkout.session.completed',
+    data: {
+      object: {
+        id: 'cs_1',
+        amount_total: 2900,
+        currency: 'usd',
+        metadata: { user_id: USER_ID, project_id: PROJECT_ID, product_key: 'validation_pass' },
+      },
+    },
+  });
+
+  const sign = (timestamp: number) =>
+    `t=${timestamp},v1=${createHmac('sha256', SECRET).update(`${timestamp}.${stripeBody}`).digest('hex')}`;
+
+  it('accepts a fresh valid signature', () => {
+    vi.stubEnv('PAYMENT_PROVIDER', 'stripe');
+    vi.stubEnv('PAYMENT_WEBHOOK_SECRET', SECRET);
+    const timestamp = Math.floor(Date.now() / 1000);
+    expect(verifyWebhook(stripeBody, sign(timestamp))).toMatchObject({
+      provider: 'stripe',
+      providerEventId: 'evt_1',
+      userId: USER_ID,
+      projectId: PROJECT_ID,
+      amountCents: 2900,
+      productKey: 'validation_pass',
+    });
+  });
+
+  it('rejects an old timestamp', () => {
+    vi.stubEnv('PAYMENT_PROVIDER', 'stripe');
+    vi.stubEnv('PAYMENT_WEBHOOK_SECRET', SECRET);
+    const timestamp = Math.floor(Date.now() / 1000) - 60 * 60;
+    expect(verifyWebhook(stripeBody, sign(timestamp))).toBeNull();
+  });
+});
+
+describe('buildCheckoutUrl', () => {
+  it('adds trusted metadata to the hosted checkout link', () => {
+    vi.stubEnv('PAYMENT_PROVIDER', 'lemonsqueezy');
+    vi.stubEnv('PAYMENT_CHECKOUT_URL', 'https://store.lemonsqueezy.com/checkout/buy/abc');
+    const url = new URL(
+      buildCheckoutUrl({ userId: USER_ID, projectId: PROJECT_ID, email: 'buyer@example.com' }) ?? '',
+    );
+    expect(url.searchParams.get('checkout[custom][user_id]')).toBe(USER_ID);
+    expect(url.searchParams.get('checkout[custom][project_id]')).toBe(PROJECT_ID);
+    expect(url.searchParams.get('checkout[email]')).toBe('buyer@example.com');
+  });
+
+  it('returns null when checkout is not configured', () => {
+    vi.stubEnv('PAYMENT_CHECKOUT_URL', '');
+    expect(buildCheckoutUrl({ userId: USER_ID, projectId: PROJECT_ID, email: 'a@b.c' })).toBeNull();
+  });
+});

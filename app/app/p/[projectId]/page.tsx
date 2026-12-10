@@ -11,13 +11,17 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { JargonFlagSchema, MicroICPSchema } from '@/lib/ai/schemas';
+import { MicroICPSchema } from '@/lib/ai/schemas';
+import { buildCheckoutUrl } from '@/lib/clients/payments';
 import { LIMITS } from '@/lib/config/limits';
+import { hasValidationPass } from '@/lib/entitlements/check';
+import { redactCopy, redactGuardrails, redactRadar } from '@/lib/entitlements/redact';
 import { isWithinDays } from '@/lib/radar/recency';
 import { createClient } from '@/lib/supabase/server';
 import { CopyDiff } from './_components/copy-diff';
 import { FeatureInventory } from './_components/feature-inventory';
 import { Guardrails } from './_components/guardrails';
+import { Paywall } from './_components/paywall';
 import { RadarList } from './_components/radar-list';
 import { ScanProgress } from './_components/scan-progress';
 
@@ -48,6 +52,8 @@ export default async function ProjectPage({
     .eq('id', projectId)
     .single();
   if (!project) notFound();
+
+  const paid = await hasValidationPass(supabase, projectId);
 
   if (project.scan_status !== 'ready') {
     return (
@@ -108,7 +114,12 @@ export default async function ProjectPage({
 
   const icps = MicroICPSchema.array().safeParse(project.micro_icps);
   const audit = audits?.[0] ?? null;
-  const flags = audit ? JargonFlagSchema.array().safeParse(audit.jargon_flags) : null;
+  const copyView = redactCopy(audit, paid);
+  const guardrailsView = redactGuardrails(guardrails ?? null, paid);
+  const { cards: radarCards, hiddenCount } = redactRadar(radarSignals, paid);
+  const checkoutUrl = paid
+    ? null
+    : buildCheckoutUrl({ userId: user.id, projectId, email: user.email ?? '' });
   const source = project.live_url ?? project.github_repo ?? 'No source recorded';
 
   return (
@@ -136,6 +147,8 @@ export default async function ProjectPage({
           </p>
         </div>
       </header>
+
+      {paid ? null : <Paywall checkoutUrl={checkoutUrl} />}
 
       <Tabs
         defaultValue={
@@ -197,8 +210,8 @@ export default async function ProjectPage({
         </TabsContent>
 
         <TabsContent value="copy">
-          {audit ? (
-            <CopyDiff audit={audit} flags={flags?.success ? flags.data : []} />
+          {copyView ? (
+            <CopyDiff copy={copyView} />
           ) : (
             <Card>
               <CardHeader>
@@ -212,12 +225,14 @@ export default async function ProjectPage({
         </TabsContent>
 
         <TabsContent value="channels">
-          <Guardrails guardrails={guardrails ?? null} />
+          <Guardrails view={guardrailsView} />
         </TabsContent>
 
         <TabsContent value="radar">
           <RadarList
-            signals={radarSignals}
+            cards={radarCards}
+            hiddenCount={hiddenCount}
+            paid={paid}
             projectId={projectId}
             filters={{
               platform: platformFilter.success ? platformFilter.data : undefined,
