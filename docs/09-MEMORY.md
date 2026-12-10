@@ -55,7 +55,7 @@
 | Radar | Built, not run end-to-end | 2026-12-09 | Serper + HN clients, query builder, dedupe, batched scoring/drafting, `refresh-radar`, Radar tab; needs keys for a real run |
 | Payment | Built, not run end-to-end | 2026-12-10 | Adapter + verified webhook + entitlement + server-side redaction + paywall + `/pricing` waitlist; no live checkout yet |
 | Email | Built, not run end-to-end | 2026-12-10 | Resend audit-ready + receipt emails, Sentry scrub config, PostHog events, structured logs, project deletion; no keys to run |
-| Production | Not started | — | — |
+| Production | CI added; deploy blocked | 2026-12-10 | GitHub Actions checks; Vercel project, domain and production keys still missing |
 
 ## Environment facts
 
@@ -208,3 +208,11 @@ Commands run: `npm run typecheck`, `npm test` (97 tests), `npm run lint`, `npm r
 Real integrations tested: none. No Resend, Sentry or PostHog keys.
 Known failures: no email actually sent; no Sentry event sent; no PostHog event sent; deletion not exercised against a live DB. `next.config.ts` is not wrapped with `withSentryConfig` (runtime instrumentation only, no source-map upload). Rate limit was already in Phase 2/7 code.
 Next command: with keys, run one scan and one checkout, confirm both emails, one Sentry test error, the six PostHog events, and delete a project.
+
+### Session 2026-12-10 (Phase 9, CI only)
+Completed: `.github/workflows/ci.yml` with lockfile install, typecheck, lint, tests, build, pattern secret scan, forbidden-pattern scan (`@ts-ignore`, `: any`) and a non-blocking dependency audit.
+Files changed: `.github/workflows/ci.yml`, `docs/09-MEMORY.md`.
+Commands run: local secret scan (clean after excluding test fixtures), forbidden-pattern scan (no matches), YAML parse check. Full gates were already green on `9097fe5`.
+Real integrations tested: none. The workflow has not run on GitHub yet.
+Known failures: deployment, production smoke test and `v0.1.0` tag are blocked on a Vercel project, domain, Supabase/Inngest/payment/Resend/Sentry/PostHog keys. Branch protection is a repository setting for the human.
+Next command: push, then watch the first GitHub Actions run.

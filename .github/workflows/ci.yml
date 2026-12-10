@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install from the lockfile
+        run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Lint
+        run: npm run lint
+      - name: Tests
+        run: npm test
+      - name: Build
+        run: npm run build
+
+      - name: Secret scan
+        run: |
+          set -e
+          # Common provider key shapes and private keys in tracked files.
+          if git grep -nE 'sk-[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|AIza[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|xox[baprs]-[A-Za-z0-9-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY-----' -- . ':(exclude)package-lock.json' ':(exclude)*.test.ts'; then
+            echo "Potential secret found in tracked files"
+            exit 1
+          fi
+          # Real env files never belong in git; .env.example is the only allowed one.
+          if git ls-files | grep -E '(^|/)\.env($|\.)' | grep -vE '(^|/)\.env\.example$'; then
+            echo "An env file is committed"
+            exit 1
+          fi
+
+      - name: Forbidden patterns
+        run: |
+          set -e
+          if git grep -nE '@ts-ignore|@ts-expect-error|: any\b' -- app lib components ':(exclude)*.test.ts'; then
+            echo "Use unknown plus a Zod parse instead of any/ts-ignore"
+            exit 1
+          fi
+
+      # Non-blocking at first, per docs/16: review findings, do not auto-fix.
+      - name: Dependency audit
+        continue-on-error: true
+        run: npm audit --audit-level=high
