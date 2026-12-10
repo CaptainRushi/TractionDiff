@@ -10,7 +10,9 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { ArrowLeft, Check } from 'lucide-react';
+import { ScoreRing } from '@/components/shared/score-ring';
+import { SourceChip } from '@/components/shared/source-chip';
 import { MicroICPSchema } from '@/lib/ai/schemas';
 import { buildCheckoutUrl } from '@/lib/clients/payments';
 import { LIMITS } from '@/lib/config/limits';
@@ -33,7 +35,7 @@ export default async function ProjectPage({
   searchParams,
 }: {
   params: Promise<{ projectId: string }>;
-  searchParams: Promise<{ platform?: string; status?: string; minScore?: string; radar?: string }>;
+  searchParams: Promise<{ tab?: string; platform?: string; status?: string; minScore?: string; radar?: string }>;
 }) {
   const { projectId } = await params;
   const filters = await searchParams;
@@ -121,50 +123,37 @@ export default async function ProjectPage({
     ? null
     : buildCheckoutUrl({ userId: user.id, projectId, email: user.email ?? '' });
   const source = project.live_url ?? project.github_repo ?? 'No source recorded';
+  const tabResult = z.enum(['product', 'copy', 'channels', 'radar']).safeParse(filters.tab);
+  const activeTab = tabResult.success ? tabResult.data : filters.radar || filters.platform || filters.status || filters.minScore ? 'radar' : 'copy';
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
+      <Link href="/app" className="inline-flex min-h-8 items-center gap-2 text-xs text-muted-foreground hover:text-foreground"><ArrowLeft className="size-3.5" />Your scans</Link>
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl font-semibold text-foreground dark:text-foreground">
+            <h1 className="text-3xl font-semibold tracking-tight text-foreground">
               {project.name}
             </h1>
-            <Badge>Ready</Badge>
+            <Badge variant="outline" className="gap-1 border-success/25 bg-success-tint text-success-text"><Check className="size-3" />Ready</Badge>
           </div>
-          <p className="break-all text-sm text-muted-foreground">
-            {source}
+          <div className="flex flex-wrap items-center gap-3 pt-2 text-xs text-muted-foreground">
+            <SourceChip source={source} />
             {project.scan_completed_at
               ? ` · scanned ${new Date(project.scan_completed_at).toLocaleString()}`
               : ''}
-          </p>
+          </div>
         </div>
-        <div className="sm:text-right">
-          <p className="text-xs uppercase tracking-wide text-muted-foreground">Clarity</p>
-          <p className="font-mono text-3xl font-semibold">
-            {project.clarity_score ?? '—'}
-            <span className="text-sm font-normal text-muted-foreground">/100</span>
-          </p>
-        </div>
+        <div className="flex items-center gap-3">{project.clarity_score !== null && <ScoreRing score={project.clarity_score} small />}<div><p className="text-sm font-medium">Clarity score</p><p className="text-xs text-muted-foreground">Original message</p></div></div>
       </header>
 
-      {paid ? null : <Paywall checkoutUrl={checkoutUrl} projectId={projectId} />}
+      <nav aria-label="Report sections" className="flex gap-6 overflow-x-auto border-b border-border text-sm">
+        {([{ key: 'product', label: 'Product' }, { key: 'copy', label: 'Copy' }, { key: 'channels', label: 'Channels' }, { key: 'radar', label: 'Buyer Radar' }] as const).map((tab) => <Link key={tab.key} href={`?tab=${tab.key}`} aria-current={activeTab === tab.key ? 'page' : undefined} className={`flex min-h-12 shrink-0 items-center gap-2 border-b-2 px-1 ${activeTab === tab.key ? 'border-foreground font-medium text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground'}`}>{tab.label}{tab.key === 'radar' && <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-[10px] tabular-nums">{radarSignals.length}</span>}</Link>)}
+      </nav>
+      <div className={paid ? '' : 'grid items-start gap-7 lg:grid-cols-[minmax(0,1fr)_290px]'}>
+        <div className="min-w-0">
 
-      <Tabs
-        defaultValue={
-          filters.radar || filters.platform || filters.status || filters.minScore
-            ? 'radar'
-            : 'product'
-        }
-      >
-        <TabsList>
-          <TabsTrigger value="product">Product</TabsTrigger>
-          <TabsTrigger value="copy">Copy</TabsTrigger>
-          <TabsTrigger value="channels">Channels</TabsTrigger>
-          <TabsTrigger value="radar">Buyer Radar</TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="product" className="space-y-6">
+        {activeTab === 'product' && <div className="space-y-6">
           <Card>
             <CardHeader>
               <CardTitle className="text-base">What it does</CardTitle>
@@ -178,7 +167,7 @@ export default async function ProjectPage({
 
           <section className="space-y-3">
             <h2 className="text-sm font-medium uppercase tracking-wide text-muted-foreground">
-              Micro-ICPs
+              Who needs this most
             </h2>
             {icps.success && icps.data.length > 0 ? (
               <div className="grid gap-3 md:grid-cols-3">
@@ -188,9 +177,9 @@ export default async function ProjectPage({
                       <CardTitle className="text-base">{icp.job_title}</CardTitle>
                       <CardDescription>{icp.daily_pain_trigger}</CardDescription>
                     </CardHeader>
-                    <CardContent className="space-y-2 text-xs text-muted-foreground">
+                    <CardContent className="space-y-3 text-xs text-muted-foreground">
                       <p className="font-mono">budget: {icp.budget_band_usd_month}</p>
-                      <p className="font-mono break-all">search: {icp.search_phrase}</p>
+                      <p className="rounded border border-border bg-muted p-2 font-mono break-words">{icp.search_phrase}</p>
                       <p>hangs out: {icp.where_they_hang_out.join(', ') || '—'}</p>
                     </CardContent>
                   </Card>
@@ -207,9 +196,9 @@ export default async function ProjectPage({
             </h2>
             <FeatureInventory features={features ?? []} />
           </section>
-        </TabsContent>
+        </div>}
 
-        <TabsContent value="copy">
+        {activeTab === 'copy' && <div>
           {copyView ? (
             <CopyDiff copy={copyView} />
           ) : (
@@ -222,13 +211,13 @@ export default async function ProjectPage({
               </CardHeader>
             </Card>
           )}
-        </TabsContent>
+        </div>}
 
-        <TabsContent value="channels">
+        {activeTab === 'channels' && <div>
           <Guardrails view={guardrailsView} />
-        </TabsContent>
+        </div>}
 
-        <TabsContent value="radar">
+        {activeTab === 'radar' && <div>
           <RadarList
             cards={radarCards}
             hiddenCount={hiddenCount}
@@ -241,8 +230,10 @@ export default async function ProjectPage({
             }}
             notice={radarNotice}
           />
-        </TabsContent>
-      </Tabs>
+        </div>}
+        </div>
+        {!paid && <aside className="lg:sticky lg:top-6"><Paywall checkoutUrl={checkoutUrl} projectId={projectId} /></aside>}
+      </div>
 
       <Button asChild variant="ghost" size="sm">
         <Link href="/app">Back to projects</Link>

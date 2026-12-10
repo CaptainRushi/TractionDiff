@@ -216,3 +216,10 @@ Commands run: local secret scan (clean after excluding test fixtures), forbidden
 Real integrations tested: none. The workflow has not run on GitHub yet.
 Known failures: deployment, production smoke test and `v0.1.0` tag are blocked on a Vercel project, domain, Supabase/Inngest/payment/Resend/Sentry/PostHog keys. Branch protection is a repository setting for the human.
 Next command: push, then watch the first GitHub Actions run.
+
+### Session 2026-12-10 (CI typecheck fix)
+Completed: replaced the root layout's unavailable generated `LayoutProps` type with an explicit `React.ReactNode` children type; standalone typechecking now passes.
+Files changed: `app/layout.tsx`, `docs/09-MEMORY.md`.
+Commands run: `npm run typecheck`, `npm run lint`, `npm test` (97 tests) — all pass. `npm run build` was attempted but could not fetch Google Fonts in this network-restricted environment.
+Known failures: production build remains unverified here because Google Fonts could not be reached.
+Next command: rerun CI after pushing.

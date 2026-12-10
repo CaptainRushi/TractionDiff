@@ -9,6 +9,8 @@ import {
 } from '@/components/ui/card';
 import type { RadarCard } from '@/lib/entitlements/redact';
 import { retryRadar, setSignalStatus } from '../actions';
+import { ExternalLink, Info, Radio } from 'lucide-react';
+import { IntentMeter } from '@/components/shared/intent-meter';
 import { CopyButton } from './copy-button';
 
 const PLATFORMS = ['reddit', 'x', 'hn', 'indiehackers'] as const;
@@ -64,8 +66,10 @@ export function RadarList({
 }) {
   return (
     <div className="space-y-4">
+      <div><h2 className="text-xl font-semibold tracking-tight">People asking for what you built.</h2><p className="mt-1 text-sm text-muted-foreground">Current conversations. A useful place to start.</p></div>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <form method="get" className="flex flex-wrap items-end gap-2">
+          <input type="hidden" name="tab" value="radar" />
           <label className="space-y-1 text-xs text-muted-foreground">
             <span className="block">Platform</span>
             <select
@@ -126,14 +130,14 @@ export function RadarList({
         {cards.length} signal{cards.length === 1 ? '' : 's'} at or above {filters.minScore}/100.
         Results older than seven days are hidden.
       </p>
-      <p className="text-xs text-muted-foreground">
+      <p className="flex items-start gap-2 rounded-md border border-info/20 bg-info-tint p-3 text-xs leading-relaxed text-info-text"><Info className="mt-0.5 size-3.5 shrink-0" />
         TractionDiff never posts for you. Read the thread, edit the draft and reply yourself.
       </p>
 
       {cards.length === 0 ? (
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">No buyer signals yet</CardTitle>
+            <CardTitle className="flex items-center gap-2 text-base"><Radio className="size-4 text-muted-foreground" />No buyer signals yet</CardTitle>
             <CardDescription>
               Nothing cleared the intent threshold. Re-run the buyer search rather than lowering
               the bar.
@@ -141,12 +145,12 @@ export function RadarList({
           </CardHeader>
         </Card>
       ) : (
-        cards.map((card) => (
-          <Card key={card.id}>
+        <div className="grid items-start gap-4 xl:grid-cols-2">{cards.map((card) => (
+          <Card key={card.id} className={card.id === cards.find((item) => item.score >= 90)?.id ? 'border-success/60' : ''}>
             <CardHeader className="space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
-                  <Badge variant="secondary">{card.platform}</Badge>
+                  <Badge variant="secondary" className="font-mono text-[10px]">{{ reddit: 'RD · Reddit', hn: 'HN · Hacker News', x: 'X', indiehackers: 'IH · IndieHackers' }[card.platform] ?? card.platform}</Badge>
                   {paid ? (
                     <span className="text-xs text-muted-foreground">
                       {age(card.publishedAt ?? card.createdAt)}
@@ -156,7 +160,7 @@ export function RadarList({
                     <Badge variant="outline">{card.status}</Badge>
                   ) : null}
                 </div>
-                <Badge className="font-mono">{card.score}/100</Badge>
+                <IntentMeter score={card.score} />
               </div>
               <CardTitle className="text-base">{card.title ?? 'Untitled thread'}</CardTitle>
               {card.matchedPain ? (
@@ -174,7 +178,7 @@ export function RadarList({
                     {card.externalUrl ? (
                       <Button asChild variant="outline" size="sm">
                         <a href={card.externalUrl} target="_blank" rel="noopener noreferrer">
-                          Open thread
+                          Open thread<ExternalLink className="size-3" />
                         </a>
                       </Button>
                     ) : null}
@@ -183,10 +187,11 @@ export function RadarList({
                         text={card.publicReply}
                         label="Copy public reply"
                         event="reply_copied"
+                        signalId={card.id}
                       />
                     ) : null}
                     {card.dm ? (
-                      <CopyButton text={card.dm} label="Copy DM" event="reply_copied" />
+                      <CopyButton text={card.dm} label="Copy DM" event="reply_copied" signalId={card.id} />
                     ) : null}
                     {card.status === 'new' || card.status === 'copied' ? (
                       <StatusForm signalId={card.id} status="replied" label="Mark replied" />
@@ -197,8 +202,8 @@ export function RadarList({
                   </div>
 
                   {card.publicReply || card.dm ? (
-                    <details className="text-sm">
-                      <summary className="cursor-pointer text-muted-foreground">Reply drafts</summary>
+                    <details className="rounded-md border border-border bg-muted/50 p-3 text-sm">
+                      <summary className="cursor-pointer py-1 text-muted-foreground">Read reply drafts</summary>
                       {card.publicReply ? (
                         <div className="mt-2 space-y-1">
                           <p className="text-xs uppercase tracking-wide text-muted-foreground">
@@ -223,7 +228,7 @@ export function RadarList({
               )}
             </CardContent>
           </Card>
-        ))
+        ))}</div>
       )}
 
       {hiddenCount > 0 ? (
