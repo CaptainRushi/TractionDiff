@@ -99,6 +99,13 @@
 **Unchanged:** Database enum values (for example `validation_pass`) keep their existing names, and the PostHog event names (`scan_started`, `scan_ready`, `paywall_viewed`, `checkout_started`, `paid`, `reply_copied`) are not renamed.
 **Naming note:** ADR-011 in this document was already taken by the Tailwind v4 config decision, so the rename decision is recorded here as ADR-014. This ADR is the only place in the repository allowed to reference the old working name, and only to explain the rename.
 
+## ADR-015 — Framer Motion for Mobbin UI transitions
+
+**Status:** Accepted
+**Decision:** Add `framer-motion` for the Mobbin landing showcase, segmented pill shared-layout spring (`layoutId`), inspector modal, live scan telemetry animations, and workspace progressive block reveals.
+**Reason:** Shared-layout pill sliding, `AnimatePresence` modal transitions, and telemetry animation stages require interruptible spring and exit transitions that CSS alone cannot cleanly coordinate.
+**Trade-off:** Adds a client-side animation dependency; mitigated by confining motion primitives to `transform` and `opacity` and honoring `prefers-reduced-motion`.
+
 ## Future decision backlog
 
 - Replace OAuth app with a GitHub App for short-lived installation tokens.
