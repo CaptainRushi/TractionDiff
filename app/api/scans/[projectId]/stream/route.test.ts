@@ -1,0 +1,48 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { GET } from './route';
+
+const mock = vi.hoisted(() => ({ user: true, project: true, status: 'ready', gt: vi.fn(), from: vi.fn() }));
+vi.mock('@/lib/supabase/server', () => ({ createClient: async () => ({
+  auth: { getUser: async () => ({ data: { user: mock.user ? { id: 'owner' } : null } }) },
+  from: (table: string) => {
+    mock.from(table);
+    const builder = {
+      select: () => builder, eq: () => builder,
+      gt: (...args: unknown[]) => { mock.gt(...args); return builder; }, order: () => builder,
+      limit: async () => ({ data: [{ id: 7, phase_code: 'DONE', animation_type: 'complete', message: 'Report ready', active_artifact: null, progress_pct: 100, unlocked_block_key: null }], error: null }),
+      maybeSingle: async () => ({ data: mock.project ? { id: 'project', scan_status: mock.status } : null, error: null }),
+    };
+    return builder;
+  },
+}) }));
+const params = Promise.resolve({ projectId: '00000000-0000-4000-8000-000000000001' });
+afterEach(() => { mock.user = true; mock.project = true; mock.status = 'ready'; vi.clearAllMocks(); vi.useRealTimers(); });
+
+describe('scan event stream lifecycle', () => {
+  it('rejects anonymous requests before querying project data', async () => {
+    mock.user = false;
+    expect((await GET(new Request('http://localhost/stream'), { params })).status).toBe(401);
+    expect(mock.from).not.toHaveBeenCalled();
+  });
+
+  it('does not open a stream for a project hidden by RLS', async () => {
+    mock.project = false;
+    expect((await GET(new Request('http://localhost/stream'), { params })).status).toBe(404);
+  });
+
+  it('resumes after Last-Event-ID and closes on a terminal project', async () => {
+    const response = await GET(new Request('http://localhost/stream', { headers: { 'last-event-id': '6' } }), { params });
+    const body = await response.text();
+    expect(mock.gt).toHaveBeenCalledWith('id', 6);
+    expect(body).toContain('id: 7\nevent: telemetry');
+    expect(body).toContain('event: terminal');
+    expect(response.headers.get('cache-control')).toContain('private');
+  });
+
+  it('cleans up timers when the reader disconnects during an active scan', async () => {
+    vi.useFakeTimers(); mock.status = 'scanning';
+    const response = await GET(new Request('http://localhost/stream'), { params });
+    await response.body!.cancel();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+});

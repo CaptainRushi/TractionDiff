@@ -26,6 +26,7 @@ export function CopyButton({
       type="button"
       variant="ghost"
       size="sm"
+      className="transition-transform duration-200 active:scale-[0.97] motion-reduce:transform-none motion-reduce:transition-none"
       onClick={async () => {
         try {
           await navigator.clipboard.writeText(text);

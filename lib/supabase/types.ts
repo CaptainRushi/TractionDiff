@@ -19,6 +19,31 @@ type TableDef<Row, Required extends keyof Row = never> = {
 export type Database = {
   public: {
     Tables: {
+      block_regeneration_requests: TableDef<{
+        id: string; project_id: string; user_id: string; block_key: string; created_at: string;
+      }, 'project_id' | 'user_id' | 'block_key'>;
+      project_blocks: TableDef<{
+        project_id: string; block_key: string;
+        status: 'pending' | 'running' | 'ready' | 'partial' | 'failed';
+        model_used: string | null; generation_ms: number | null; updated_at: string;
+      }, 'project_id' | 'block_key' | 'status'>;
+      project_block_payloads: TableDef<{
+        project_id: string; block_key: string; payload: Json;
+      }, 'project_id' | 'block_key' | 'payload'>;
+      project_scan_context: TableDef<{
+        project_id: string; evidence: Json;
+      }, 'project_id' | 'evidence'>;
+      scan_telemetry: TableDef<{
+        id: number; project_id: string; phase_code: string; animation_type: string;
+        message: string; active_artifact: string | null; progress_pct: number;
+        unlocked_block_key: string | null; created_at: string;
+      }, 'project_id' | 'phase_code' | 'animation_type' | 'message' | 'progress_pct'>;
+      tools_catalog: TableDef<{
+        slug: string; name: string; domain: string; icon_slug: string; category: string;
+        pricing_model: string; short_pitch: string; website_url: string;
+        compatible_stacks: string[]; solves_gaps: string[]; verified_at: string | null;
+        embedding: string | null;
+      }, 'slug' | 'name' | 'domain' | 'icon_slug' | 'category' | 'pricing_model' | 'short_pitch' | 'website_url'>;
       projects: TableDef<
         {
           id: string;
@@ -181,6 +206,15 @@ export type Database = {
     };
     Views: Record<string, never>;
     Functions: {
+      request_block_regeneration: {
+        Args: { p_project_id: string; p_block_key: string };
+        Returns: string;
+      };
+      free_radar_signal_id: { Args: { p_project_id: string }; Returns: string | null };
+      match_tools_for_project: {
+        Args: { query_embedding: string; match_count?: number };
+        Returns: { slug: string; similarity: number }[];
+      };
       store_github_token: {
         Args: { p_login: string | null; p_token: string };
         Returns: undefined;
