@@ -218,6 +218,20 @@ Real integrations tested: none. The workflow has not run on GitHub yet.
 Known failures: deployment, production smoke test and `v0.1.0` tag are blocked on a Vercel project, domain, Supabase/Inngest/payment/Resend/Sentry/PostHog keys. Branch protection is a repository setting for the human.
 Next command: push, then watch the first GitHub Actions run.
 
+### Session 2026-12-10 (CI typecheck fix)
+Completed: replaced the root layout's unavailable generated `LayoutProps` type with an explicit `React.ReactNode` children type; standalone typechecking now passes.
+Files changed: `app/layout.tsx`, `docs/09-MEMORY.md`.
+Commands run: `npm run typecheck`, `npm run lint`, `npm test` (97 tests) — all pass. `npm run build` was attempted but could not fetch Google Fonts in this network-restricted environment.
+Known failures: production build remains unverified here because Google Fonts could not be reached.
+Next command: rerun CI after pushing.
+
+### Session 2026-12-10 (Mobbin UI redesign)
+Completed: full-platform visual redesign modeled on `https://mobbin.com/` across tokens (`app/globals.css`), UI primitives (`button`, `card`, `badge`, `tabs`, `input`, `textarea`, `progress`), shared marketing shell (`SiteHeader`, `SiteFooter`, interactive `FooterStage`, `BrandMark`), interactive landing preview (`WorkspaceShowcase`), `/`, `/pricing`, `/login`, `/app`, `/app/new`, and `/app/p/[projectId]` report views. Documented product truth in `PRODUCT.md`, surface brief in `.impeccable/surfaces/app-page-tsx.md`, and system spec in `DESIGN.md` + `.impeccable/design.json`. Merged `origin/main` cleanly while preserving light-first Mobbin tokens and accessibility skip link.
+Files changed: `app/globals.css`, `app/layout.tsx`, `app/global-error.tsx`, `app/page.tsx`, `app/pricing/page.tsx`, `app/login/page.tsx`, `app/app/{layout,page,new/page}.tsx`, `app/app/_components/delete-project-button.tsx`, `app/app/p/[projectId]/{page,loading}.tsx`, `app/app/p/[projectId]/_components/{copy-button,copy-diff,feature-inventory,guardrails,paywall,radar-list,scan-progress}.tsx`, `components/ui/{badge,button,card,input,progress,tabs,textarea}.tsx`, `components/shared/{brand-mark,site-header,site-footer,footer-stage,theme-provider}.tsx`, `components/marketing/workspace-showcase.tsx`, `PRODUCT.md`, `DESIGN.md`, `.impeccable/{config.json,design.json,surfaces/app-page-tsx.md}`, `docs/09-MEMORY.md`.
+Commands run: `npm run typecheck`, `npm run lint`, `npm test` (17 files, 97 passed), `npm run build`, `impeccable detect --json` (`[]`), live browser visual inspection on `http://localhost:3100` (`/` and `/pricing` at `1440x900` and `390x844`; fixed 121px mobile header overflow and verified 0px overflow on rebuild).
+Known failures: `/login` renders the error boundary locally because `.env.local` lacks `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` (B-001); authenticated `/app` routes require live Supabase auth to inspect in browser.
+Next command: set `.env.local` Supabase credentials, apply migrations, and inspect `/login`, `/app`, `/app/new`, and `/app/p/[projectId]` end-to-end.
+
 ### Session 2026-12-11 (eleven modular report sections)
 
 Implemented on `codex/eleven-block-scan`: eleven typed schemas, deterministic audit totals, source-reference validation, additive migration 0006, RLS-separated metadata/payloads, bounded retained scan context, real scan telemetry, resumable SSE, independent durable section generation and regeneration, catalog search/rule matching, native post tabs, copy actions, community cards, radar filters, and labelled report previews. The registered worker now listens to the correct `tractiondiff/scan.requested` event. Existing project creation shares one validation/enqueue path. No new dependencies; Headroom stays guidance-only by user choice.

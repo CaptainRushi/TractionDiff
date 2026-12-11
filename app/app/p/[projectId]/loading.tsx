@@ -2,13 +2,15 @@ import { Skeleton } from '@/components/ui/skeleton';
 
 export default function Loading() {
   return (
-    <div className="space-y-7" aria-busy="true" aria-label="Loading your report">
-      <span role="status" className="sr-only">Loading your report</span>
-      <Skeleton className="h-4 w-24" />
-      <Skeleton className="h-10 w-2/5" />
-      <Skeleton className="h-4 w-3/5" />
-      <Skeleton className="h-12 w-full" />
-      <div className="grid gap-6 lg:grid-cols-[1fr_290px]"><Skeleton className="h-80 w-full" /><Skeleton className="h-72 w-full" /></div>
+    <div className="mx-auto max-w-3xl space-y-6" aria-busy="true">
+      <Skeleton className="h-9 w-56 rounded-full" />
+      <Skeleton className="h-5 w-72 rounded-full" />
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Skeleton className="h-36 rounded-[24px]" />
+        <Skeleton className="h-36 rounded-[24px]" />
+        <Skeleton className="h-36 rounded-[24px]" />
+      </div>
+      <Skeleton className="h-48 w-full rounded-[24px]" />
     </div>
   );
 }
