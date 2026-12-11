@@ -216,3 +216,16 @@ Commands run: local secret scan (clean after excluding test fixtures), forbidden
 Real integrations tested: none. The workflow has not run on GitHub yet.
 Known failures: deployment, production smoke test and `v0.1.0` tag are blocked on a Vercel project, domain, Supabase/Inngest/payment/Resend/Sentry/PostHog keys. Branch protection is a repository setting for the human.
 Next command: push, then watch the first GitHub Actions run.
+
+### Session 2026-12-11 (Mobbin UI Components & Landing Showcase)
+Completed: Added Mobbin design tokens (`lib/design/tokens.ts`), installed `framer-motion` (ADR-015), added root `<Toaster position="bottom-right" />`, built all 8 Mobbin UI components (`FloatingMobbinNavbar`, `MobbinEditorialHero`, `GalleryFilterToolbar`, `AuditShowcaseGrid` + `AuditPreviewCard`, `AuditInspectorModal`, `LiveScanTelemetryModal`, `ElevenBlockWorkspace` + `ServerRedactedGate`, `MobbinPricingAndFaq`), and wired the light-mode Mobbin showcase landing page in `app/page.tsx` via `MobbinLandingClient`.
+Files changed: `package.json`, `package-lock.json`, `docs/10-DECISIONS.md`, `docs/09-MEMORY.md`, `lib/design/tokens.ts`, `app/globals.css`, `app/layout.tsx`, `app/page.tsx`, `components/nav/FloatingMobbinNavbar.tsx`, `components/landing/{MobbinEditorialHero,GalleryFilterToolbar,AuditPreviewCard,AuditShowcaseGrid,AuditInspectorModal,MobbinPricingAndFaq,MobbinLandingClient,sample-audits}.ts(x)`, `components/scan/LiveScanTelemetryModal.tsx`, `components/workspace/{ElevenBlockWorkspace,ServerRedactedGate}.tsx`.
+Commands run: `npm run typecheck`, `npm run lint`, `npm test` (17 files, 97 tests), `npm run build` — all pass.
+Known gaps: `LiveScanTelemetryModal` (`/api/scans/[projectId]/stream`) and `ElevenBlockWorkspace` (`/api/scans/[projectId]/blocks`) are typed and ready on the frontend; backend SSE stream and 11-block API routes remain to be implemented before replacing the existing dark-mode `/app/p/[projectId]` view.
+Next command: Implement `/api/scans/[projectId]/stream` and `/api/scans/[projectId]/blocks`, or inspect `/` locally via `npm run dev`.
+
+### Session 2026-12-11 (Supabase Project & Schema Wiring)
+Completed: Created Supabase project `TractionDiff` (`bdxxscffephgkvvnocoh`, `ap-south-1`, Postgres 17.12) in org `gvtowqrcfenircilfsrz`; applied migrations `0001_init` through `0005_one_project_per_user`; verified all 11 `public` tables have `rls_enabled: true`; regenerated `lib/supabase/types.ts`; wired `.env.local` (`NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`); moved landing navbar auth check client-side in `FloatingMobbinNavbar.tsx` so `/` builds statically under Next.js 16 `cacheComponents`.
+Files changed: `lib/supabase/types.ts`, `.env.local` (gitignored), `app/page.tsx`, `components/nav/FloatingMobbinNavbar.tsx`, `components/landing/MobbinLandingClient.tsx`, `docs/09-MEMORY.md`.
+Commands run: `npm run typecheck`, `npm run lint`, `npm test` (17 files, 97 tests), `npm run build` — all pass with `.env.local` loaded.
+Known blockers: `SUPABASE_SERVICE_ROLE_KEY`, GitHub OAuth credentials, and AI/Inngest/Resend/payment keys are not available via MCP and must be added to `.env.local` before running `npm run verify:rls`, `npm run check:env`, or end-to-end scans.
