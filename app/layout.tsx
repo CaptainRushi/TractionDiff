@@ -41,7 +41,7 @@ export default function RootLayout({
             Skip to content
           </a>
           {children}
-          <Toaster />
+          <Toaster position="bottom-right" />
         </ThemeProvider>
       </body>
     </html>

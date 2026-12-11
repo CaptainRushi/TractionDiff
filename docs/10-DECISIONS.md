@@ -106,6 +106,13 @@
 **Reason:** Progressive updates must not expose paid content through Realtime, direct PostgREST reads, HTML, or JSON. Replacing the existing schema would break working authentication, billing, and radar flows.
 **Trade-off:** The new schema requires migration `0006`. Tool matching initially uses rules over the supplied sixteen-entry seed; a licensed larger catalog and configured embeddings are required before claiming semantic matching over 2,000 tools. The user's selected database is the existing shared markontop project; its original tables remain intact.
 
+## ADR-016 — Framer Motion for Mobbin UI transitions
+
+**Status:** Accepted
+**Decision:** Add `framer-motion` for the Mobbin landing showcase, segmented pill shared-layout spring (`layoutId`), inspector modal, live scan telemetry animations, and workspace progressive block reveals.
+**Reason:** Shared-layout pill sliding, `AnimatePresence` modal transitions, and telemetry animation stages require interruptible spring and exit transitions that CSS alone cannot cleanly coordinate.
+**Trade-off:** Adds a client-side animation dependency; mitigated by confining motion primitives to `transform` and `opacity` and honoring `prefers-reduced-motion`.
+
 ## Future decision backlog
 
 - Replace OAuth app with a GitHub App for short-lived installation tokens.
