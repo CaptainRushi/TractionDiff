@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { ArrowUpRight, Plus, ShieldCheck } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -11,8 +12,6 @@ import {
 import { createClient } from '@/lib/supabase/server';
 import { deleteProject } from './actions';
 import { DeleteProjectButton } from './_components/delete-project-button';
-import { ArrowRight, FolderOpen, Plus, ShieldCheck } from 'lucide-react';
-import { ScoreRing } from '@/components/shared/score-ring';
 
 export default async function AppPage({
   searchParams,
@@ -28,84 +27,102 @@ export default async function AppPage({
 
   return (
     <div className="space-y-8">
-      <div className="flex items-center justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-semibold tracking-tight">Your scans</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
+      <div className="flex flex-col justify-between gap-4 border-b border-border pb-6 sm:flex-row sm:items-end">
+        <div className="space-y-1">
+          <h1 className="type-title-3 text-foreground sm:text-[2rem]">Your scans</h1>
+          <p className="text-sm text-muted-foreground">
             Each scan is private to your account.
           </p>
         </div>
-        <Button asChild>
-          <Link href="/app/new"><Plus className="size-4" />New scan</Link>
+        <Button asChild size="lg">
+          <Link href="/app/new">
+            <Plus className="size-4" aria-hidden="true" />
+            Start scan
+          </Link>
         </Button>
       </div>
 
       {warning === 'github_token_not_saved' ? (
-        <p role="alert" className="text-sm text-warning-text">
+        <p
+          role="alert"
+          className="rounded-2xl bg-warning-tint px-4 py-3 text-sm font-medium text-warning-text"
+        >
           GitHub access was not saved. Sign out and back in before scanning a repo.
         </p>
       ) : null}
       {error ? (
-        <p role="alert" className="text-sm text-danger-text">
+        <p
+          role="alert"
+          className="rounded-2xl bg-danger-tint px-4 py-3 text-sm font-medium text-danger-text"
+        >
           Could not load projects. Refresh and try again.
         </p>
       ) : null}
 
-      {!projects?.length && !error ? (
-        <Card className="border-dashed py-12 sm:py-16">
-          <CardHeader className="mx-auto max-w-md text-center">
-            <span className="mx-auto mb-5 flex size-12 items-center justify-center rounded-full border border-border bg-muted"><FolderOpen className="size-5 text-muted-foreground" /></span>
-            <CardTitle className="text-xl">Your first next move starts here.</CardTitle>
+      {!projects?.length ? (
+        <Card className="bg-muted/40">
+          <CardHeader>
+            <CardTitle className="text-xl">No scans yet</CardTitle>
             <CardDescription>
               Connect a repo or paste your SaaS URL to get your first report.
             </CardDescription>
           </CardHeader>
-          <CardContent className="text-center">
-            <Button asChild variant="outline">
-              <Link href="/app/new">Create your first scan<ArrowRight className="size-4" /></Link>
+          <CardContent>
+            <Button asChild size="lg">
+              <Link href="/app/new">Start scan</Link>
             </Button>
           </CardContent>
         </Card>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2">
-          {projects?.map((project) => (
-            <Card key={project.id}>
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {projects.map((project) => (
+            <Card
+              key={project.id}
+              className="justify-between bg-background transition-colors hover:bg-muted/30"
+            >
               <CardHeader>
-                <div className="flex items-center justify-between gap-2">
-                  <CardTitle className="text-base">
-                    <Link href={`/app/p/${project.id}`} className="hover:underline">
+                <div className="flex items-start justify-between gap-3">
+                  <CardTitle className="text-lg">
+                    <Link
+                      href={`/app/p/${project.id}`}
+                      className="hover:underline"
+                    >
                       {project.name}
                     </Link>
                   </CardTitle>
-                  <Badge variant="outline" className={project.scan_status === 'ready' ? 'border-success/25 bg-success-tint text-success-text' : project.scan_status === 'failed' ? 'border-danger/25 bg-danger-tint text-danger-text' : 'text-muted-foreground'}>{project.scan_status}</Badge>
+                  <Badge variant="secondary">{project.scan_status}</Badge>
                 </div>
-                <CardDescription>
+                <CardDescription className="font-mono text-xs tabular-nums">
                   {new Date(project.created_at).toLocaleDateString()}
+                  {project.clarity_score !== null ? ` · Clarity ${project.clarity_score}/100` : ''}
                 </CardDescription>
               </CardHeader>
-              <CardContent className="space-y-5">
-                {project.clarity_score !== null && <div className="flex items-center gap-3 border-y border-border py-4"><ScoreRing score={project.clarity_score} small /><div><p className="text-sm font-medium">Clarity score</p><p className="text-xs text-muted-foreground">Original positioning</p></div></div>}
-                <div className="flex items-center justify-between gap-2">
+              <CardContent className="flex items-center justify-between gap-2 pt-2">
                 <Button asChild variant="outline" size="sm">
-                    <Link href={`/app/p/${project.id}`}>Open report<ArrowRight className="size-3.5" /></Link>
+                  <Link href={`/app/p/${project.id}`}>
+                    Open report
+                    <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                  </Link>
                 </Button>
                 <form action={deleteProject}>
                   <input type="hidden" name="projectId" value={project.id} />
                   <DeleteProjectButton />
                 </form>
-                </div>
               </CardContent>
             </Card>
           ))}
         </div>
       )}
 
-      <Card className="bg-transparent">
+      <Card className="bg-muted/40">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base"><ShieldCheck className="size-4 text-muted-foreground" />Account and data</CardTitle>
+          <div className="flex items-center gap-2">
+            <ShieldCheck className="size-4 text-success" aria-hidden="true" />
+            <CardTitle className="text-base">Account and data</CardTitle>
+          </div>
           <CardDescription>What TractionDiff can see, and how to remove it.</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-2 text-sm text-muted-foreground dark:text-muted-foreground">
+        <CardContent className="max-w-[72ch] space-y-2 text-sm leading-relaxed text-muted-foreground">
           <p>
             TractionDiff reads your repository and never writes to it. GitHub access is granted at
             sign-in and can be revoked at any time in GitHub settings.

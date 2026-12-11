@@ -63,10 +63,11 @@ export function buildRadarQueries(keywords: string[]): {
   for (const keyword of clean) {
     for (const platform of PLATFORMS) {
       if (serper.length >= LIMITS.MAX_SEARCH_QUERIES) break;
+      if (serper.filter((query) => query.platform === platform.platform).length >= LIMITS.MAX_QUERIES_PER_PLATFORM) continue;
       serper.push({ ...platform, query: keyword });
     }
     if (serper.length >= LIMITS.MAX_SEARCH_QUERIES) break;
   }
 
-  return { serper, hn: clean.slice(0, LIMITS.MAX_SEARCH_QUERIES) };
+  return { serper, hn: clean.slice(0, LIMITS.MAX_QUERIES_PER_PLATFORM) };
 }

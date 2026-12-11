@@ -53,7 +53,10 @@ describe('buildRadarQueries', () => {
     const keywords = Array.from({ length: 12 }, (_, i) => `pain ${i}`);
     const result = buildRadarQueries(keywords);
     expect(result.serper).toHaveLength(LIMITS.MAX_SEARCH_QUERIES);
-    expect(result.hn).toHaveLength(LIMITS.MAX_SEARCH_QUERIES);
+    expect(result.hn).toHaveLength(LIMITS.MAX_QUERIES_PER_PLATFORM);
+    for (const platform of ['reddit', 'x', 'indiehackers']) {
+      expect(result.serper.filter((query) => query.platform === platform).length).toBeLessThanOrEqual(LIMITS.MAX_QUERIES_PER_PLATFORM);
+    }
   });
 
   it('trims, drops empties and duplicates', () => {

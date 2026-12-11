@@ -47,11 +47,10 @@ export const refreshRadar = inngest.createFunction(
     id: 'refresh-radar',
     name: 'Refresh buyer radar',
     triggers: [{ event: 'tractiondiff/radar.refresh' }],
-    idempotency: 'event.data.projectId',
     concurrency: [{ limit: 2, key: 'event.data.userId' }],
     retries: 2,
     onFailure: async ({ event }) => {
-      const projectId = (event.data as { projectId?: unknown } | undefined)?.projectId;
+      const projectId = (event.data.event.data as { projectId?: unknown } | undefined)?.projectId;
       if (typeof projectId !== 'string') return;
       await logEvent(projectId, 'radar.fail', 'error', undefined, 'Buyer search failed after retries');
     },
@@ -64,7 +63,7 @@ export const refreshRadar = inngest.createFunction(
       const admin = createAdminClient();
       const { data, error } = await admin
         .from('projects')
-        .select('id, user_id, name, live_url, github_repo, product_summary, micro_icps, radar_keywords')
+        .select('id, user_id, name, live_url, github_repo, product_summary, micro_icps, radar_keywords, scan_warnings')
         .eq('id', projectId)
         .eq('user_id', input.userId)
         .single();
@@ -92,7 +91,7 @@ export const refreshRadar = inngest.createFunction(
           'No product summary or radar keywords stored',
         );
       });
-      return { status: 'skipped' as const };
+      return { status: 'skipped' as const, warnings: ['Buyer search needs a product summary and search keywords. Refresh the Product X-ray first.'] };
     }
 
     const queries = buildRadarQueries(project.radar_keywords);
@@ -156,11 +155,21 @@ export const refreshRadar = inngest.createFunction(
       return all;
     });
 
+    const warnings: string[] = [];
+    if (webHits.failures || hnHits.failures) warnings.push('Some buyer search queries failed; results may be incomplete.');
+    if (warnings.length) {
+      await step.run('radar.persist-search-warnings', async () => {
+        const existing = z.array(z.string()).safeParse(project.scan_warnings);
+        const { error } = await createAdminClient().from('projects').update({ scan_warnings: [...new Set([...(existing.success ? existing.data : []), ...warnings])] }).eq('id', projectId);
+        if (error) throw new Error(error.message);
+      });
+    }
+
     if (candidates.length === 0) {
       await step.run('radar.empty', async () => {
         await logEvent(projectId, 'radar.finish', 'warn', undefined, 'No search results');
       });
-      return { status: 'empty' as const };
+      return { status: 'empty' as const, warnings };
     }
 
     const icps = MicroICPSchema.array().safeParse(project.micro_icps);
@@ -226,6 +235,7 @@ export const refreshRadar = inngest.createFunction(
         return [];
       }
     });
+    if (qualified.length > 0 && drafts.length === 0) warnings.push('Buyer threads were saved without reply drafts.');
 
     const stored = await step.run('radar.persist', async () => {
       const started = Date.now();
@@ -273,6 +283,6 @@ export const refreshRadar = inngest.createFunction(
       );
     });
 
-    return { status: 'ready' as const, qualified: qualified.length, stored };
+    return { status: 'ready' as const, qualified: qualified.length, stored, warnings };
   },
 );
