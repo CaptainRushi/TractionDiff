@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import { useEffect } from 'react';
-import { Check, Lock, ShieldCheck } from 'lucide-react';
+import { Check } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { track } from '@/lib/analytics/client';
@@ -19,33 +20,53 @@ export function Paywall({
   }, [projectId]);
 
   return (
-    <Card className="border-border bg-muted/40">
+    <Card className="bg-muted/50">
       <CardHeader>
-        <CardTitle className="text-xl leading-snug tracking-tight">Your buyers are already talking. See where.</CardTitle>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <CardTitle className="text-xl">Your buyers are already talking. See where.</CardTitle>
+          <Badge variant="secondary" className="font-mono">
+            $29 one-time
+          </Badge>
+        </div>
       </CardHeader>
-      <CardContent className="space-y-4">
-        <p className="font-mono text-3xl tabular-nums">$29 <span className="text-xs text-muted-foreground">one-time</span></p>
-        <ul className="space-y-3 text-xs leading-relaxed text-muted-foreground">
-          {['Full landing-page rewrite', 'Channel and spend guardrails', 'Buyer threads with drafted replies', 'No subscription'].map((item) => <li key={item} className="flex items-start gap-2"><Check className="mt-0.5 size-3.5 shrink-0 text-success" />{item}</li>)}
+      <CardContent className="space-y-5">
+        <ul className="grid gap-2.5 text-sm text-muted-foreground sm:grid-cols-2">
+          <li className="flex items-center gap-2">
+            <Check className="size-4 shrink-0 text-foreground" aria-hidden="true" />
+            Full landing-page rewrite.
+          </li>
+          <li className="flex items-center gap-2">
+            <Check className="size-4 shrink-0 text-foreground" aria-hidden="true" />
+            Channel and spend guardrails.
+          </li>
+          <li className="flex items-center gap-2">
+            <Check className="size-4 shrink-0 text-foreground" aria-hidden="true" />
+            15 current buyer threads with drafted replies.
+          </li>
+          <li className="flex items-center gap-2">
+            <Check className="size-4 shrink-0 text-foreground" aria-hidden="true" />
+            One-time payment, no subscription.
+          </li>
         </ul>
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-wrap items-center gap-3">
           {checkoutUrl ? (
-            <Button asChild>
+            <Button asChild size="lg">
               <a
                 href={checkoutUrl}
                 onClick={() => track('checkout_started', { projectId })}
               >
-                <Lock className="size-3.5" />Unlock this report — $29
+                Get the full report — $29
               </a>
             </Button>
           ) : (
-            <Button disabled>Checkout not configured</Button>
+            <Button disabled size="lg">
+              Checkout not configured
+            </Button>
           )}
-          <Button asChild variant="ghost">
+          <Button asChild variant="ghost" size="lg">
             <Link href="/app">Keep the free scan</Link>
           </Button>
         </div>
-        <p className="flex items-start gap-2 border-t border-border pt-4 text-[11px] leading-relaxed text-muted-foreground"><ShieldCheck className="mt-0.5 size-3.5 shrink-0" />Read-only sources. Human-only replies. Delete your project any time.</p>
       </CardContent>
     </Card>
   );

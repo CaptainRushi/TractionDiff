@@ -1,34 +1,476 @@
 import Link from 'next/link';
-import { ArrowRight, Check, ChevronDown, FileCode2, GitCompareArrows, Radio, ShieldCheck } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Logo } from '@/components/shared/logo';
+import {
+  ArrowRight,
+  Code2,
+  Compass,
+  FileSearch,
+  GitBranch,
+  Globe,
+  MessageSquareText,
+  Radar,
+  ShieldAlert,
+  Users,
+} from 'lucide-react';
+import { WorkspaceShowcase } from '@/components/marketing/workspace-showcase';
+import { SiteFooter } from '@/components/shared/site-footer';
 import { SiteHeader } from '@/components/shared/site-header';
-import { HeroReport, SampleReport } from '@/components/shared/sample-report';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+
+const TICKER_CARDS = [
+  {
+    tag: 'Feature Inventory',
+    title: 'Real code separated from boilerplate',
+    meta: '15 files max · source_ref',
+  },
+  {
+    tag: 'Clarity Score',
+    title: 'Five-part rubric from 0 to 100',
+    meta: 'Buyer · Pain · Proof',
+  },
+  {
+    tag: 'Copy Rewrite',
+    title: 'Hero, subheadline & 3 outcome bullets',
+    meta: 'Zero buzzwords',
+  },
+  {
+    tag: 'Go / No-Go Matrix',
+    title: 'Exact subreddits & money traps to avoid',
+    meta: 'Hard spend caps',
+  },
+  {
+    tag: 'Micro-ICPs',
+    title: 'Three exact job titles & search phrases',
+    meta: 'Budget bands',
+  },
+  {
+    tag: 'Buyer Radar',
+    title: 'Live complaints from the last 7 days',
+    meta: 'Reddit · X · HN · IH',
+  },
+];
+
+const BENTO_CARDS = [
+  {
+    icon: FileSearch,
+    badge: '15 files max',
+    title: 'What you actually built',
+    desc: 'Separates real differentiators from auth, CRUD, and billing boilerplate—with exact file paths and URLs.',
+  },
+  {
+    icon: MessageSquareText,
+    badge: '0–100 rubric',
+    title: 'What buyers should hear',
+    desc: 'Plain-English hero rewrite, subheadline, three outcome bullets, and every vague phrase flagged for removal.',
+  },
+  {
+    icon: Radar,
+    badge: '7-day window',
+    title: 'Who is asking for it now',
+    desc: 'Scored buyer threads from Reddit, X, Hacker News, and IndieHackers filtered at intent 60/100 or higher.',
+  },
+  {
+    icon: ShieldAlert,
+    badge: 'Spend caps',
+    title: 'Channels to work and ignore',
+    desc: 'Specific subreddits and thread patterns to pursue now, paired with premature ad traps to skip.',
+  },
+  {
+    icon: Users,
+    badge: '3 profiles',
+    title: 'Three grounded Micro-ICPs',
+    desc: 'Exact job titles, daily pain triggers, monthly budget bands, and the Google queries buyers type.',
+  },
+  {
+    icon: Compass,
+    badge: 'Human-in-the-loop',
+    title: 'Drafts you review and send',
+    desc: 'Public replies and 3-line DMs ready to copy. TractionDiff never posts or spends anything automatically.',
+  },
+];
+
+const HOW_IT_WORKS = [
+  { step: '1', label: 'Connect', desc: 'Link a GitHub repo or paste your live SaaS URL.' },
+  { step: '2', label: 'Scan', desc: 'Reads up to 15 high-signal files and 5 product pages.' },
+  { step: '3', label: 'Fix the message', desc: 'Get a scored copy rewrite and channel spend rules.' },
+  { step: '4', label: 'Reply to buyers', desc: 'Copy drafted replies to real threads from this week.' },
+];
+
+const FAQS = [
+  {
+    q: 'Does TractionDiff write to my repo?',
+    a: 'No. The scan is read-only. You can inspect or revoke GitHub access at any time.',
+  },
+  {
+    q: 'Does it auto-post replies?',
+    a: 'No. Every public reply and DM is a draft you edit, copy, and send yourself.',
+  },
+  {
+    q: 'Can it read a private repo?',
+    a: 'Yes, only after you explicitly grant GitHub permission for that repository.',
+  },
+  {
+    q: 'What happens to my source code?',
+    a: 'Repository contents are processed transiently during the scan and are not stored as raw source. Only extracted feature evidence, file paths, and summaries are saved. Deleting a scan cascades and removes all findings, signals, and events.',
+  },
+];
 
 export default function Home() {
   return (
-    <div className="min-h-screen bg-background">
+    <div className="flex min-h-screen flex-col bg-background text-foreground">
       <SiteHeader />
-      <main id="main-content">
+
+      <main id="main-content" className="flex-1">
         {/* Hero */}
-        <section className="hero-mesh border-b border-border">
-          <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-12 sm:px-8 sm:py-20 lg:grid-cols-[0.95fr_1.05fr] lg:gap-16 lg:py-24">
-            <div><h1 className="max-w-xl text-[clamp(2.5rem,4.6vw,4.25rem)] font-semibold leading-[1.08] tracking-[-0.04em]">Your code is done.<br /><span className="text-muted-foreground">Your distribution<br className="hidden xl:block" /> is not.</span></h1><p className="mt-6 max-w-md text-base leading-relaxed text-muted-foreground sm:text-lg">Connect a repo or paste your SaaS URL. Get a clearer message, a channel plan, and real buyer complaints from this week.</p><div className="mt-8 flex flex-wrap items-center gap-4"><Button asChild size="lg"><Link href="/app/new">Scan my SaaS free<ArrowRight /></Link></Button><a href="#sample-report" className="inline-flex min-h-11 items-center gap-2 text-sm text-muted-foreground hover:text-foreground">See a sample report<ArrowRight className="size-3.5" /></a></div><p className="mt-5 flex items-start gap-2 text-xs leading-relaxed text-muted-foreground"><ShieldCheck className="mt-0.5 size-3.5 shrink-0" />Read-only scan. Nothing is posted.<br />Delete your data any time.</p><div className="mt-10 flex flex-wrap gap-x-5 gap-y-2 border-t border-border pt-5 font-mono text-[11px] text-muted-foreground"><span>GITHUB + YOUR URL</span><span>NO CARD REQUIRED</span></div></div>
-            <HeroReport />
+        <section className="mx-auto max-w-[1440px] px-5 pt-16 pb-12 text-center sm:px-6 sm:pt-24 sm:pb-16 lg:px-8 lg:pt-28">
+          <h1 className="type-hero-title mx-auto max-w-[980px] text-foreground">
+            Your code{' '}
+            <span
+              aria-hidden="true"
+              className="mobbin-inset-hairline mx-1 inline-flex size-11 -translate-y-1 items-center justify-center rounded-[28%] bg-[#141414] text-white align-middle sm:size-14 lg:size-16"
+            >
+              <Code2 className="size-6 sm:size-7 lg:size-8" />
+            </span>{' '}
+            is done. Your distribution{' '}
+            <span
+              aria-hidden="true"
+              className="mobbin-inset-hairline mx-1 inline-flex size-11 -translate-y-1 items-center justify-center rounded-[28%] bg-[#006eff] text-white align-middle sm:size-14 lg:size-16"
+            >
+              <Radar className="size-6 sm:size-7 lg:size-8" />
+            </span>{' '}
+            is not.
+          </h1>
+
+          <p className="type-hero-subtitle mx-auto mt-6 max-w-[660px] text-muted-foreground">
+            Built for SaaS founders stuck after shipping. Connect a repo or paste your URL for a
+            plain-English positioning rewrite, channel plan, and live buyer complaints from this
+            week.
+          </p>
+
+          <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <Button asChild size="lg">
+              <Link href="/app">
+                Scan my SaaS free
+                <ArrowRight className="size-4" aria-hidden="true" />
+              </Link>
+            </Button>
+            <Button asChild size="lg" variant="secondary">
+              <Link href="#sample-report">See a sample report</Link>
+            </Button>
+          </div>
+
+          <p className="mt-4 text-sm text-muted-foreground">
+            Read-only scan · Nothing is posted · Delete your data any time
+          </p>
+
+          <div className="mt-14 text-left sm:mt-16">
+            <WorkspaceShowcase />
           </div>
         </section>
-        {/* Three-output strip */}
-        <section className="mx-auto grid max-w-7xl gap-8 border-b border-border px-4 py-12 sm:px-8 md:grid-cols-3 md:gap-10">{[{ icon: FileCode2, title: 'What you actually built', text: 'Real features separated from boilerplate. Every finding tied to its source.', detail: 'Code → product evidence' }, { icon: GitCompareArrows, title: 'What buyers should hear', text: 'Positioning that names the problem, the buyer, and the reason to care.', detail: 'Jargon → clear outcomes' }, { icon: Radio, title: 'Who is asking for it now', text: 'Current conversations, scored for intent. Reply drafts you edit and send.', detail: 'Buyer pain → first conversation' }].map(({ icon: Icon, title, text, detail }) => <div key={title}><Icon className="mb-4 size-5 text-muted-foreground" strokeWidth={1.75} /><h2 className="font-medium">{title}</h2><p className="mt-2 max-w-xs text-sm leading-relaxed text-muted-foreground">{text}</p><p className="mt-5 font-mono text-[11px] text-muted-foreground">{detail}</p></div>)}</section>
-        {/* Sample report */}
-        <section id="sample-report" className="mx-auto max-w-6xl px-4 py-16 sm:px-8 sm:py-24"><div className="mb-8 flex flex-wrap items-end justify-between gap-4"><div><h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Less guesswork. More evidence.</h2><p className="mt-3 text-sm text-muted-foreground sm:text-base">Explore a sample report. This is what you take away.</p></div><span className="font-mono text-xs text-muted-foreground">4 views. One next move.</span></div><SampleReport /></section>
-        {/* How it works */}
-        <section id="how-it-works" className="border-y border-border bg-card"><div className="mx-auto max-w-7xl px-4 py-16 sm:px-8 sm:py-20"><h2 className="mb-10 text-3xl font-semibold tracking-tight">From shipped to understood.</h2><ol className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">{[{ title: 'Connect', text: 'Paste your live URL or connect a GitHub repo. Both gives the scan more context.' }, { title: 'Scan', text: 'Separate real features from boilerplate. Read the product before rewriting the pitch.' }, { title: 'Fix the message', text: 'Review your positioning, copy, and channel guardrails in one report.' }, { title: 'Reply to buyers', text: 'Open a relevant conversation. Edit the draft. Send it yourself.' }].map((step, index) => <li key={step.title} className="border-t border-border pt-5"><span className="mb-5 flex size-7 items-center justify-center rounded-full border border-border font-mono text-xs text-muted-foreground">{index + 1}</span><h3 className="font-medium">{step.title}</h3><p className="mt-2 text-sm leading-relaxed text-muted-foreground">{step.text}</p></li>)}</ol></div></section>
+
+        {/* Mobbin-style Output Ticker */}
+        <section className="overflow-hidden border-y border-border bg-muted/40 py-16 sm:py-24">
+          <div className="mx-auto max-w-[1440px] px-5 text-center sm:px-6 lg:px-8">
+            <h2 className="type-section-title mx-auto max-w-[780px] text-foreground">
+              Distribution guesswork took months. Now, it takes one scan.
+            </h2>
+          </div>
+
+          <div className="mt-12 flex w-max gap-5 px-5 animate-mobbin-marquee">
+            {[...TICKER_CARDS, ...TICKER_CARDS].map((card, index) => (
+              <div
+                key={`${card.tag}-${index}`}
+                className="flex w-72 shrink-0 flex-col justify-between gap-6 rounded-[24px] border border-border bg-background p-6"
+              >
+                <div className="space-y-3">
+                  <Badge variant="secondary">{card.tag}</Badge>
+                  <p className="text-lg font-semibold leading-snug text-foreground">
+                    {card.title}
+                  </p>
+                </div>
+                <p className="font-mono text-xs text-muted-foreground">{card.meta}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* 6-Card Bento Grid */}
+        <section className="mx-auto max-w-[1440px] px-5 py-20 sm:px-6 sm:py-28 lg:px-8">
+          <div className="mx-auto max-w-[720px] text-center">
+            <h2 className="type-section-title text-foreground">
+              One workspace for all your GTM evidence.
+            </h2>
+            <p className="mt-4 text-base leading-relaxed text-muted-foreground sm:text-lg">
+              Every output traces back to your code, your live pages, or a public thread from the
+              past seven days.
+            </p>
+          </div>
+
+          <div className="mt-14 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {BENTO_CARDS.map((card) => {
+              const Icon = card.icon;
+              return (
+                <Card
+                  key={card.title}
+                  className="justify-between bg-muted/50 transition-colors hover:bg-muted"
+                >
+                  <CardHeader>
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="inline-flex size-10 items-center justify-center rounded-full bg-background text-foreground ring-1 ring-border">
+                        <Icon className="size-4" aria-hidden="true" />
+                      </span>
+                      <Badge variant="outline" className="font-mono">
+                        {card.badge}
+                      </Badge>
+                    </div>
+                    <CardTitle className="mt-4 text-xl">{card.title}</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-sm leading-relaxed text-muted-foreground">{card.desc}</p>
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Sample Report Band */}
+        <section id="sample-report" className="bg-muted py-20 sm:py-28">
+          <div className="mx-auto max-w-[1440px] px-5 sm:px-6 lg:px-8">
+            <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+              <div className="max-w-xl space-y-3">
+                <h2 className="type-section-title text-foreground">Sample report</h2>
+                <p className="text-base text-muted-foreground">
+                  Inspect what a finished report delivers before connecting a repo.
+                </p>
+              </div>
+              <Button asChild variant="outline" size="lg">
+                <Link href="/app">Run a real scan</Link>
+              </Button>
+            </div>
+
+            <div className="mt-12 grid gap-5 lg:grid-cols-3">
+              <Card className="bg-background">
+                <CardHeader>
+                  <Badge className="w-fit bg-warning-tint text-warning-text">
+                    Sample data - not live results
+                  </Badge>
+                  <CardTitle className="mt-2 font-mono text-base">Copy diff</CardTitle>
+                  <CardDescription>Before and after hero rewrite</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-3 font-mono text-sm">
+                  <p className="rounded-2xl bg-danger-tint p-3 text-danger-text">
+                    - &ldquo;AI-powered task management platform&rdquo;
+                  </p>
+                  <p className="rounded-2xl bg-success-tint p-3 text-success-text">
+                    + &ldquo;Stop rewriting the same project plan in three different tools&rdquo;
+                  </p>
+                </CardContent>
+              </Card>
+
+              <Card className="bg-background">
+                <CardHeader>
+                  <Badge className="w-fit bg-warning-tint text-warning-text">
+                    Sample data - not live results
+                  </Badge>
+                  <CardTitle className="mt-2 font-mono text-base">Guardrails</CardTitle>
+                  <CardDescription>Built-in execution boundaries</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm leading-relaxed text-muted-foreground">
+                    No auto-posting. No paid spend without your approval. No source code in your
+                    public replies. Every rule carries a budget cap and stop condition.
+                  </p>
+                </CardContent>
+              </Card>
+
+              <Card className="bg-background">
+                <CardHeader>
+                  <Badge className="w-fit bg-warning-tint text-warning-text">
+                    Sample data - not live results
+                  </Badge>
+                  <CardTitle className="mt-2 font-mono text-base">Buyer Radar rows</CardTitle>
+                  <CardDescription>Scored threads from the last 7 days</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <ul className="space-y-2.5 font-mono text-xs text-muted-foreground">
+                    <li className="rounded-xl bg-muted p-2.5 text-foreground">
+                      r/SomeSaaS · &ldquo;Is there a tool that keeps the plan and the code in
+                      sync?&rdquo;
+                    </li>
+                    <li className="rounded-xl bg-muted p-2.5 text-foreground">
+                      Hacker News · &ldquo;Show HN: I stopped rebuilding my own project
+                      tracker&rdquo;
+                    </li>
+                    <li className="rounded-xl bg-muted p-2.5 text-foreground">
+                      Product Hunt comment · &ldquo;How do you handle multi-repo teams?&rdquo;
+                    </li>
+                  </ul>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+        </section>
+
+        {/* How It Works + Sources */}
+        <section
+          id="how-it-works"
+          className="mx-auto max-w-[1440px] px-5 py-20 sm:px-6 sm:py-28 lg:px-8"
+        >
+          <div className="grid gap-12 lg:grid-cols-12 lg:items-center">
+            <div className="space-y-5 lg:col-span-5">
+              <h2 className="type-section-title text-foreground">
+                From repo and URL to buyers in 90 seconds.
+              </h2>
+              <p className="text-base leading-relaxed text-muted-foreground">
+                No marketing brief required. TractionDiff reads your actual codebase and public
+                threads directly.
+              </p>
+              <div className="flex flex-wrap items-center gap-2.5 pt-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3.5 py-2 text-xs font-semibold">
+                  <GitBranch className="size-3.5" aria-hidden="true" />
+                  GitHub
+                </span>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3.5 py-2 text-xs font-semibold">
+                  <Globe className="size-3.5" aria-hidden="true" />
+                  Live URL
+                </span>
+                <span className="inline-flex items-center rounded-full bg-secondary px-3.5 py-2 text-xs font-semibold">
+                  Reddit
+                </span>
+                <span className="inline-flex items-center rounded-full bg-secondary px-3.5 py-2 text-xs font-semibold">
+                  Hacker News
+                </span>
+                <span className="inline-flex items-center rounded-full bg-secondary px-3.5 py-2 text-xs font-semibold">
+                  X
+                </span>
+                <span className="inline-flex items-center rounded-full bg-secondary px-3.5 py-2 text-xs font-semibold">
+                  IndieHackers
+                </span>
+              </div>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2 lg:col-span-7">
+              {HOW_IT_WORKS.map((item) => (
+                <div
+                  key={item.step}
+                  className="flex flex-col gap-3 rounded-[24px] border border-border bg-background p-6"
+                >
+                  <span className="inline-flex size-10 items-center justify-center rounded-full bg-muted font-mono text-sm font-semibold text-foreground">
+                    {item.step}
+                  </span>
+                  <h3 className="text-lg font-semibold text-foreground">{item.label}</h3>
+                  <p className="text-sm leading-relaxed text-muted-foreground">{item.desc}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
         {/* Pricing */}
-        <section className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-8 sm:py-24 md:grid-cols-2"><div><h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Start with the free scan.<br /><span className="text-muted-foreground">Decide with evidence.</span></h2><p className="mt-5 max-w-sm text-sm leading-relaxed text-muted-foreground">See what the scan finds before buying the full report. No subscription for the Validation Pass.</p><Link href="/pricing" className="mt-6 inline-flex min-h-11 items-center gap-2 text-sm hover:underline">Compare plans<ArrowRight className="size-4" /></Link></div><div className="space-y-5 rounded-lg border border-border bg-card p-6 sm:p-8"><div className="flex items-baseline justify-between gap-4"><h3 className="font-medium">Validation Pass</h3><p className="font-mono text-3xl tabular-nums">$29<span className="ml-2 text-xs text-muted-foreground">one-time</span></p></div><ul className="space-y-3 text-sm text-muted-foreground">{['Full landing-page rewrite', 'Channel and spend guardrails', 'Buyer threads with drafted replies'].map((item) => <li key={item} className="flex items-center gap-3"><Check className="size-4 text-success" />{item}</li>)}</ul><p className="border-t border-border pt-4 text-xs text-muted-foreground">Available from your finished report. Free scan first.</p></div></section>
+        <section className="bg-muted py-20 sm:py-28">
+          <div className="mx-auto max-w-[1440px] px-5 sm:px-6 lg:px-8">
+            <div className="mx-auto max-w-xl text-center">
+              <h2 className="type-section-title text-foreground">Simple pricing</h2>
+              <p className="mt-3 text-base text-muted-foreground">
+                Scan free. Pay $29 once when you want the full report.
+              </p>
+            </div>
+
+            <div className="mt-12 grid gap-5 md:grid-cols-3">
+              <Card className="bg-background">
+                <CardHeader>
+                  <CardTitle className="text-xl">Free</CardTitle>
+                  <CardDescription>Teaser report</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <p className="font-mono text-4xl font-semibold tabular-nums">$0</p>
+                  <p className="text-sm text-muted-foreground">
+                    Feature inventory, three Micro-ICPs, Clarity Score, guardrail counts, and three
+                    teaser buyer signals.
+                  </p>
+                </CardContent>
+              </Card>
+
+              <Card className="border-foreground/20 bg-background">
+                <CardHeader>
+                  <div className="flex items-center justify-between gap-2">
+                    <CardTitle className="text-xl">Validation Pass</CardTitle>
+                    <Badge>One-time</Badge>
+                  </div>
+                  <CardDescription>Full report for one project</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <p className="font-mono text-4xl font-semibold tabular-nums">$29</p>
+                  <p className="text-sm text-muted-foreground">
+                    Full landing-page rewrite, channel and spend guardrails, and 15+ buyer threads
+                    with drafted replies.
+                  </p>
+                </CardContent>
+              </Card>
+
+              <Card className="bg-background">
+                <CardHeader>
+                  <div className="flex items-center justify-between gap-2">
+                    <CardTitle className="text-xl">Copilot</CardTitle>
+                    <Badge variant="secondary">Waitlist</Badge>
+                  </div>
+                  <CardDescription>Continuous radar monitoring</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <p className="font-mono text-4xl font-semibold tabular-nums">$59/mo</p>
+                  <p className="text-sm text-muted-foreground">
+                    Ongoing buyer radar and reply drafts. Join the waitlist on the pricing page.
+                  </p>
+                </CardContent>
+              </Card>
+            </div>
+
+            <div className="mt-10 text-center">
+              <Button asChild variant="outline" size="lg">
+                <Link href="/pricing">Compare plans</Link>
+              </Button>
+            </div>
+          </div>
+        </section>
+
         {/* FAQ */}
-        <section className="mx-auto grid max-w-7xl gap-8 border-t border-border px-4 py-16 sm:px-8 md:grid-cols-[1fr_1.5fr]"><h2 className="text-3xl font-semibold tracking-tight">Good questions.</h2><div className="divide-y divide-border">{[{ q: 'Does TractionDiff write to my repo?', a: 'No. The scan is read-only.' }, { q: 'Does it auto-post replies?', a: 'No. Every reply is a draft you edit and send yourself.' }, { q: 'Can it read a private repo?', a: 'Only when your GitHub integration has access to that repository.' }, { q: 'What happens to my source code?', a: 'Repo contents are processed during the scan and are not stored as raw source. Extracted findings retain file paths and short descriptions. Deleting a project removes its findings, signals, and events.' }].map((faq) => <details key={faq.q} className="group py-5 first:pt-0"><summary className="flex list-none items-center justify-between gap-4 text-sm font-medium">{faq.q}<ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" /></summary><p className="mt-4 max-w-xl text-sm leading-relaxed text-muted-foreground">{faq.a}</p></details>)}</div></section>
+        <section id="faq" className="mx-auto max-w-[1440px] px-5 py-20 sm:px-6 sm:py-28 lg:px-8">
+          <div className="mx-auto max-w-[720px]">
+            <h2 className="type-section-title text-center text-foreground">FAQ</h2>
+            <div className="mt-12 divide-y divide-border border-y border-border">
+              {FAQS.map((faq) => (
+                <div key={faq.q} className="space-y-2 py-6">
+                  <h3 className="text-base font-semibold text-foreground">{faq.q}</h3>
+                  <p className="text-sm leading-relaxed text-muted-foreground">{faq.a}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Final CTA */}
+        <section className="mx-auto max-w-[1440px] px-5 pt-4 pb-24 text-center sm:px-6 sm:pb-32 lg:px-8">
+          <h2 className="type-cta-title mx-auto max-w-[780px] text-foreground">
+            Find what works. Ship what buyers need.
+          </h2>
+          <p className="mx-auto mt-5 max-w-[540px] text-base text-muted-foreground">
+            Start with a read-only scan of your repository or live URL. Delete your project data any
+            time.
+          </p>
+          <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <Button asChild size="lg">
+              <Link href="/app">Scan my SaaS free</Link>
+            </Button>
+            <Button asChild size="lg" variant="secondary">
+              <Link href="/pricing">See plans</Link>
+            </Button>
+          </div>
+        </section>
       </main>
-      <footer className="border-t border-border"><div className="mx-auto flex max-w-7xl flex-col justify-between gap-6 px-4 py-8 sm:flex-row sm:items-center sm:px-8"><Link href="/" className="inline-flex min-h-11 items-center"><Logo /></Link><p className="text-xs text-muted-foreground">Built for founders stuck after shipping.</p><div className="flex gap-6 text-xs text-muted-foreground"><Link href="/pricing" className="inline-flex min-h-11 min-w-11 items-center hover:text-foreground">Pricing</Link><Link href="/app" className="inline-flex min-h-11 min-w-11 items-center hover:text-foreground">Your workspace</Link></div></div></footer>
+
+      <SiteFooter />
     </div>
   );
 }
