@@ -52,7 +52,7 @@ export function deriveHeroCopy(
 ): { hero: string | null; subheadline: string | null } {
   const firstWebPage = webContext.split(/\n\n(?=### )/)[0] ?? '';
   const webBody = firstWebPage.replace(/^###\s+\S+\n/, '');
-  const readme = repoContext.match(/### README\n([\s\S]*?)(?=\n### |$)/)?.[1] ?? '';
+  const readme = repoContext.match(/### README(?:\.(?:md|mdx|txt))?\n([\s\S]*?)(?=\n### |$)/i)?.[1] ?? '';
 
   for (const source of [webBody, readme]) {
     const lines = source

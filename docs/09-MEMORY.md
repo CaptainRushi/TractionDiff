@@ -47,7 +47,8 @@
 | Area | Status | Last verified | Notes |
 | --- | --- | --- | --- |
 | App bootstrap | Done (Phase 0) | 2026-12-09 | Next.js 16.5.1, shadcn, Supabase clients, `limits.ts`, `scripts/check-env.ts`, docs tree; typecheck/lint/build/test pass |
-| Database/RLS | Migrations written | 2026-12-09 | `0001_init`, `0002_rls`, `0003_billing` + RLS; not run against a live DB yet |
+| Database/RLS | Applied; role-based checks pass | 2026-12-11 | Migrations 0001–0006 applied atomically to the user-selected shared Supabase project. Free/paid/expired, cross-user and anonymous policies tested live with rolled-back fixtures; browser sign-in still pending. |
+| Modular reports | Implemented; full scan pending | 2026-12-11 | Eleven typed sections, durable generation, progressive SSE UI, catalog search and regeneration. Sixteen reference tools seeded. AI/worker credentials are being configured by the user. |
 | GitHub auth | Implemented | 2026-12-09 | OAuth start, PKCE callback, server-side token capture, signout, protected `/app`; live sign-in not tested |
 | Scanner | Built, not run end-to-end | 2026-12-09 | Octokit tree/select/fetch, Firecrawl map/scrape with degradation, Inngest steps, `ai.extract`; real repo smoke passed (10 files fetched); needs AI + Firecrawl keys for a full scan |
 | Copy audit | Built, not run end-to-end | 2026-12-09 | `ai.copy` step, `CopyAuditSchema`, jargon flags, report shell with Product/Copy tabs; needs AI keys for a real run |
@@ -230,3 +231,15 @@ Files changed: `app/globals.css`, `app/layout.tsx`, `app/global-error.tsx`, `app
 Commands run: `npm run typecheck`, `npm run lint`, `npm test` (17 files, 97 passed), `npm run build`, `impeccable detect --json` (`[]`), live browser visual inspection on `http://localhost:3100` (`/` and `/pricing` at `1440x900` and `390x844`; fixed 121px mobile header overflow and verified 0px overflow on rebuild).
 Known failures: `/login` renders the error boundary locally because `.env.local` lacks `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` (B-001); authenticated `/app` routes require live Supabase auth to inspect in browser.
 Next command: set `.env.local` Supabase credentials, apply migrations, and inspect `/login`, `/app`, `/app/new`, and `/app/p/[projectId]` end-to-end.
+
+### Session 2026-12-11 (eleven modular report sections)
+
+Implemented on `codex/eleven-block-scan`: eleven typed schemas, deterministic audit totals, source-reference validation, additive migration 0006, RLS-separated metadata/payloads, bounded retained scan context, real scan telemetry, resumable SSE, independent durable section generation and regeneration, catalog search/rule matching, native post tabs, copy actions, community cards, radar filters, and labelled report previews. The registered worker now listens to the correct `tractiondiff/scan.requested` event. Existing project creation shares one validation/enqueue path. No new dependencies; Headroom stays guidance-only by user choice.
+
+Supabase: user explicitly selected the existing markontop project and requested renaming it for TractionDiff. Existing application tables were preserved. Migrations 0001–0006 applied atomically as `tractiondiff_initial_schema`; 16 reference catalog entries seeded. Public Supabase settings were written to ignored `.env.local`. Project renaming is pending dashboard authentication because the connector exposes no rename operation.
+
+Verified: public GitHub repository + real HTTPS probe smoke; HTTP public catalog read (16 records); anonymous report/stream/tools API denial; live SQL assertions under authenticated and anonymous roles for free/paid/expired payload access, ownership isolation, owner project insert, entitlement forgery denial and the three-request regeneration cap. Database fixtures rolled back. Browser checks covered dark/light mobile at 360px, desktop at 1440px, paid-text exclusion in free DOM, post tabs, tool filtering, and copy confirmation. Clipboard contents were not observable through the browser's separate clipboard bridge. Full browser sign-in, AI scan, payment and email remain unverified.
+
+Limitations: the supplied catalog has 16 entries, not 2,000. pgvector storage/RPC and optional reranking exist; embedding generation is not configured. New scans generate all sections independently; a section refresh uses saved evidence and does not claim to refresh other sections. The user is configuring runtime secrets locally and will reply when ready. See docs/19-MODULAR-REPORTS.md for setup and boundaries.
+
+Next: receive confirmation that runtime settings are ready; run the Auth API RLS script and a complete real-input scan with Inngest. Finish the requested Supabase project rename after dashboard sign-in. Recheck final gates and regenerate the local graph after the last code change.

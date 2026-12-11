@@ -25,6 +25,8 @@ import { Guardrails } from './_components/guardrails';
 import { Paywall } from './_components/paywall';
 import { RadarList } from './_components/radar-list';
 import { ScanProgress } from './_components/scan-progress';
+import { readReport } from '@/lib/blocks/read';
+import { ReportWorkspace } from './_components/report-workspace';
 
 const PlatformSchema = z.enum(['reddit', 'x', 'hn', 'indiehackers']);
 const StatusSchema = z.enum(['new', 'copied', 'replied', 'dismissed']);
@@ -53,6 +55,15 @@ export default async function ProjectPage({
     .eq('id', projectId)
     .single();
   if (!project) notFound();
+
+  const { data: modularRows, error: modularError } = await supabase.from('project_blocks').select('block_key').eq('project_id', projectId).limit(1);
+  if (!modularError && (modularRows?.length || project.scan_status === 'pending' || project.scan_status === 'scanning')) {
+    const report = await readReport(supabase, projectId);
+    if (report) {
+      const checkoutUrl = report.paid ? null : buildCheckoutUrl({ userId: user.id, projectId, email: user.email ?? '' });
+      return <ReportWorkspace initial={report} checkoutUrl={checkoutUrl} />;
+    }
+  }
 
   const paid = await hasValidationPass(supabase, projectId);
 

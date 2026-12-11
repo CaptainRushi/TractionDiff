@@ -45,3 +45,9 @@ supabase/.temp/
 
 # graphify generated output
 graphify-out/
+
+# agent review output
+.impeccible/
+
+# generated design images
+Gemini_Generated_Image_*.png

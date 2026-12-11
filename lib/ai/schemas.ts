@@ -147,3 +147,115 @@ export const ReplyDraftBatchSchema = z.object({
 });
 
 export type ReplyDraftBatch = z.infer<typeof ReplyDraftBatchSchema>;
+
+// Modular reports share the same evidence and validation boundary as the legacy report.
+const Text = z.string().min(1).max(2_000);
+const Evidence = z.array(z.string().min(1).max(2_048)).min(1).max(5);
+const Recommendation = z.object({ title: Text, reason: Text, action: Text, source_refs: Evidence });
+const Recommendations = z.array(Recommendation).min(1).max(7);
+
+export const Block01XRaySchema = FeatureInventorySchema.extend({
+  detected_stack: z.array(z.object({ name: Text, category: z.enum(['framework', 'database', 'auth', 'other']), source_ref: Text })).max(20),
+});
+
+const Pillar = (max: number) => z.object({
+  score: z.number().int().min(0).max(max),
+  evidence: Text,
+  fix: Text,
+  source_refs: Evidence,
+  confidence: z.enum(['observed', 'inferred', 'unknown']),
+});
+export const Block02Audit100Schema = z.object({
+  overall_score: z.number().int().min(0).max(100),
+  verdict_label: z.enum(['Fix before promoting', 'Leaky bucket', 'Launch ready', 'Strong foundations']),
+  pillar_scores: z.object({
+    domain_name: Pillar(10), ui_ux_design: Pillar(15), feature_strength: Pillar(15),
+    security_posture: Pillar(15), terms_and_conditions: Pillar(10), privacy_policy: Pillar(10),
+    positioning_clarity: Pillar(15), distribution_readiness: Pillar(10),
+  }),
+  root_causes: Recommendations,
+});
+export const Block03FeatureTriageSchema = z.object({
+  required_to_win: Recommendations,
+  keep_and_polish: Recommendations,
+  waste_to_implement_now: z.array(Recommendation.extend({ estimated_hours_saved: z.number().int().min(1).max(1_000) })).min(1).max(7),
+});
+export const Block04GapsDiffSchema = z.object({
+  original_hero: z.string().max(500),
+  rewritten_hero: z.string().min(1).max(95),
+  rewritten_subheadline: z.string().min(1).max(220),
+  rewritten_bullets: z.array(Text).length(3),
+  clarity_before: z.number().int().min(0).max(100),
+  clarity_after: z.number().int().min(0).max(100),
+  jargon_flags: z.array(JargonFlagSchema).max(15),
+  platform_gaps_vs_market: Recommendations,
+  source_refs: Evidence,
+});
+export const Block05StrategySchema = z.object({
+  positioning_statement: Text,
+  marketing_strategy: Recommendations,
+  product_upgrades: Recommendations,
+  pricing_and_offer: z.object({ pricing_ladder: Text, risk_reversal: Text, lead_magnet: Text }),
+  market_feedback_loop: Text,
+});
+export const Block06GrowthRetentionSchema = z.object({
+  acquisition: z.array(z.object({ milestone: z.enum(['0 to 10', '10 to 100']), channel: Text, exact_action: Text, success_measure: Text })).min(2).max(5),
+  sales_multipliers: Recommendations,
+  retention: z.object({ day_1: Text, day_7: Text, day_30: Text, churn_recovery_triggers: z.array(Text).min(1).max(5) }),
+});
+export const Block07AdsColdDmSchema = z.object({
+  free_organic_plays: Recommendations,
+  paid_ads: z.array(z.object({
+    network: z.enum(['Google Search', 'Reddit Ads', 'X Ads', 'Meta Retargeting']),
+    prerequisite: Text, budget_cap_usd: z.number().int().min(0).max(500),
+    targeting: Text, headline: Text, stop_loss_rule: Text,
+  })).length(4),
+  cold_dm_rules: z.array(Text).min(3).max(5),
+  scripts: z.array(z.object({ platform: z.enum(['X', 'Reddit', 'LinkedIn', 'IndieHackers']), scenario: Text, opening_lines: z.array(z.string().min(1).max(180)).length(3), follow_up_day_4: Text })).length(4),
+});
+export const Block08SamplePostsSchema = z.object({
+  x: z.object({ hook: z.string().min(1).max(280), posts: z.array(z.string().min(1).max(280)).min(3).max(6) }),
+  threads: z.string().min(1).max(500),
+  reddit: z.object({ subreddits: z.array(Text).min(1).max(5), title: Text, body: Text, mod_safety_note: Text }),
+  hacker_news: z.object({ title: z.string().min(1).max(80), first_comment: Text }),
+  product_hunt: z.object({ tagline: z.string().min(1).max(60), description: z.string().min(1).max(260), maker_comment: Text, gallery_titles: z.array(Text).length(4) }),
+});
+export const Block09RadarCommunitiesSchema = z.object({
+  recommended_communities: z.array(z.object({ name: Text, platform: Text, why_buyers_are_there: Text, contribution_angle: Text, rules_to_check: Text })).min(5).max(10),
+});
+export const ToolCategorySchema = z.enum(['building_dev', 'monitoring_errors', 'analytics', 'marketing', 'sales_outbound', 'crm', 'social_posting', 'image_design_video', 'email_lifecycle', 'payments_billing', 'auth_security', 'legal_compliance', 'ai_agents', 'seo_content']);
+export const ToolSchema = z.object({
+  slug: z.string().regex(/^[a-z0-9-]+$/), name: Text, domain: z.string().regex(/^[a-z0-9.-]+$/),
+  icon_slug: z.string().regex(/^[a-z0-9]+$/), category: ToolCategorySchema,
+  pricing_model: z.enum(['free', 'freemium', 'paid', 'open_source']),
+  short_pitch: Text, website_url: z.url().startsWith('https://'),
+  compatible_stacks: z.array(z.string()), solves_gaps: z.array(z.string()),
+  verified_at: z.string().nullable(),
+});
+export const Block10ToolsStackSchema = z.object({
+  catalog_count: z.number().int().min(0),
+  matches: z.array(ToolSchema.extend({ why_for_this_saas: Text, priority: z.enum(['essential_now', 'recommended_next', 'scale_later']) })).max(LIMITS.MAX_TOOL_MATCHES),
+  category_counts: z.array(z.object({ category: ToolCategorySchema, count: z.number().int().min(0) })),
+  matching_method: z.enum(['rules', 'vector_and_rules']),
+});
+export const Block11AiPlaybookSchema = z.object({
+  coding_workflow: Recommendations, security_and_quality_checks: Recommendations,
+  marketing_without_slop: z.array(z.object({ task: Text, wrong_way: Text, human_review: Text })).min(3).max(5),
+});
+
+export const BLOCK_SCHEMAS = {
+  block_01_xray: Block01XRaySchema, block_02_audit_100: Block02Audit100Schema,
+  block_03_feature_triage: Block03FeatureTriageSchema, block_04_gaps_diff: Block04GapsDiffSchema,
+  block_05_strategy: Block05StrategySchema, block_06_growth_retention: Block06GrowthRetentionSchema,
+  block_07_ads_cold_dm: Block07AdsColdDmSchema, block_08_sample_posts: Block08SamplePostsSchema,
+  block_09_radar_communities: Block09RadarCommunitiesSchema, block_10_tools_stack: Block10ToolsStackSchema,
+  block_11_ai_playbook: Block11AiPlaybookSchema,
+} as const;
+export const BlockKeySchema = z.enum(Object.keys(BLOCK_SCHEMAS) as [keyof typeof BLOCK_SCHEMAS, ...(keyof typeof BLOCK_SCHEMAS)[]]);
+export type BlockKey = z.infer<typeof BlockKeySchema>;
+export const AnimationTypeSchema = z.enum(['radar_sweep', 'code_beam', 'shield_pulse', 'diff_morph', 'tool_orbit', 'block_unlock', 'complete', 'warning']);
+export const TelemetrySchema = z.object({
+  id: z.number().int(), phase_code: z.string(), animation_type: AnimationTypeSchema,
+  message: z.string(), active_artifact: z.string().nullable(), progress_pct: z.number().min(0).max(100),
+  unlocked_block_key: BlockKeySchema.nullable(),
+});
