@@ -41,8 +41,9 @@ const LemonSchema = z.object({
     id: z.string().min(1),
     attributes: z.object({
       status: z.string().optional(),
-      total: z.number().int(),
-      currency: z.string().min(1),
+      total: z.number().int().positive(),
+      currency: z.string().length(3),
+      first_order_item: z.object({ product_id: z.union([z.number().int(), z.string()]) }),
     }),
   }),
 });
@@ -53,9 +54,11 @@ const StripeSchema = z.object({
   data: z.object({
     object: z.object({
       id: z.string().min(1),
-      amount_total: z.number().int().nullable().optional(),
-      currency: z.string().optional(),
-      metadata: z.record(z.string(), z.string()).optional(),
+      amount_total: z.number().int().positive(),
+      currency: z.string().length(3),
+      payment_status: z.literal('paid'),
+      payment_link: z.string(),
+      client_reference_id: z.string(),
     }),
   }),
 });
@@ -66,6 +69,7 @@ function parseLemon(rawBody: string): PaymentEvent | null {
   const { meta, data } = parsed.data;
   if (meta.event_name !== 'order_created') return null;
   if (data.attributes.status !== 'paid') return null;
+  if (String(data.attributes.first_order_item.product_id) !== process.env.PAYMENT_PRODUCT_ID) return null;
 
   const userId = IdSchema.safeParse(meta.custom_data?.user_id);
   const projectId = IdSchema.safeParse(meta.custom_data?.project_id);
@@ -86,12 +90,14 @@ function parseStripe(rawBody: string): PaymentEvent | null {
   const parsed = StripeSchema.safeParse(JSON.parse(rawBody));
   if (!parsed.success) return null;
   const { data } = parsed.data;
-  if (parsed.data.type !== 'checkout.session.completed') return null;
+  if (!['checkout.session.completed', 'checkout.session.async_payment_succeeded'].includes(parsed.data.type)) return null;
+  if (data.object.payment_link !== process.env.PAYMENT_PRODUCT_ID) return null;
 
-  const userId = IdSchema.safeParse(data.object.metadata?.user_id);
-  const projectId = IdSchema.safeParse(data.object.metadata?.project_id);
+  const [account, project, extra] = data.object.client_reference_id.split('_');
+  if (extra !== undefined) return null;
+  const userId = IdSchema.safeParse(account);
+  const projectId = IdSchema.safeParse(project);
   if (!userId.success || !projectId.success) return null;
-  if (!data.object.amount_total) return null;
 
   return {
     provider: 'stripe',
@@ -99,24 +105,19 @@ function parseStripe(rawBody: string): PaymentEvent | null {
     userId: userId.data,
     projectId: projectId.data,
     amountCents: data.object.amount_total,
-    currency: data.object.currency ?? 'usd',
-    productKey: data.object.metadata?.product_key ?? 'validation_pass',
+    currency: data.object.currency,
+    productKey: 'validation_pass',
   };
 }
 
 function verifyStripe(rawBody: string, signature: string, secret: string): boolean {
-  const parts = Object.fromEntries(
-    signature.split(',').map((part) => {
-      const [key, ...rest] = part.split('=');
-      return [key, rest.join('=')];
-    }),
-  );
-  const timestamp = Number(parts.t);
-  const expected = parts.v1;
-  if (!Number.isFinite(timestamp) || !expected) return false;
+  const parts = signature.split(',').map((part) => part.trim());
+  const timestamp = Number(parts.find((part) => part.startsWith('t='))?.slice(2));
+  if (!Number.isSafeInteger(timestamp)) return false;
   // Five-minute tolerance: an old signed body cannot be replayed forever.
   if (Math.abs(Date.now() / 1000 - timestamp) > 300) return false;
-  return safeEqual(hmac(secret, `${timestamp}.${rawBody}`), expected);
+  const digest = hmac(secret, `${timestamp}.${rawBody}`);
+  return parts.some((part) => part.startsWith('v1=') && safeEqual(digest, part.slice(3)));
 }
 
 // Verifies first, parses second. Returns null for anything that is not a paid validation pass.
@@ -144,12 +145,16 @@ export function buildCheckoutUrl(args: {
   email: string;
 }): string | null {
   const base = process.env.PAYMENT_CHECKOUT_URL;
-  if (!base) return null;
-  if (provider() !== 'lemonsqueezy') return null;
-
-  const url = new URL(base);
-  url.searchParams.set('checkout[custom][user_id]', args.userId);
-  url.searchParams.set('checkout[custom][project_id]', args.projectId);
-  url.searchParams.set('checkout[email]', args.email);
-  return url.toString();
+  const selected = provider();
+  const url = base ? URL.parse(base) : null;
+  if (!selected || !process.env.PAYMENT_PRODUCT_ID || url?.protocol !== 'https:' || url.username || url.password) return null;
+  if (selected === 'stripe') {
+    url.searchParams.set('client_reference_id', `${args.userId}_${args.projectId}`);
+    if (args.email) url.searchParams.set('prefilled_email', args.email);
+  } else {
+    url.searchParams.set('checkout[custom][user_id]', args.userId);
+    url.searchParams.set('checkout[custom][project_id]', args.projectId);
+    if (args.email) url.searchParams.set('checkout[email]', args.email);
+  }
+  return url.href;
 }

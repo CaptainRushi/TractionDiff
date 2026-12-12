@@ -52,8 +52,17 @@ describe('buildRadarQueries', () => {
   it('caps serper and hn queries', () => {
     const keywords = Array.from({ length: 12 }, (_, i) => `pain ${i}`);
     const result = buildRadarQueries(keywords);
-    expect(result.serper).toHaveLength(LIMITS.MAX_SEARCH_QUERIES);
-    expect(result.hn).toHaveLength(LIMITS.MAX_SEARCH_QUERIES);
+    expect(result.serper.length + result.hn.length).toBeLessThanOrEqual(LIMITS.MAX_SEARCH_QUERIES);
+    for (const platform of ['reddit', 'x', 'indiehackers', 'threads']) {
+      expect(result.serper.filter((query) => query.platform === platform)).toHaveLength(LIMITS.MAX_QUERIES_PER_PLATFORM);
+    }
+    expect(result.hn).toHaveLength(LIMITS.MAX_QUERIES_PER_PLATFORM);
+  });
+
+  it('uses the founder pain and varies rival searches across platforms', () => {
+    const result = buildRadarQueries([], ['Competitor A', 'Competitor B'], 'slow migrations');
+    expect(result.hn).toEqual(['slow migrations', 'Competitor A']);
+    expect(result.serper.map(({ query }) => query)).toContain('"Competitor B" alternatives');
   });
 
   it('trims, drops empties and duplicates', () => {

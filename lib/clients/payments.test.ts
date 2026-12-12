@@ -1,5 +1,5 @@
 import { createHmac } from 'node:crypto';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildCheckoutUrl, verifyWebhook } from './payments';
 
 const USER_ID = '11111111-1111-4111-8111-111111111111';
@@ -14,7 +14,7 @@ const lemonBody = JSON.stringify({
   data: {
     id: 'order_123',
     type: 'orders',
-    attributes: { status: 'paid', total: 2900, currency: 'USD' },
+    attributes: { status: 'paid', total: 2900, currency: 'USD', first_order_item: { product_id: 123 } },
   },
 });
 
@@ -25,6 +25,7 @@ afterEach(() => {
 });
 
 describe('verifyWebhook (lemonsqueezy)', () => {
+  beforeEach(() => vi.stubEnv('PAYMENT_PRODUCT_ID', '123'));
   it('accepts a valid signature and returns the payment event', () => {
     vi.stubEnv('PAYMENT_PROVIDER', 'lemonsqueezy');
     vi.stubEnv('PAYMENT_WEBHOOK_SECRET', SECRET);
@@ -68,6 +69,13 @@ describe('verifyWebhook (lemonsqueezy)', () => {
     expect(verifyWebhook(body, signature)).toBeNull();
   });
 
+  it('rejects a signed order for another product', () => {
+    vi.stubEnv('PAYMENT_PROVIDER', 'lemonsqueezy');
+    vi.stubEnv('PAYMENT_WEBHOOK_SECRET', SECRET);
+    vi.stubEnv('PAYMENT_PRODUCT_ID', '999');
+    expect(verifyWebhook(lemonBody, lemonSignature)).toBeNull();
+  });
+
   it('rejects missing or invalid metadata', () => {
     vi.stubEnv('PAYMENT_PROVIDER', 'lemonsqueezy');
     vi.stubEnv('PAYMENT_WEBHOOK_SECRET', SECRET);
@@ -78,6 +86,7 @@ describe('verifyWebhook (lemonsqueezy)', () => {
 });
 
 describe('verifyWebhook (stripe)', () => {
+  beforeEach(() => vi.stubEnv('PAYMENT_PRODUCT_ID', 'plink_validation'));
   const stripeBody = JSON.stringify({
     id: 'evt_1',
     type: 'checkout.session.completed',
@@ -86,7 +95,7 @@ describe('verifyWebhook (stripe)', () => {
         id: 'cs_1',
         amount_total: 2900,
         currency: 'usd',
-        metadata: { user_id: USER_ID, project_id: PROJECT_ID, product_key: 'validation_pass' },
+        payment_status: 'paid', payment_link: 'plink_validation', client_reference_id: `${USER_ID}_${PROJECT_ID}`,
       },
     },
   });
@@ -120,6 +129,7 @@ describe('buildCheckoutUrl', () => {
   it('adds trusted metadata to the hosted checkout link', () => {
     vi.stubEnv('PAYMENT_PROVIDER', 'lemonsqueezy');
     vi.stubEnv('PAYMENT_CHECKOUT_URL', 'https://store.lemonsqueezy.com/checkout/buy/abc');
+    vi.stubEnv('PAYMENT_PRODUCT_ID', '123');
     const url = new URL(
       buildCheckoutUrl({ userId: USER_ID, projectId: PROJECT_ID, email: 'buyer@example.com' }) ?? '',
     );

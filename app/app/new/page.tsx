@@ -18,6 +18,7 @@ const errors: Record<string, string> = {
   RATE_LIMITED: `Three scans per day is the limit (${LIMITS.SCANS_PER_USER_PER_DAY}). Try again tomorrow.`,
   INVALID_INPUT: 'Check the fields and try again.',
   ALREADY_HAVE_PROJECT: 'You already have a project. Delete it from /app before creating another.',
+  BACKEND_UNAVAILABLE: 'The scan worker is unavailable. Try again once it is online.',
 };
 
 const pricePoints = [

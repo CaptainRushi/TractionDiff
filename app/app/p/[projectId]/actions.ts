@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { LIMITS } from '@/lib/config/limits';
+import { hasValidationPass } from '@/lib/entitlements/check';
 import { inngest } from '@/lib/inngest/client';
 import { canTransition, type SignalStatus } from '@/lib/radar/status';
 import { createClient } from '@/lib/supabase/server';
@@ -58,20 +59,20 @@ export async function retryRadar(formData: FormData) {
     .single();
   if (!project) redirect('/app');
 
-  // Paywall: the entitlement check for retries lands with Phase 7 (docs/04).
+  if (!(await hasValidationPass(supabase, project.id))) redirect(`/app/p/${project.id}?radar=locked`);
   const since = new Date(Date.now() - LIMITS.RADAR_REFRESH_HOURS * 60 * 60 * 1000).toISOString();
   const { data: recent } = await supabase
     .from('scan_events')
     .select('id')
     .eq('project_id', project.id)
-    .eq('step', 'radar.finish')
-    .eq('status', 'ok')
+    .eq('step', 'radar.start')
     .gte('created_at', since)
     .limit(1);
   if (recent?.length) redirect(`/app/p/${project.id}?radar=wait`);
 
   try {
     await inngest.send({
+      id: `radar:${project.id}:${Math.floor(Date.now() / (LIMITS.RADAR_REFRESH_HOURS * 3_600_000))}`,
       name: 'tractiondiff/radar.refresh',
       data: { projectId: project.id, userId: user.id },
     });

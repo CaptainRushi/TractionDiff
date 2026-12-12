@@ -5,6 +5,7 @@ const PLATFORMS: { platform: RadarPlatform; site: string }[] = [
   { platform: 'reddit', site: 'reddit.com' },
   { platform: 'x', site: 'x.com' },
   { platform: 'indiehackers', site: 'indiehackers.com' },
+  { platform: 'threads', site: 'threads.com' },
 ];
 
 const TRACKING_PARAM = /^(utm_|fbclid$|gclid$|ref$|source$|si$|igshid$)/;
@@ -24,6 +25,7 @@ export function normalizeExternalUrl(raw: string): string | null {
   let host = url.hostname.toLowerCase().replace(/^www\./, '');
   if (['twitter.com', 'mobile.twitter.com', 'm.twitter.com'].includes(host)) host = 'x.com';
   if (['old.reddit.com', 'm.reddit.com', 'mobile.reddit.com'].includes(host)) host = 'reddit.com';
+  if (host === 'threads.net') host = 'threads.com';
   url.hostname = host;
 
   for (const key of [...url.searchParams.keys()]) {
@@ -47,7 +49,7 @@ export function dedupeHits(hits: SearchHit[]): SearchHit[] {
 }
 
 // Fixed templates from stored keywords: balanced across platforms, hard-capped by docs/15.
-export function buildRadarQueries(keywords: string[]): {
+export function buildRadarQueries(keywords: string[], competitorNames: string[] = [], pain?: string): {
   serper: { platform: RadarPlatform; site: string; query: string }[];
   hn: string[];
 } {
@@ -59,14 +61,14 @@ export function buildRadarQueries(keywords: string[]): {
     ),
   ].slice(0, LIMITS.MAX_RADAR_KEYWORDS);
 
-  const serper: { platform: RadarPlatform; site: string; query: string }[] = [];
-  for (const keyword of clean) {
-    for (const platform of PLATFORMS) {
-      if (serper.length >= LIMITS.MAX_SEARCH_QUERIES) break;
-      serper.push({ ...platform, query: keyword });
-    }
-    if (serper.length >= LIMITS.MAX_SEARCH_QUERIES) break;
-  }
-
-  return { serper, hn: clean.slice(0, LIMITS.MAX_SEARCH_QUERIES) };
+  const rivals = competitorNames.map((name) => name.replace(/[^\p{L}\p{N} .-]/gu, '').trim().slice(0, 50)).filter(Boolean);
+  const first = clean[0] ?? pain?.trim().slice(0, 120);
+  const second = rivals[0] ? `"${rivals[0]}" alternatives` : pain?.trim().slice(0, 120) || clean[1];
+  const terms = [...new Set([first, second].filter((item): item is string => Boolean(item)))].slice(0, LIMITS.MAX_QUERIES_PER_PLATFORM);
+  return {
+    serper: terms.flatMap((query, index) => PLATFORMS.map((platform, i) => ({
+      ...platform, query: index === 1 && rivals.length > 1 ? `"${rivals[i % rivals.length]}" alternatives` : query,
+    }))).slice(0, LIMITS.MAX_SEARCH_QUERIES),
+    hn: terms.map((query, i) => i === 1 && rivals[0] ? rivals[0] : query),
+  };
 }

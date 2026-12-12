@@ -13,7 +13,7 @@ import { ExternalLink, Info, Radio } from 'lucide-react';
 import { IntentMeter } from '@/components/shared/intent-meter';
 import { CopyButton } from './copy-button';
 
-const PLATFORMS = ['reddit', 'x', 'hn', 'indiehackers'] as const;
+const PLATFORMS = ['reddit', 'x', 'hn', 'indiehackers', 'threads'] as const;
 const STATUSES = ['new', 'copied', 'replied', 'dismissed'] as const;
 
 export interface RadarFilters {
@@ -151,7 +151,7 @@ export function RadarList({
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge variant="secondary" className="font-mono text-[10px]">{{ reddit: 'RD · Reddit', hn: 'HN · Hacker News', x: 'X', indiehackers: 'IH · IndieHackers' }[card.platform] ?? card.platform}</Badge>
-                  {paid ? (
+                  {!card.locked ? (
                     <span className="text-xs text-muted-foreground">
                       {age(card.publishedAt ?? card.createdAt)}
                     </span>
@@ -172,7 +172,7 @@ export function RadarList({
                 <p className="text-sm text-muted-foreground dark:text-muted-foreground">{card.snippet}</p>
               ) : null}
 
-              {paid ? (
+              {!card.locked ? (
                 <>
                   <div className="flex flex-wrap items-center gap-2">
                     {card.externalUrl ? (

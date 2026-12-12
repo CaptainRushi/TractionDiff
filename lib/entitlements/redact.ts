@@ -107,6 +107,11 @@ export interface RadarCard {
   externalUrl: string | null;
   publicReply: string | null;
   dm: string | null;
+  locked?: boolean;
+  communityName?: string | null;
+  signalType?: string;
+  requestedFeature?: string | null;
+  communityRuleWarning?: string | null;
 }
 
 export function redactRadar(
@@ -118,7 +123,7 @@ export function redactRadar(
     platform: signal.platform,
     score: signal.pain_intent_score,
     status: signal.status,
-    title: signal.post_title,
+    title: full ? signal.post_title : null,
     createdAt: signal.created_at,
     publishedAt: signal.published_at,
     snippet: full ? signal.post_snippet : null,
@@ -126,12 +131,17 @@ export function redactRadar(
     externalUrl: full ? signal.external_url : null,
     publicReply: full ? signal.drafted_public_reply : null,
     dm: full ? signal.drafted_dm : null,
+    locked: !full,
+    communityName: signal.community_name,
+    signalType: signal.signal_type,
+    requestedFeature: full ? signal.requested_feature : null,
+    communityRuleWarning: full ? signal.community_rule_warning : null,
   });
 
   if (paid) return { cards: signals.map((signal) => toCard(signal, true)), hiddenCount: 0 };
 
   return {
-    cards: signals.slice(0, 3).map((signal) => toCard(signal, false)),
+    cards: signals.slice(0, 3).map((signal, i) => toCard(signal, i === 0)),
     hiddenCount: Math.max(0, signals.length - 3),
   };
 }

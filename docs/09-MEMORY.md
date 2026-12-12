@@ -216,3 +216,17 @@ Commands run: local secret scan (clean after excluding test fixtures), forbidden
 Real integrations tested: none. The workflow has not run on GitHub yet.
 Known failures: deployment, production smoke test and `v0.1.0` tag are blocked on a Vercel project, domain, Supabase/Inngest/payment/Resend/Sentry/PostHog keys. Branch protection is a repository setting for the human.
 Next command: push, then watch the first GitHub Actions run.
+
+### Session 2026-12-12 (backend v2)
+
+- Fixed the scan event mismatch and reused the modular backend from `codex/eleven-block-scan` on `codex/backend-v2`. The existing form and report now use the worker's output with the current layout. Added intake and adaptive follow-up, 12-block reports, passive website and repository evidence, competitors, five-platform radar, a 43-tool catalog, telemetry, regeneration, payment fulfillment, and account deletion APIs.
+- Applied migrations `0007` and `0008` to the connected TractionDiff project. The project already had `0001` through `0006`. Replaced the obsolete public Supabase URL and publishable key in the ignored local environment file. The previous hostname returned `ENOTFOUND`. Supabase Auth health now returns `200`.
+- Verified `npm run typecheck`, `npm run lint`, `RUN_LIVE_SCANNER=1 npm test` (119 tests), and `npm run build`. The production build uses the default Node.js runtime because Cache Components rejects an explicit `runtime` export. The GitHub and website smoke test used public sources.
+- Verified database access with `scripts/verify-backend-v2.sql` against the connected project. Tests checked intake and report writes, the three free payloads, all twelve paid payloads, cross-user denial, one full radar lead plus two teasers, payment replay, and three Realtime publications. Test rows rolled back. The catalog has 43 rows, including six video tools.
+- Started the production build locally and verified live catalog reads, `401` on signed-out scan and report requests, `400` on a forged payment webhook, and Inngest registration metadata.
+- The scan keeps model evidence bounded and stores extracted findings for regeneration. The Headroom TypeScript wrapper requires a separate Python service.
+
+**Blockers**
+
+- `npm run verify:rls` reported missing Supabase credentials before the checker loaded `.env.local`. The rerun reached the corrected public configuration and still needs `SUPABASE_SERVICE_ROLE_KEY`. The separate SQL verification passed.
+- The signed-in scan and provider checkout still need GitHub OAuth enabled in Supabase and the worker, model, search, and payment settings documented in `docs/11-ENV-SETUP.md`. Live email verification also needs Resend credentials.
