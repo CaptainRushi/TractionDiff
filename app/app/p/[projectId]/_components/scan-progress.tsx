@@ -3,11 +3,11 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
+import { CheckCircle2, Circle, Loader2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { track } from '@/lib/analytics/client';
-import { Circle, CircleCheck, Loader2, Search, TriangleAlert } from 'lucide-react';
 
 // The backend has nine steps; the UI shows six stable stages.
 const STAGES = [
@@ -55,8 +55,61 @@ export function ScanProgress({ project }: { project: ProjectProgress }) {
     return () => clearInterval(timer);
   }, [project.startedAt, done]);
 
+  const [live, setLive] = useState(true);
+  const [message, setMessage] = useState<string | null>(null);
+
+  // Server-Sent Events first; polling takes over if the stream cannot stay open.
   useEffect(() => {
     if (done) return;
+    const stream = new EventSource(`/api/scans/${project.id}/stream`);
+    const onTelemetry = (event: MessageEvent<string>) => {
+      try {
+        const entry = JSON.parse(event.data) as {
+          message?: unknown;
+          progress_pct?: unknown;
+          animation_type?: unknown;
+        };
+        if (typeof entry.message === 'string') setMessage(entry.message);
+        if (typeof entry.progress_pct === 'number') {
+          const index = Math.min(
+            STAGES.length - 1,
+            Math.floor(entry.progress_pct / (100 / STAGES.length)),
+          );
+          setStep(STAGES[index]);
+        }
+        if (entry.animation_type === 'block_unlock') router.refresh();
+      } catch {
+        // Ignore a malformed telemetry frame; the next one replaces it.
+      }
+    };
+    const onTerminal = (event: MessageEvent<string>) => {
+      stream.close();
+      try {
+        const terminal = JSON.parse(event.data) as { status?: unknown };
+        if (terminal.status === 'ready' || terminal.status === 'failed') {
+          setStatus(terminal.status);
+          if (terminal.status === 'ready' && !readyTracked.current) {
+            readyTracked.current = true;
+            track('scan_ready', { projectId: project.id });
+          }
+          if (terminal.status === 'failed') setError('The scan failed. You were not charged.');
+        }
+      } catch {
+        // Refresh below reads the authoritative status.
+      }
+      router.refresh();
+    };
+    stream.addEventListener('telemetry', onTelemetry);
+    stream.addEventListener('terminal', onTerminal);
+    stream.onerror = () => {
+      stream.close();
+      setLive(false);
+    };
+    return () => stream.close();
+  }, [done, project.id, router]);
+
+  useEffect(() => {
+    if (done || live) return;
 
     const poll = async () => {
       try {
@@ -94,38 +147,37 @@ export function ScanProgress({ project }: { project: ProjectProgress }) {
     void poll();
     const timer = setInterval(poll, 2000);
     return () => clearInterval(timer);
-  }, [done, project.id, router]);
+  }, [done, live, project.id, router]);
 
   const current = step ? Math.max(0, STAGES.findIndex((stage) => stage === step)) : 0;
   const elapsedLabel = `${Math.floor(elapsed / 60)}:${String(elapsed % 60).padStart(2, '0')}`;
 
   return (
-    <div className="mx-auto max-w-xl space-y-6 py-4 sm:py-8">
-      <div className="text-center"><span className="mx-auto mb-5 flex size-12 items-center justify-center rounded-full border border-border bg-muted"><Search className="size-5 text-muted-foreground" /></span><h1 className="text-3xl font-semibold tracking-tight">{status === 'failed' ? 'The scan needs another try.' : 'Reading between the lines.'}</h1><p className="mt-3 text-sm text-muted-foreground">{status === 'failed' ? 'Your source could not be read. Review the details below.' : 'Your product, your message, and the people looking for it.'}</p></div>
-    <Card>
+    <Card className="mx-auto max-w-[580px] bg-background">
       <CardHeader>
         <div className="flex items-center justify-between gap-3">
-          <CardTitle>{project.name}</CardTitle>
+          <CardTitle className="text-xl">{project.name}</CardTitle>
           <Badge variant={status === 'failed' ? 'destructive' : 'secondary'}>{status}</Badge>
         </div>
       </CardHeader>
       <CardContent className="space-y-6">
-        <p className="text-sm text-muted-foreground dark:text-muted-foreground">
-          {status === 'failed' ? 'Scan stopped. Review your sources and try again.' : status === 'ready' ? 'Scan complete. Your report is ready.' : <><span className="font-mono tabular-nums">{elapsedLabel}</span> elapsed · You can leave this page; the scan keeps running.</>}
+        <p className="font-mono text-xs tabular-nums text-muted-foreground">
+          {message ? `${message} · ` : ''}
+          {elapsedLabel} elapsed · You can leave this page; the scan keeps running.
         </p>
 
         {warnings.length ? (
-          <ul className="space-y-1 text-sm text-warning-text">
+          <ul className="space-y-1.5 rounded-2xl bg-warning-tint px-4 py-3 text-sm text-warning-text">
             {warnings.map((warning) => (
-              <li key={warning} className="flex items-start gap-2"><TriangleAlert className="mt-0.5 size-3.5 shrink-0" />{warning}</li>
+              <li key={warning}>{warning}</li>
             ))}
           </ul>
         ) : null}
 
-        <ol className="space-y-3" aria-live="polite">
+        <ol className="divide-y divide-border rounded-[20px] bg-muted/40 px-4" aria-live="polite">
           {STAGES.map((stage, index) => {
             const state =
-              status === 'ready' ? 'done' : status === 'failed'
+              status === 'failed'
                 ? index < current
                   ? 'done'
                   : 'upcoming'
@@ -141,22 +193,20 @@ export function ScanProgress({ project }: { project: ProjectProgress }) {
                 key={stage}
                 className={
                   state === 'upcoming'
-                    ? 'flex min-h-12 items-center gap-3 rounded-md border border-transparent px-3 text-sm text-muted-foreground'
-                    : state === 'current' ? 'flex min-h-12 items-center gap-3 rounded-md border border-border bg-muted/50 px-3 text-sm text-foreground' : 'flex min-h-12 items-center gap-3 rounded-md border border-transparent px-3 text-sm text-foreground'
+                    ? 'flex items-center gap-3 py-3.5 text-sm text-muted-foreground'
+                    : 'flex items-center gap-3 py-3.5 text-sm font-medium text-foreground'
                 }
               >
-                <span
-                  aria-hidden
-                  className={
-                    state === 'done'
-                      ? 'text-success'
-                      : state === 'current'
-                        ? 'text-info-text'
-                        : 'text-muted-foreground'
-                  }
-                >
-                  {state === 'done' ? <CircleCheck className="size-4" /> : state === 'current' ? <Loader2 className="size-4 animate-spin" /> : <Circle className="size-4" />}
-                </span>
+                {state === 'done' ? (
+                  <CheckCircle2 className="size-4 shrink-0 text-success" aria-hidden="true" />
+                ) : state === 'current' ? (
+                  <Loader2
+                    className="size-4 shrink-0 animate-spin text-foreground"
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <Circle className="size-4 shrink-0 text-muted-foreground/60" aria-hidden="true" />
+                )}
                 <span>
                   {stage}
                   {state === 'current' ? <span className="sr-only"> (current step)</span> : null}
@@ -168,7 +218,10 @@ export function ScanProgress({ project }: { project: ProjectProgress }) {
 
         {status === 'failed' ? (
           <div className="space-y-3">
-            <p role="alert" className="text-sm text-danger-text">
+            <p
+              role="alert"
+              className="rounded-2xl bg-danger-tint px-4 py-3 text-sm font-medium text-danger-text"
+            >
               {error ?? 'The scan failed. You were not charged.'}
             </p>
             <Button asChild variant="outline">
@@ -178,6 +231,5 @@ export function ScanProgress({ project }: { project: ProjectProgress }) {
         ) : null}
       </CardContent>
     </Card>
-    </div>
   );
 }

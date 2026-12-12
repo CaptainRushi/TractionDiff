@@ -10,15 +10,21 @@ import { MOBBIN_EASE } from '@/lib/design/tokens';
 import { cn } from '@/lib/utils';
 
 const CATEGORIES = [
-  'B2B SaaS',
-  'Micro-SaaS',
-  'DevTool / API',
-  'AI Agent',
-  'Consumer App',
-  'Marketplace',
+  { value: 'b2b_saas', label: 'B2B SaaS' },
+  { value: 'micro_saas', label: 'Micro-SaaS' },
+  { value: 'devtool', label: 'DevTool / API' },
+  { value: 'ai_agent', label: 'AI Agent' },
+  { value: 'b2c_app', label: 'Consumer App' },
+  { value: 'marketplace', label: 'Marketplace' },
 ] as const;
 
-const STAGES = ['Building MVP', '0 Users', '1–50 Users', '$1–$1k MRR', '$1k+ MRR'] as const;
+const STAGES = [
+  { value: 'pre_launch', label: 'Building MVP' },
+  { value: 'launched_zero_users', label: '0 Users' },
+  { value: 'launched_low_users', label: '1–50 Users' },
+  { value: 'early_revenue', label: '$1–$1k MRR' },
+  { value: 'scaling', label: '$1k+ MRR' },
+] as const;
 
 const CHANNELS = [
   'X',
@@ -55,8 +61,8 @@ export function SaasDiscoveryWizard({
   const [pitch, setPitch] = useState('');
   const [targetUsers, setTargetUsers] = useState('');
   const [painProblem, setPainProblem] = useState('');
-  const [category, setCategory] = useState<string>('B2B SaaS');
-  const [stage, setStage] = useState<string>('1–50 Users');
+  const [category, setCategory] = useState<string>('b2b_saas');
+  const [stage, setStage] = useState<string>('launched_low_users');
 
   // Step 2
   const [pricingText, setPricingText] = useState('');
@@ -70,7 +76,9 @@ export function SaasDiscoveryWizard({
   const [adaptiveQuestions, setAdaptiveQuestions] = useState<AdaptiveQuestion[]>([]);
   const [loadingAdaptive, setLoadingAdaptive] = useState(false);
 
-  const [submitting, setSubmitting] = useState(false);
+  const hasCompleteIntake = Boolean(
+    pitch.trim() && targetUsers.trim() && painProblem.trim() && bottleneck.trim(),
+  );
 
   const addCompetitor = () => {
     const cleaned = competitorInput.trim();
@@ -157,6 +165,8 @@ export function SaasDiscoveryWizard({
       }
     })();
 
+  const [submitting, setSubmitting] = useState(false);
+
   const stepLabel =
     adaptiveQuestions.length > 0
       ? 'AI Follow-Ups'
@@ -209,6 +219,20 @@ export function SaasDiscoveryWizard({
         >
           <input type="hidden" name="name" value={derivedName} />
           <input type="hidden" name="pricePoint" value={mapPricingEnum()} />
+          {hasCompleteIntake ? (
+            <>
+              <input type="hidden" name="pitch" value={pitch.trim()} />
+              <input type="hidden" name="targetUsers" value={targetUsers.trim()} />
+              <input type="hidden" name="problem" value={painProblem.trim()} />
+              <input type="hidden" name="businessModel" value={category} />
+              <input type="hidden" name="stage" value={stage} />
+              <input type="hidden" name="bottleneck" value={bottleneck.trim()} />
+              {pricingText.trim() ? (
+                <input type="hidden" name="pricing" value={pricingText.trim()} />
+              ) : null}
+              {budgetUsd.trim() ? <input type="hidden" name="budget" value={budgetUsd.trim()} /> : null}
+            </>
+          ) : null}
 
           {/* Source Attachment Card */}
           <section className="rounded-[32px] bg-[#4040400F] p-6">
@@ -325,17 +349,17 @@ export function SaasDiscoveryWizard({
                     <div className="flex flex-wrap gap-2">
                       {CATEGORIES.map((item) => (
                         <button
-                          key={item}
+                          key={item.value}
                           type="button"
-                          onClick={() => setCategory(item)}
+                          onClick={() => setCategory(item.value)}
                           className={cn(
                             'h-9 rounded-full px-4 type-caption font-semibold transition duration-150 cursor-pointer',
-                            category === item
+                            category === item.value
                               ? 'bg-[#141414] text-[#FFFFFF]'
                               : 'bg-[#4040400F] text-[#141414] hover:bg-[#141414]/10',
                           )}
                         >
-                          {item}
+                          {item.label}
                         </button>
                       ))}
                     </div>
@@ -346,17 +370,17 @@ export function SaasDiscoveryWizard({
                     <div className="flex flex-wrap gap-2">
                       {STAGES.map((item) => (
                         <button
-                          key={item}
+                          key={item.value}
                           type="button"
-                          onClick={() => setStage(item)}
+                          onClick={() => setStage(item.value)}
                           className={cn(
                             'h-9 rounded-full px-4 type-caption font-semibold transition duration-150 cursor-pointer',
-                            stage === item
+                            stage === item.value
                               ? 'bg-[#141414] text-[#FFFFFF]'
                               : 'bg-[#4040400F] text-[#141414] hover:bg-[#141414]/10',
                           )}
                         >
-                          {item}
+                          {item.label}
                         </button>
                       ))}
                     </div>

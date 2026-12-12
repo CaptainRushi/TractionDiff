@@ -78,3 +78,7 @@ verifyWebhook(rawBody: string, signature: string): WebhookEvent | null
 ```
 
 `SearchHit` is normalised across providers: `{ platform, url, title, snippet, author?, publishedAt? }`. Normalise at the client boundary so the scoring prompt sees one shape.
+# Modular report additions (2026-12-11)
+
+The plural `/api/scans` endpoints supplement the original status endpoint. See [Modular reports](19-MODULAR-REPORTS.md) for request fields, SSE lifecycle, entitlement boundaries, regeneration limits, and catalog search. The new worker listens for `tractiondiff/scan.requested`.
+

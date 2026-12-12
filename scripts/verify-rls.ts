@@ -245,9 +245,38 @@ try {
   }
 
   // Anonymous access.
+  // Modular payloads enforce payment at the database boundary, not only in HTML.
+  const keys = ['block_01_xray', 'block_02_audit_100', 'block_03_feature_triage'];
+  const { error: metadataError } = await admin.from('project_blocks').insert(keys.map((block_key) => ({ project_id: projectId, block_key, status: 'ready' })));
+  const { error: payloadError } = await admin.from('project_block_payloads').insert(keys.map((block_key) => ({ project_id: projectId, block_key, payload: { test_marker: block_key } })));
+  check('modular report fixtures landed', !metadataError && !payloadError, metadataError?.message ?? payloadError?.message);
+  const { data: paidPayloads, error: paidReadError } = await asA.from('project_block_payloads').select('block_key').eq('project_id', projectId);
+  check('paid owner reads all report payloads', !paidReadError && paidPayloads?.length === 3, paidReadError?.message);
+  if (entitlement) {
+    const { error: expireError } = await admin.from('entitlements').update({ expires_at: '2000-01-01T00:00:00Z' }).eq('id', entitlement.id);
+    check('test entitlement expired', !expireError, expireError?.message);
+  }
+  const { data: freePayloads, error: freeReadError } = await asA.from('project_block_payloads').select('block_key').eq('project_id', projectId);
+  check('expired/free owner reads only X-ray and audit', !freeReadError && freePayloads?.length === 2 && freePayloads.every((row) => row.block_key !== 'block_03_feature_triage'), freeReadError?.message);
+  const { data: freeMetadata, error: freeMetadataError } = await asA.from('project_blocks').select('block_key').eq('project_id', projectId);
+  check('free owner still reads all section metadata', !freeMetadataError && freeMetadata?.length === 3, freeMetadataError?.message);
+  for (const [client, label] of [[asB, 'other user'], [anon, 'anonymous']] as const) {
+    for (const table of ['project_blocks', 'project_block_payloads', 'scan_telemetry']) {
+      const { data, error } = await client.from(table).select('*').eq('project_id', projectId);
+      readDenied(`${label} cannot read modular ${table}`, error, data);
+    }
+  }
+  const { error: forgePayloadError } = await asA.from('project_block_payloads').insert({ project_id: projectId, block_key: 'block_04_gaps_diff', payload: { forged: true } });
+  check('owner cannot forge generated payloads', Boolean(forgePayloadError));
+  const { error: secretContextError } = await asA.from('project_scan_context').select('*');
+  check('owner cannot read retained source context', Boolean(secretContextError));
+
   for (const table of ['projects', 'project_features', 'copy_audits', 'competitors', 'radar_signals', 'channel_guardrails', 'scan_events', 'user_integrations', 'payments', 'entitlements', 'waitlist']) {
     const { data, error } = await anon.from(table).select('*').limit(5);
-    readDenied(`anonymous cannot read ${table}`, error, data);
+    if (table === 'user_integrations') {
+      // Column grants deliberately deny this entire SELECT before RLS evaluates it.
+      check('anonymous cannot read integration secrets', error?.code === '42501' || (!error && data?.length === 0), error?.message);
+    } else readDenied(`anonymous cannot read ${table}`, error, data);
   }
 
   const { error: waitlistInsertError } = await anon

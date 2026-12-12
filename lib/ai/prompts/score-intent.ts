@@ -17,7 +17,8 @@ const RUBRIC = `Score each result with this fixed rubric:
 -100 the product's own post or a duplicate
 
 Clamp pain_intent_score to 0-100. Set display true only when the score is 60 or higher.
-matched_pain must cite evidence from the supplied snippet only. Never invent a post.`;
+matched_pain must cite evidence from the supplied snippet only. Never invent a post.
+Set signal_type to pain_point, feature_request, competitor_churn, or tool_search. Set requested_feature only when the snippet explicitly asks for one.`;
 
 export function buildIntentPrompt(input: {
   productSummary: string;
@@ -34,10 +35,8 @@ export function buildIntentPrompt(input: {
     )
     .join('\n\n');
 
-  return `Product: ${input.productSummary}
-
-Buyers:
-${input.microIcps.map((icp) => `- ${icp.job_title}: ${icp.daily_pain_trigger}`).join('\n')}
+  const profile = [input.productSummary, ...input.microIcps.map((icp) => `- ${icp.job_title}: ${icp.daily_pain_trigger}`)].join('\n');
+  return `${wrapUntrusted('product and buyers', profile)}
 
 ${wrapUntrusted('public search results', hits)}
 

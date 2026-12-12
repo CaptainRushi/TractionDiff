@@ -62,5 +62,11 @@ describe('deriveHeroCopy', () => {
   it('returns nulls when nothing is readable', () => {
     expect(deriveHeroCopy('', '')).toEqual({ hero: null, subheadline: null });
   });
+
+  it('reads the actual README filename emitted by modular scans', () => {
+    expect(deriveHeroCopy('', '### readme.md\n# Actual product heading\nA concrete description of the product.')).toEqual({
+      hero: 'Actual product heading', subheadline: 'A concrete description of the product.',
+    });
+  });
 });
 

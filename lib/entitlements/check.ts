@@ -6,14 +6,6 @@ export async function hasValidationPass(
   supabase: SupabaseClient<Database>,
   projectId: string,
 ): Promise<boolean> {
-  const { data, error } = await supabase
-    .from('entitlements')
-    .select('expires_at')
-    .eq('project_id', projectId)
-    .eq('tier', 'validation_pass')
-    .limit(1);
-  if (error || !data?.length) return false;
-
-  const expiresAt = data[0].expires_at;
-  return !expiresAt || new Date(expiresAt).getTime() > Date.now();
+  const { data, error } = await supabase.rpc('has_project_pass', { p_project_id: projectId });
+  return !error && data === true;
 }

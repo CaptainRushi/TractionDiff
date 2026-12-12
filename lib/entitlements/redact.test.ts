@@ -41,6 +41,7 @@ const signal = (index: number): SignalRow => ({
   id: `signal-${index}`,
   project_id: 'project-1',
   platform: 'reddit',
+  community_name: 'SaaS', signal_type: 'pain_point', requested_feature: null, community_rule_warning: null,
   external_url: `https://SECRET.example/thread/${index}`,
   author_handle: 'SECRET AUTHOR',
   post_title: `Thread ${index}`,
@@ -91,13 +92,15 @@ describe('redactGuardrails', () => {
 describe('redactRadar', () => {
   const signals = [0, 1, 2, 3].map(signal);
 
-  it('shows three cards with no snippet, replies or link when unpaid', () => {
+  it('shows one full buyer thread and two redacted teasers when unpaid', () => {
     const { cards, hiddenCount } = redactRadar(signals, false);
     expect(cards).toHaveLength(3);
     expect(hiddenCount).toBe(1);
     expect(cards[0].title).toBe('Thread 0');
     expect(cards[0].score).toBe(90);
-    expect(JSON.stringify(cards)).not.toContain('SECRET');
+    expect(cards[0]).toMatchObject({ locked: false, snippet: 'SECRET SNIPPET' });
+    expect(cards.slice(1).every((card) => card.locked && card.title === null)).toBe(true);
+    expect(JSON.stringify(cards.slice(1))).not.toContain('SECRET');
   });
 
   it('keeps everything when paid', () => {

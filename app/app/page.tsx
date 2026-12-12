@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { FolderKanban, Layers } from 'lucide-react';
 import { MobbinNavbar } from '@/components/nav/MobbinNavbar';
 import { createClient } from '@/lib/supabase/server';
+import { DeleteAccountButton } from './_components/delete-account-button';
 import { DeleteProjectButton } from './_components/delete-project-button';
 import { deleteProject } from './actions';
 
@@ -87,7 +88,8 @@ export default async function AppPage({
               const source =
                 [project.github_repo, project.live_url].filter(Boolean).join(' · ') ||
                 'Discovery intake';
-              const readyCount = project.scan_status === 'ready' ? '12/12 Blocks Ready' : project.scan_status;
+              const readyCount =
+                project.scan_status === 'ready' ? '12/12 Blocks Ready' : project.scan_status;
               return (
                 <div
                   key={project.id}
@@ -99,19 +101,19 @@ export default async function AppPage({
                         <Layers className="size-6 text-[#141414]" aria-hidden="true" />
                       </span>
                       <div className="space-y-1.5">
-                      <div className="flex flex-wrap items-center gap-2.5">
-                        <h2 className="type-h3 text-[#141414]">{project.name}</h2>
-                        <span className="rounded-full bg-[#4040400F] px-3 py-1 type-caption font-semibold text-[#141414]">
-                          {readyCount}
-                        </span>
-                      </div>
-                      <p className="type-caption font-mono text-[#707070]">{source}</p>
-                      <p className="type-caption text-[#ADADAD]">
-                        Last scanned{' '}
-                        {new Date(
-                          project.scan_completed_at ?? project.created_at,
-                        ).toLocaleString()}
-                      </p>
+                        <div className="flex flex-wrap items-center gap-2.5">
+                          <h2 className="type-h3 text-[#141414]">{project.name}</h2>
+                          <span className="rounded-full bg-[#4040400F] px-3 py-1 type-caption font-semibold text-[#141414]">
+                            {readyCount}
+                          </span>
+                        </div>
+                        <p className="type-caption font-mono text-[#707070]">{source}</p>
+                        <p className="type-caption text-[#ADADAD]">
+                          Last scanned{' '}
+                          {new Date(
+                            project.scan_completed_at ?? project.created_at,
+                          ).toLocaleString()}
+                        </p>
                       </div>
                     </div>
 
@@ -145,6 +147,21 @@ export default async function AppPage({
             })}
           </div>
         )}
+
+        <div className="rounded-[32px] bg-[#4040400F] p-8 flex flex-wrap items-center justify-between gap-4">
+          <div className="space-y-1">
+            <h2 className="type-h4 text-[#141414]">Account &amp; data controls</h2>
+            <p className="type-body-sm text-[#707070]">
+              Manage read-only GitHub scopes, receipts, or permanently delete your account data.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <Link href="/app/account" className="button-ghost h-[44px] bg-[#FFFFFF] px-4">
+              Manage Account
+            </Link>
+            <DeleteAccountButton />
+          </div>
+        </div>
       </main>
     </div>
   );

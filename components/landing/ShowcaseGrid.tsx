@@ -17,7 +17,7 @@ import { ToolBrandIcon } from '@/components/shared/tool-icon';
 import { SHOWCASE_SAMPLE_CARDS } from '@/lib/design/sample-v2';
 import { TOOLS_CATALOG } from '@/lib/design/tools-catalog';
 import type { BlockKey, ShowcaseSampleCard } from '@/lib/design/v2-types';
-import { AuditInspectorModal } from './AuditInspectorModal';
+import { ShowcaseInspectorModal } from './ShowcaseInspectorModal';
 import {
   GalleryToolbar,
   type GalleryCategory,
@@ -451,7 +451,7 @@ export function ShowcaseGallery() {
 
       <AnimatePresence>
         {inspectCard ? (
-          <AuditInspectorModal
+          <ShowcaseInspectorModal
             card={inspectCard}
             activeBlock={inspectBlock}
             onSelectBlock={setInspectBlock}

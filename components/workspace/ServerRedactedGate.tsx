@@ -1,62 +1,66 @@
 'use client';
 
-import Link from 'next/link';
 import { Lock } from 'lucide-react';
-import { track } from '@/lib/analytics/client';
+
+interface ServerRedactedGateProps {
+  blockNumber: string;
+  blockTitle: string;
+  summary: string;
+  itemCounts?: string[];
+  onUnlock?: () => void;
+  checkoutHref?: string;
+}
 
 export function ServerRedactedGate({
+  blockNumber,
   blockTitle,
-  deliverables,
-  checkoutUrl,
-  projectId,
-}: {
-  blockTitle: string;
-  deliverables: string[];
-  checkoutUrl: string | null;
-  projectId: string;
-}) {
+  summary,
+  itemCounts = [],
+  onUnlock,
+  checkoutHref = '/pricing',
+}: ServerRedactedGateProps) {
   return (
     <div
-      aria-label={`Locked block: ${blockTitle}. Included in the Validation Pass.`}
-      className="rounded-[24px] bg-[#4040400F] p-8 sm:p-10 text-center"
+      aria-label={`${blockTitle} locked. Included in the Validation Pass.`}
+      className="rounded-xl border border-dashed border-[#D4D4D8] bg-[#FAFAFA] p-6 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center"
     >
-      <div className="mx-auto flex size-12 items-center justify-center rounded-[16px] bg-[#FFFFFF] shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)]">
-        <Lock className="size-5 text-[#141414]" aria-hidden="true" />
+      <div className="space-y-2 max-w-xl">
+        <div className="inline-flex items-center gap-2 rounded-full border border-[#E4E4E7] bg-white px-2.5 py-0.5 text-[11px] font-mono text-[#52525B]">
+          <Lock className="h-3 w-3 text-[#71717A]" aria-hidden="true" />
+          <span>BLOCK {blockNumber} · VALIDATION PASS</span>
+        </div>
+        <h3 className="text-[16px] font-semibold text-[#09090B]">{blockTitle}</h3>
+        <p className="text-[13px] leading-relaxed text-[#52525B]">{summary}</p>
+        {itemCounts.length > 0 ? (
+          <div className="flex flex-wrap gap-1.5 pt-1">
+            {itemCounts.map((count) => (
+              <span
+                key={count}
+                className="rounded-full bg-[#F4F4F5] border border-[#E4E4E7] px-2.5 py-0.5 text-[11px] font-mono text-[#09090B]"
+              >
+                {count}
+              </span>
+            ))}
+          </div>
+        ) : null}
       </div>
-      <h4 className="type-h4 mt-4 text-[#141414]">{blockTitle}</h4>
-      <p className="type-body-sm mx-auto mt-2 max-w-[440px] text-[#707070]">
-        Included in the Validation Pass. Pay once to inspect the complete output for this project.
-      </p>
 
-      <ul className="mx-auto mt-6 flex max-w-[520px] flex-wrap items-center justify-center gap-2">
-        {deliverables.map((item) => (
-          <li
-            key={item}
-            className="rounded-full bg-[#FFFFFF] px-3 py-1.5 type-caption text-[#141414] shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)]"
-          >
-            + {item}
-          </li>
-        ))}
-      </ul>
-
-      <div className="mt-7 flex flex-col items-center gap-3">
-        {checkoutUrl ? (
-          <a
-            href={checkoutUrl}
-            onClick={() => track('checkout_started', { projectId })}
-            className="button-primary px-6"
-          >
-            Unlock All 12 Blocks + Live Buyers — $29 One-Time
-          </a>
-        ) : (
-          <Link href="/pricing" className="button-primary px-6">
-            Unlock All 12 Blocks + Live Buyers — $29 One-Time
-          </Link>
-        )}
-        <p className="type-caption text-[#707070]">
-          10 Live Buyers or Full Refund · Zero subscription
-        </p>
-      </div>
+      {onUnlock ? (
+        <button
+          type="button"
+          onClick={onUnlock}
+          className="rounded-full bg-[#09090B] text-white text-[13px] font-medium px-5 py-2.5 hover:bg-[#27272A] active:scale-[0.98] transition-[background-color,transform] whitespace-nowrap cursor-pointer shrink-0"
+        >
+          Unlock All 11 Blocks + 25 Live Buyers — $29 One-Time
+        </button>
+      ) : (
+        <a
+          href={checkoutHref}
+          className="rounded-full bg-[#09090B] text-white text-[13px] font-medium px-5 py-2.5 hover:bg-[#27272A] active:scale-[0.98] transition-[background-color,transform] whitespace-nowrap shrink-0"
+        >
+          Unlock All 11 Blocks + 25 Live Buyers — $29 One-Time
+        </a>
+      )}
     </div>
   );
 }

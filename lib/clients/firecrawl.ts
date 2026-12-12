@@ -34,8 +34,8 @@ export async function scrapePages(
   urls: string[],
 ): Promise<{ url: string; markdown: string }[]> {
   const results = await Promise.allSettled(
-    urls.map(async (url) => {
-      const document = await client().scrape(url, { formats: ['markdown'] });
+    urls.slice(0, LIMITS.MAX_WEB_PAGES).map(async (url) => {
+      const document = await client().scrape(url, { formats: ['markdown'], onlyMainContent: true });
       return { url, markdown: truncate(document.markdown ?? '', LIMITS.MAX_WEB_PAGE_CHARS) };
     }),
   );
@@ -43,9 +43,9 @@ export async function scrapePages(
   const pages: { url: string; markdown: string }[] = [];
   for (const result of results) {
     if (result.status === 'fulfilled' && result.value.markdown) pages.push(result.value);
-    if (result.status === 'rejected' && isQuotaError(result.reason)) {
-      throw new FirecrawlQuotaError('Firecrawl quota or rate limit');
-    }
+  }
+  if (!pages.length && results.some((result) => result.status === 'rejected' && isQuotaError(result.reason))) {
+    throw new FirecrawlQuotaError('Firecrawl quota or rate limit');
   }
   return pages;
 }

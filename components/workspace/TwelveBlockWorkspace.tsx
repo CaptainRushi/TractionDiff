@@ -9,7 +9,7 @@ import { WORKSPACE_BLOCK_METAS } from '@/lib/design/sample-v2';
 import type { BlockKey, TwelveBlockReport } from '@/lib/design/v2-types';
 import { track } from '@/lib/analytics/client';
 import { cn } from '@/lib/utils';
-import { ServerRedactedGate } from './ServerRedactedGate';
+import { MobbinRedactedGate } from './MobbinRedactedGate';
 import { Block01XRay } from './blocks/Block01XRay';
 import { Block02Audit } from './blocks/Block02Audit';
 import { Block03RequiredWaste } from './blocks/Block03RequiredWaste';
@@ -194,7 +194,7 @@ export function TwelveBlockWorkspace({
                 </div>
 
                 {locked ? (
-                  <ServerRedactedGate
+                  <MobbinRedactedGate
                     blockTitle={meta.title}
                     deliverables={meta.deliverables}
                     checkoutUrl={report.checkoutUrl}

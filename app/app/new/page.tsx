@@ -5,10 +5,12 @@ const ERRORS: Record<string, string> = {
   SOURCE_REQUIRED: 'Add a Live Website URL, a GitHub repo, or both to start scanning.',
   INVALID_URL: 'That URL is not a public http(s) address.',
   INVALID_REPO: 'GitHub repository must look like owner/name.',
+  INVALID_INTAKE: 'Fill every required discovery question, or skip questions to scan directly.',
   RATE_LIMITED: `Three scans per day is the limit (${LIMITS.SCANS_PER_USER_PER_DAY}). Try again tomorrow.`,
   INVALID_INPUT: 'Check the URL or repository format and try again.',
   ALREADY_HAVE_PROJECT:
     'You already have an active project. Delete it from /app before creating another.',
+  BACKEND_UNAVAILABLE: 'The scan worker is unavailable. Try again once it is online.',
 };
 
 export default async function NewProjectPage({

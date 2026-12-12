@@ -17,19 +17,18 @@ export default function GlobalError({
   }, [error]);
 
   return (
-    <html lang="en" className="dark">
+    <html lang="en">
       <body className="bg-background font-sans text-foreground">
-        <main id="main-content" className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-4 p-6">
+        <main
+          id="main-content"
+          className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-4 p-6"
+        >
           <TriangleAlert className="size-6 text-warning" />
           <h1 className="text-2xl font-semibold tracking-tight">Something went wrong</h1>
           <p className="text-sm text-muted-foreground">
             The error was reported. No source code or prompt content is sent with it.
           </p>
-          <Button
-            type="button"
-            onClick={reset}
-            className="mt-2 w-fit"
-          >
+          <Button type="button" onClick={reset} className="mt-2 w-fit">
             Try again
           </Button>
         </main>

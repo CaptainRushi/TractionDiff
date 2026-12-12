@@ -1,12 +1,14 @@
 import { notFound, redirect } from 'next/navigation';
 import { MobbinScanTelemetryHud } from '@/components/scan/MobbinScanTelemetryHud';
 import { ProjectWorkspaceClient } from '@/components/workspace/ProjectWorkspaceClient';
+import { readReport } from '@/lib/blocks/read';
 import { buildCheckoutUrl } from '@/lib/clients/payments';
 import { buildTwelveBlocksFromV01 } from '@/lib/design/v2-adapter';
 import { hasValidationPass } from '@/lib/entitlements/check';
 import { redactCopy, redactGuardrails, redactRadar } from '@/lib/entitlements/redact';
-import { isWithinDays } from '@/lib/radar/recency';
+import { radarWindowStart } from '@/lib/radar/recency';
 import { createClient } from '@/lib/supabase/server';
+import { ReportWorkspace } from './_components/report-workspace';
 
 export default async function ProjectPage({
   params,
@@ -29,6 +31,29 @@ export default async function ProjectPage({
     .eq('id', projectId)
     .single();
   if (!project) notFound();
+
+  // Modular v2 path (SSE + 12 server-redacted project_blocks).
+  const { data: modularRows, error: modularError } = await supabase
+    .from('project_blocks')
+    .select('block_key')
+    .eq('project_id', projectId)
+    .limit(1);
+  if (
+    !modularError &&
+    (modularRows?.length || project.scan_status === 'pending' || project.scan_status === 'scanning')
+  ) {
+    const report = await readReport(supabase, projectId);
+    if (report) {
+      const checkoutUrl = report.paid
+        ? null
+        : buildCheckoutUrl({ userId: user.id, projectId, email: user.email ?? '' });
+      return (
+        <div className="mx-auto max-w-[1440px] px-5 py-8">
+          <ReportWorkspace initial={report} checkoutUrl={checkoutUrl} />
+        </div>
+      );
+    }
+  }
 
   if (project.scan_status !== 'ready') {
     return (
@@ -67,17 +92,15 @@ export default async function ProjectPage({
         .from('radar_signals')
         .select('*')
         .eq('project_id', projectId)
+        .gte('published_at', radarWindowStart())
         .order('pain_intent_score', { ascending: false })
         .limit(50),
     ]);
 
-  const recentSignals = (radarRows ?? []).filter((signal) =>
-    isWithinDays(signal.published_at, 7),
-  );
   const audit = audits?.[0] ?? null;
   const copyView = redactCopy(audit, paid);
   const guardrailsView = redactGuardrails(guardrails ?? null, paid);
-  const { cards: radarCards, hiddenCount } = redactRadar(recentSignals, paid);
+  const { cards: radarCards, hiddenCount } = redactRadar(radarRows ?? [], paid);
   const checkoutUrl = paid
     ? null
     : buildCheckoutUrl({ userId: user.id, projectId, email: user.email ?? '' });

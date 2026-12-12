@@ -3,12 +3,12 @@
 ### 1. Supabase
 
 1. Create a project.
-2. Run the three migrations.
+2. Apply the migrations in `supabase/migrations/` in order. On an existing project, apply only migrations missing from that project's migration history.
 3. Turn on GitHub under Authentication → Providers.
 4. Add the GitHub OAuth Client ID and secret.
 5. Copy Supabase's provider callback URL into the GitHub OAuth app. It looks like `https://<project-ref>.supabase.co/auth/v1/callback` [18].
 6. Add `http://localhost:3000/auth/callback` and the production equivalent to Supabase's redirect allow-list.
-7. Copy project URL, anon key and service-role key.
+7. Copy the project URL and publishable key to `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`. Set `SUPABASE_SERVICE_ROLE_KEY` in the server environment.
 8. Never prefix the service-role key with `NEXT_PUBLIC_`.
 
 ### 2. GitHub OAuth app
@@ -47,10 +47,11 @@ Production:
 - Validate the exact request format against the current API documentation or SDK types.
 - Use `tbs=qdr:w`, `num=10`, and explicit `site:` filters.
 - Set a request timeout and treat quota errors as a recoverable radar failure.
+- `TAVILY_API_KEY` adds a second source for competitor discovery. Serper remains the search provider for Reddit, X, Threads and IndieHackers. [Tavily Search API](https://docs.tavily.com/documentation/api-reference/endpoint/search)
 
 ### 6. AI provider
 
-Configure three model aliases, not model names scattered through code:
+Set `AI_PROVIDER_API_KEY` for Anthropic and configure the three model aliases:
 - `AI_EXTRACT_MODEL`
 - `AI_COPY_MODEL`
 - `AI_CHEAP_MODEL`
@@ -75,6 +76,10 @@ Select the provider actually available to the business. Required features:
 
 Create one product: `TractionDiff Validation Pass`, $29 USD, one-time.
 
+- For Lemon Squeezy, set `PAYMENT_PROVIDER=lemonsqueezy`, the hosted checkout URL in `PAYMENT_CHECKOUT_URL`, and the numeric product ID in `PAYMENT_PRODUCT_ID`. Subscribe to `order_created`. [Lemon Squeezy order data](https://docs.lemonsqueezy.com/api/orders/the-order-object)
+- For Stripe, set `PAYMENT_PROVIDER=stripe`, the hosted Payment Link URL in `PAYMENT_CHECKOUT_URL`, and its `plink_…` ID in `PAYMENT_PRODUCT_ID`. Subscribe to `checkout.session.completed` and `checkout.session.async_payment_succeeded` if you accept asynchronous payment methods. [Stripe Payment Link parameters](https://docs.stripe.com/payment-links/url-parameters)
+- Point the provider webhook to `/api/webhooks/payments` and put its signing secret in `PAYMENT_WEBHOOK_SECRET`.
+
 ### 9. Vercel
 
 1. Import the GitHub repository.
@@ -92,3 +97,5 @@ Create `scripts/check-env.ts`. It checks that required keys exist and prints onl
 - Optional degradation keys.
 
 The application may boot without Firecrawl/Serper in development, but production readiness fails without them.
+
+Run `npm run check:env` to load `.env.local` and report missing variable names. In a SQL console, `scripts/verify-backend-v2.sql` tests the applied migrations, owner and cross-user RLS, free and paid payloads, payment replay, and Realtime publication membership. It rolls back its test rows.

@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-10T14:15:00Z",
+  "title": "Design System: TractionDiff",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Obsidian Ink",
+        "canonical": "#141414",
+        "tonalRamp": ["#141414", "#1f1f1f", "#262626", "#404040", "#5c5c5c", "#878787", "#c2c2c2", "#ededed"]
+      },
+      "brand-blue": {
+        "role": "accent",
+        "displayName": "Signal Blue",
+        "canonical": "#006eff",
+        "tonalRamp": ["#002b66", "#0047a8", "#0055cc", "#006eff", "#3b95ff", "#70b2ff", "#b3d6ff", "#eff6ff"]
+      },
+      "neutral-bg": {
+        "role": "neutral",
+        "displayName": "Pure Canvas",
+        "canonical": "#ffffff",
+        "tonalRamp": ["#141414", "#262626", "#5c5c5c", "#878787", "#adadad", "#dbdbdb", "#f5f5f5", "#ffffff"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Marketing hero headlines only." },
+      "headline": { "displayName": "Headline", "purpose": "Section headers and pricing titles." },
+      "title": { "displayName": "Title", "purpose": "Workspace page headers and card titles." },
+      "body": { "displayName": "Body", "purpose": "UI descriptions, copy diffs, and FAQ prose." },
+      "label": { "displayName": "Evidence Mono", "purpose": "Source refs, scores, and rule caps." },
+      "stage": { "displayName": "Footer Stage", "purpose": "Full-width interactive footer wordmark." }
+    },
+    "shadows": [
+      { "name": "frame-elevated", "value": "0 12px 48px rgba(0, 0, 0, 0.06)", "purpose": "Workspace showcase preview window." },
+      { "name": "inset-hairline", "value": "inset 0 0 0 0.5px rgba(0, 0, 0, 0.1)", "purpose": "Hero squircle badges and crisp surface edges." }
+    ],
+    "motion": [
+      { "name": "ease-standard", "value": "cubic-bezier(0.4, 0, 0.2, 1)", "purpose": "150ms button, tab, and card hover transitions." },
+      { "name": "marquee", "value": "42s linear infinite", "purpose": "Output ticker strip with prefers-reduced-motion pause." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" },
+      { "name": "2xl", "value": "1440px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Pill Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "High-contrast #141414 pill action for primary scan and checkout CTAs.",
+      "html": "<button class=\"ds-btn-primary\">Scan my SaaS free</button>",
+      "css": ".ds-btn-primary { display:inline-flex; align-items:center; justify-content:center; height:44px; padding:0 20px; border-radius:9999px; background:#141414; color:#ffffff; font-size:15px; font-weight:600; border:none; cursor:pointer; transition:background 150ms cubic-bezier(0.4,0,0.2,1); } .ds-btn-primary:hover { background:#262626; } .ds-btn-primary:focus-visible { outline:none; box-shadow:0 0 0 4px rgba(0,132,255,0.5); }"
+    },
+    {
+      "name": "Secondary Pill Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Subtle neutral-alpha pill button for secondary navigation and sample links.",
+      "html": "<button class=\"ds-btn-secondary\">See a sample report</button>",
+      "css": ".ds-btn-secondary { display:inline-flex; align-items:center; justify-content:center; height:44px; padding:0 20px; border-radius:9999px; background:rgba(64,64,64,0.08); color:#141414; font-size:15px; font-weight:600; border:none; cursor:pointer; transition:background 150ms cubic-bezier(0.4,0,0.2,1); } .ds-btn-secondary:hover { background:rgba(64,64,64,0.12); } .ds-btn-secondary:focus-visible { outline:none; box-shadow:0 0 0 4px rgba(0,132,255,0.5); }"
+    },
+    {
+      "name": "Pill Search Input",
+      "kind": "input",
+      "refersTo": "input-pill",
+      "description": "Mobbin-style soft-gray pill input that shifts to white with a black border on focus.",
+      "html": "<input class=\"ds-input-pill\" placeholder=\"Filter sample features or leads...\" />",
+      "css": ".ds-input-pill { height:44px; width:100%; max-width:360px; border-radius:9999px; border:1px solid transparent; background:rgba(64,64,64,0.06); padding:8px 16px; font-size:14px; color:#141414; outline:none; transition:background 150ms, border-color 150ms; } .ds-input-pill:hover { background:rgba(64,64,64,0.08); } .ds-input-pill:focus-visible { background:#ffffff; border-color:#141414; box-shadow:0 0 0 4px rgba(0,132,255,0.5); }"
+    },
+    {
+      "name": "Bento Card",
+      "kind": "card",
+      "refersTo": "card-default",
+      "description": "24px rounded container with 1px hairline border for features, pricing, and radar rows.",
+      "html": "<div class=\"ds-card\"><div class=\"ds-card-title\">What you actually built</div><p class=\"ds-card-desc\">Real differentiators separated from boilerplate with source_ref paths.</p></div>",
+      "css": ".ds-card { border-radius:24px; border:1px solid rgba(64,64,64,0.08); background:#ffffff; padding:24px; color:#141414; } .ds-card-title { font-size:16px; font-weight:600; margin-bottom:8px; } .ds-card-desc { font-size:14px; color:#666666; line-height:1.5; margin:0; }"
+    },
+    {
+      "name": "Segmented Toggle",
+      "kind": "nav",
+      "refersTo": "button-secondary",
+      "description": "Mobbin-style rounded pill track for switching report views or source modes.",
+      "html": "<div class=\"ds-segmented\"><button class=\"ds-seg-btn ds-seg-active\">GitHub</button><button class=\"ds-seg-btn\">Live URL</button></div>",
+      "css": ".ds-segmented { display:inline-flex; gap:2px; padding:4px; border-radius:9999px; background:rgba(64,64,64,0.08); } .ds-seg-btn { border:none; border-radius:9999px; padding:6px 12px; font-size:12px; font-weight:600; background:transparent; color:#666666; cursor:pointer; } .ds-seg-active { background:#ffffff; color:#141414; box-shadow:0 1px 2px rgba(0,0,0,0.06); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Curated GTM Library",
+    "overview": "TractionDiff adapts Mobbin's calm, high-contrast editorial showcase and research-library workspace to technical go-to-market diagnostics. Pure white #FFFFFF primary canvases and #F5F5F5 neutral tonal surfaces keep the focus on code evidence, copy diffs, and live buyer complaints rather than decorative chrome. Marketing pages transition cleanly into a #141414 dark footer anchored by an interactive full-width letter stage.",
+    "keyCharacteristics": [
+      "Light-first primary surface (#ffffff) paired with #141414 inverse pill CTAs and a #141414 dark footer.",
+      "Full-pill interactive controls (9999px) contrasted against generous 24px bento card radii.",
+      "Hairline-only resting elevation (1px borders or #f5f5f5 tonal contrast) with shadow reserved for elevated workspace showcase frames.",
+      "Strict separation of prose (Geist Sans) and machine evidence (Geist Mono with tabular-nums)."
+    ],
+    "rules": [
+      { "name": "The Monochrome Spine Rule", "body": "Never apply decorative gradients or multi-color card accents.", "section": "colors" },
+      { "name": "The Monospace Evidence Rule", "body": "Reserve Geist Mono strictly for file paths, URLs, numeric scores, and rule caps.", "section": "typography" },
+      { "name": "The Single-Boundary Elevation Rule", "body": "Declare elevation once per surface—either a hairline border or a soft shadow.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do label every sample preview and synthetic row explicitly (Sample data - not live results).",
+      "Do use tabular-nums and Geist Mono on all Clarity Scores, percentages, and file paths.",
+      "Do keep mobile headers (390px) single-row with zero horizontal overflow."
+    ],
+    "donts": [
+      "Don't add eyebrow kickers above display headings or 01 / 02 / 03 decorative section counters.",
+      "Don't use banned marketing buzzwords (seamless, AI-powered, streamline, all-in-one, unlock) in UI copy.",
+      "Don't combine 1px borders with heavy shadows on resting cards or use colored border-left stripes on callouts."
+    ]
+  }
+}

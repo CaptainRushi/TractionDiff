@@ -8,8 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "check:env": "node scripts/check-env.ts",
-    "verify:rls": "node scripts/verify-rls.ts",
+    "check:env": "node --env-file-if-exists=.env.local scripts/check-env.ts",
+    "verify:rls": "node --env-file-if-exists=.env.local scripts/verify-rls.ts",
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {

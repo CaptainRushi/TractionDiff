@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import { Geist_Mono, Plus_Jakarta_Sans } from 'next/font/google';
 import type { ReactNode } from 'react';
-import { Toaster } from '@/components/ui/sonner';
 import { ThemeProvider } from '@/components/shared/theme-provider';
+import { Toaster } from '@/components/ui/sonner';
 import './globals.css';
 
 // Geometric sans fallback mapped to --font-saans until local saans .woff2 files are provided.
@@ -23,7 +23,11 @@ export const metadata: Metadata = {
     'Paste your GitHub repo or live SaaS URL, or answer 10 product questions. Get a 100-point audit, side-by-side competitor matrix, matched SaaS & creative tools, and live buyer conversations.',
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: ReactNode;
+}>) {
   return (
     <html
       lang="en"
@@ -34,7 +38,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <ThemeProvider>
           <a
             href="#main-content"
-            className="fixed left-4 top-4 z-50 -translate-y-24 rounded-full bg-[#141414] px-4 py-2.5 text-sm font-semibold text-[#FFFFFF] focus:translate-y-0"
+            className="fixed left-4 top-4 z-[60] -translate-y-24 rounded-full bg-[#141414] px-4 py-2.5 text-sm font-semibold text-[#FFFFFF] focus:translate-y-0 outline-none"
           >
             Skip to content
           </a>

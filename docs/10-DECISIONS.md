@@ -99,6 +99,20 @@
 **Unchanged:** Database enum values (for example `validation_pass`) keep their existing names, and the PostHog event names (`scan_started`, `scan_ready`, `paywall_viewed`, `checkout_started`, `paid`, `reply_copied`) are not renamed.
 **Naming note:** ADR-011 in this document was already taken by the Tailwind v4 config decision, so the rename decision is recorded here as ADR-014. This ADR is the only place in the repository allowed to reference the old working name, and only to explain the rename.
 
+## ADR-015 — Modular reports use separate payload RLS
+
+**Status:** Accepted (2026-12-11)
+**Decision:** Add eleven typed report sections with separate metadata and payload tables. Entitlements restrict premium payloads in PostgreSQL and are checked again before serialization. Retain existing billing and project tables. Use the installed animation utilities; add no runtime dependencies. Headroom remains guidance-only, as requested by the user.
+**Reason:** Progressive updates must not expose paid content through Realtime, direct PostgREST reads, HTML, or JSON. Replacing the existing schema would break working authentication, billing, and radar flows.
+**Trade-off:** The new schema requires migration `0006`. Tool matching initially uses rules over the supplied sixteen-entry seed; a licensed larger catalog and configured embeddings are required before claiming semantic matching over 2,000 tools. The user's selected database is the existing shared markontop project; its original tables remain intact.
+
+## ADR-016 — Framer Motion for Mobbin UI transitions
+
+**Status:** Accepted
+**Decision:** Add `framer-motion` for the Mobbin landing showcase, segmented pill shared-layout spring (`layoutId`), inspector modal, live scan telemetry animations, and workspace progressive block reveals.
+**Reason:** Shared-layout pill sliding, `AnimatePresence` modal transitions, and telemetry animation stages require interruptible spring and exit transitions that CSS alone cannot cleanly coordinate.
+**Trade-off:** Adds a client-side animation dependency; mitigated by confining motion primitives to `transform` and `opacity` and honoring `prefers-reduced-motion`.
+
 ## Future decision backlog
 
 - Replace OAuth app with a GitHub App for short-lived installation tokens.
