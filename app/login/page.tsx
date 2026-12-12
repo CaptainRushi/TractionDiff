@@ -1,89 +1,131 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { GitBranch, Lock } from 'lucide-react';
-import { BrandMark } from '@/components/shared/brand-mark';
-import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
+import { GitBranch } from 'lucide-react';
+import { Logo } from '@/components/shared/logo';
+import { SubmitButton } from '@/components/shared/submit-button';
 import { createClient } from '@/lib/supabase/server';
-import { signInWithGitHub } from './actions';
+import { signInWithGitHub, signInWithMagicLink } from './actions';
 
 // Session lookup is request-bound: allow a blocking route.
 export const instant = false;
 
-const errors: Record<string, string> = {
+const ERRORS: Record<string, string> = {
   oauth_start_failed: 'Could not start GitHub sign-in. Try again.',
   auth_callback_failed: 'GitHub sign-in failed or was cancelled. Try again.',
-  signout_failed: 'Could not fully sign out. Close this browser or clear its cookies.',
+  signout_failed: 'Could not fully sign out. Clear browser cookies and retry.',
+  invalid_email: 'Enter a valid email address for the login link.',
+  magic_link_failed: 'Could not send login link. Try again in a minute.',
 };
 
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; magic?: string }>;
 }) {
-  const { error } = await searchParams;
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (user) redirect('/app');
+  const { error, magic } = await searchParams;
+  const configured = Boolean(
+    process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+  );
+  if (configured) {
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (user) redirect('/app');
+  }
 
   return (
-    <div className="flex min-h-screen flex-col bg-background text-foreground">
-      <header className="mx-auto flex h-[68px] w-full max-w-[1440px] items-center justify-between px-5 sm:px-6 lg:px-8">
-        <Link
-          href="/"
-          className="inline-flex h-11 items-center gap-2.5 rounded-full pr-2 text-foreground transition-opacity hover:opacity-80"
-        >
-          <BrandMark />
-          <span className="text-[1.0625rem] font-semibold tracking-[-0.02em]">TractionDiff</span>
-        </Link>
-        <Button asChild variant="ghost" size="sm">
-          <Link href="/">Back to home</Link>
-        </Button>
-      </header>
+    <div className="min-h-screen bg-[#FFFFFF] flex flex-col items-center justify-center px-5 py-12">
+      <div className="w-full max-w-[440px] rounded-[32px] bg-[#FFFFFF] p-10 text-center shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)]">
+        <div className="flex justify-center">
+          <Link href="/" aria-label="TractionDiff home">
+            <Logo showText={false} size="lg" />
+          </Link>
+        </div>
 
-      <main id="main-content" className="flex flex-1 items-center justify-center px-5 py-12">
-        <Card className="w-full max-w-[440px] bg-background p-2">
-          <CardHeader className="space-y-3 text-center">
-            <div className="mx-auto inline-flex size-12 items-center justify-center rounded-[18px] bg-muted text-foreground">
-              <GitBranch className="size-5" aria-hidden="true" />
-            </div>
-            <CardTitle className="text-2xl font-semibold tracking-[-0.02em]">
-              Sign in to TractionDiff
-            </CardTitle>
-            <CardDescription>
-              Use GitHub. GitHub asks for public repo access; TractionDiff only reads your code and
-              never writes to it.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {error ? (
-              <p
-                role="alert"
-                className="rounded-2xl bg-danger-tint px-4 py-3 text-sm text-danger-text"
-              >
-                {errors[error] ?? 'Sign-in failed. Try again.'}
-              </p>
-            ) : null}
-            <form action={signInWithGitHub}>
-              <Button type="submit" size="lg" className="w-full">
-                Continue with GitHub
-              </Button>
-            </form>
-            <div className="flex items-center justify-center gap-2 pt-1 text-xs text-muted-foreground">
-              <Lock className="size-3.5 shrink-0" aria-hidden="true" />
-              <span>Read-only scan. Delete your data any time from /app.</span>
-            </div>
-          </CardContent>
-        </Card>
-      </main>
+        <h1 className="type-h3 mt-6 text-[#141414]">Sign in to TractionDiff</h1>
+        <p className="type-body-sm mt-2 text-[#707070]">
+          Connect GitHub to scan repositories or sign in with email for URL-only audits.
+        </p>
+
+        {error ? (
+          <p
+            role="alert"
+            className="mt-5 rounded-[20px] bg-[#4040400F] px-4 py-3 type-caption font-semibold text-[#141414]"
+          >
+            ! {ERRORS[error] ?? 'Sign-in failed. Try again.'}
+          </p>
+        ) : null}
+
+        {magic === 'sent' ? (
+          <p
+            role="status"
+            className="mt-5 rounded-[20px] bg-[#4040400F] px-4 py-3 type-caption font-semibold text-[#141414]"
+          >
+            ✓ Login link sent. Check your inbox to continue.
+          </p>
+        ) : null}
+
+        {!configured ? (
+          <p
+            role="status"
+            className="mt-5 rounded-[20px] bg-[#4040400F] px-4 py-3 type-caption text-[#707070]"
+          >
+            Authentication keys are not configured on this installation yet.
+          </p>
+        ) : null}
+
+        <form action={signInWithGitHub} className="mt-8">
+          <SubmitButton
+            pendingLabel="Connecting to GitHub…"
+            disabled={!configured}
+            className="button-primary w-full rounded-full"
+          >
+            <GitBranch className="size-4" aria-hidden="true" />
+            <span>Continue with GitHub</span>
+          </SubmitButton>
+        </form>
+
+        <div className="my-5 flex items-center gap-3">
+          <span className="h-px flex-1 bg-[#141414]/[0.08]" />
+          <span className="type-caption text-[#ADADAD]">or</span>
+          <span className="h-px flex-1 bg-[#141414]/[0.08]" />
+        </div>
+
+        <form action={signInWithMagicLink} className="space-y-2.5">
+          <label htmlFor="magic-email" className="sr-only">
+            Email address
+          </label>
+          <input
+            id="magic-email"
+            name="email"
+            type="email"
+            required
+            disabled={!configured}
+            placeholder="founder@yourapp.com"
+            className="h-[44px] w-full rounded-full bg-[#4040400F] px-4 type-body-sm text-[#141414] placeholder:text-[#707070] focus:bg-[#FFFFFF] focus:shadow-[inset_0_0_0_1.5px_#141414] focus:outline-none transition duration-150"
+          />
+          <SubmitButton
+            pendingLabel="Sending link…"
+            disabled={!configured}
+            className="button-tonal w-full rounded-full"
+          >
+            Send login link
+          </SubmitButton>
+        </form>
+
+        <div className="mt-6 rounded-[24px] bg-[#4040400F] p-4 text-left type-caption text-[#707070]">
+          Read-only access only. TractionDiff never modifies your code, never stores raw source
+          files, and never posts to your social accounts.
+        </div>
+      </div>
+
+      <Link
+        href="/"
+        className="mt-6 type-caption text-[#707070] hover:text-[#141414] transition duration-150"
+      >
+        ← Back to TractionDiff
+      </Link>
     </div>
   );
 }

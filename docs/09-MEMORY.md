@@ -277,3 +277,6 @@ Known blockers: `SUPABASE_SERVICE_ROLE_KEY`, GitHub OAuth credentials, and AI/In
 - Fixed two merge artifacts: duplicate `fullPlatformScan` import in `app/api/inngest/route.ts`, and `ToolIcon` in `block-content.tsx` now uses the branch icon object shape (`primarySvgUrl` / `fallbackFaviconUrl`).
 - Installed `framer-motion` (already in `package.json`/lock from main) so the Mobbin components compile.
 - Verified: `npx tsc --noEmit` clean, `npm test` 118 passed, `npm run build` succeeded.
+
+### Session 2026-12-12 (Mobbin UI Design Pack + origin/main merge)
+Completed: Merged `origin/main` (v2 12-block backend, migrations `0006`–`0009`, SSE/blocks/intake/tools APIs) into `mobbin_ui_design_pack`; preserved Mobbin light monochrome design system, big squircle ecosystem & tool icons across `/`, `/tools`, `/login`, `/pricing`, `/app`, `/app/new` (`SaasDiscoveryWizard` wired to `IntakeSchema` fields), and `/app/p/[projectId]` (supporting both v2 modular `ReportWorkspace` and `TwelveBlockWorkspace`); resolved all 14 merge conflicts without breaking upstream components.
