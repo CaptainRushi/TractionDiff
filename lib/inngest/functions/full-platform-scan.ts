@@ -79,8 +79,9 @@ export const fullPlatformScan = inngest.createFunction({
     const [repo, web] = await Promise.all([readRepository(project.github_repo, userId), readWebsite(project.live_url, LIMITS.MAX_WEB_PAGES - reserve)]);
     await emitTelemetry(projectId, 'source.site', 'shield_pulse', 'Checked public website evidence', 18);
     const sourceWarnings = [...repo.warnings, ...web.warnings];
+    const excerpts = truncate(redactSecrets([repo.text, web.text].filter(Boolean).join('\n\n')), LIMITS.MAX_BLOCK_CONTEXT_CHARS);
     if (!repo.text && !web.text && !web.probe?.heading && !web.probe?.title) {
-      return { context: null, warning: sourceWarnings, xray: null, scrapeBudget: 0 };
+      return { context: null, warning: sourceWarnings, xray: null, scrapeBudget: 0, excerpts: '' };
     }
     const original = deriveHeroCopy(web.text, repo.text);
     const base = {
@@ -100,13 +101,13 @@ export const fullPlatformScan = inngest.createFunction({
       evidence: [context.evidence, truncate(repo.text, LIMITS.MAX_BLOCK_CONTEXT_CHARS / 2), truncate(web.text, LIMITS.MAX_BLOCK_CONTEXT_CHARS / 3)].join('\n\n'),
     };
     await updateProject(input, { scan_step: 'Separating real features from boilerplate' });
-    const xray = await generateAndSaveBlock(projectId, 'block_01_xray', rawContext, 26);
+    const xray = await generateAndSaveBlock(projectId, 'block_01_xray', rawContext, 26, input.requestId);
     if (xray.warning) sourceWarnings.push(xray.warning);
     const parsed = Block01XRaySchema.safeParse(xray.output);
     const inventory = parsed.success ? parsed.data : null;
     return {
       context: { ...context, evidence: context.evidence + '\n\n' + truncate(JSON.stringify(inventory), 9_000) },
-      warning: sourceWarnings, xray: inventory, scrapeBudget: LIMITS.MAX_WEB_PAGES - web.attempted,
+      warning: sourceWarnings, xray: inventory, scrapeBudget: LIMITS.MAX_WEB_PAGES - web.attempted, excerpts,
     };
   });
   warnings.push(...source.warning);
@@ -120,7 +121,7 @@ export const fullPlatformScan = inngest.createFunction({
 
   const sourceContext = source.context;
   const [audit, rivals] = await Promise.all([
-    step.run('block_02_audit_100', () => generateAndSaveBlock(projectId, 'block_02_audit_100', sourceContext, 36)),
+    step.run('block_02_audit_100', () => generateAndSaveBlock(projectId, 'block_02_audit_100', sourceContext, 36, input.requestId)),
     step.run('discover-competitors', async () => {
       try {
         return await discoverCompetitors({ summary: source.xray?.product_summary ?? intake?.platform_elevator_pitch ?? project.name,
@@ -141,7 +142,7 @@ export const fullPlatformScan = inngest.createFunction({
       truncate(JSON.stringify(rivals.candidates), LIMITS.MAX_COMPETITOR_EVIDENCE_CHARS),
     ].join('\n\n'),
   };
-  const matrix = await step.run('block_12_competitor_matrix', () => generateAndSaveBlock(projectId, 'block_12_competitor_matrix', marketContext, 48));
+  const matrix = await step.run('block_12_competitor_matrix', () => generateAndSaveBlock(projectId, 'block_12_competitor_matrix', marketContext, 48, input.requestId));
   if (matrix.warning) warnings.push(matrix.warning);
   const comparison = Block12CompetitorMatrixSchema.safeParse(matrix.output);
   const downstream = {
@@ -150,7 +151,7 @@ export const fullPlatformScan = inngest.createFunction({
   };
 
   await step.run('save-regeneration-context', async () => {
-    const { error } = await createAdminClient().from('project_scan_context').upsert({ project_id: projectId, evidence: downstream });
+    const { error } = await createAdminClient().from('project_scan_context').upsert({ project_id: projectId, evidence: { ...downstream, source_excerpts: source.excerpts } });
     if (error) throw error;
   });
   const batches: { progress: number; stage?: string; keys: BlockKey[] }[] = [
@@ -160,7 +161,7 @@ export const fullPlatformScan = inngest.createFunction({
   ];
   for (const batch of batches) {
     if (batch.stage) await step.run('stage-' + batch.progress, () => updateProject(input, { scan_step: batch.stage }));
-    const results = await Promise.all(batch.keys.map((key) => step.run(key, () => generateAndSaveBlock(projectId, key, downstream, batch.progress))));
+    const results = await Promise.all(batch.keys.map((key) => step.run(key, () => generateAndSaveBlock(projectId, key, downstream, batch.progress, input.requestId))));
     for (const result of results) if (result.warning) warnings.push(result.warning);
   }
 
@@ -174,7 +175,7 @@ export const fullPlatformScan = inngest.createFunction({
   }
   await step.run('final-report-stage', () => updateProject(input, { scan_step: 'Preparing the report' }));
   const [tools, guardrails] = await Promise.all([
-    step.run('block_10_tools_stack', () => generateAndSaveBlock(projectId, 'block_10_tools_stack', downstream, 96)),
+    step.run('block_10_tools_stack', () => generateAndSaveBlock(projectId, 'block_10_tools_stack', downstream, 96, input.requestId)),
     step.run('legacy-channel-guardrails', async () => {
       if (!source.xray) return 'Channel guardrails need the product X-ray.';
       const prompt = buildGuardrailsPrompt({

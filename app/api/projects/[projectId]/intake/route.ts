@@ -25,7 +25,9 @@ export async function GET(_request: Request, context: Params) {
   const { data, error } = await accessResult.supabase.from('project_intake_answers')
     .select('*').eq('project_id', accessResult.projectId).maybeSingle();
   if (error) return Response.json({ error: 'Intake unavailable' }, { status: 503 });
-  return Response.json({ questions: COMMON_SAAS_QUESTIONS, intake: data }, { headers: { 'Cache-Control': 'private, no-store' } });
+  const questions = data && data.adaptive_questions_revision === data.updated_at && Array.isArray(data.adaptive_questions)
+    ? data.adaptive_questions : [];
+  return Response.json({ questions: COMMON_SAAS_QUESTIONS, adaptive_questions: questions, intake: data }, { headers: { 'Cache-Control': 'private, no-store' } });
 }
 
 export async function POST(request: Request, context: Params) {
@@ -40,15 +42,17 @@ export async function POST(request: Request, context: Params) {
   const { supabase, projectId, user } = accessResult;
   if ('mode' in input.data) {
     try {
-      const { data, error } = await supabase.from('project_intake_answers').select('updated_at,adaptive_questions')
+      const { data, error } = await supabase.from('project_intake_answers').select('updated_at,adaptive_questions,adaptive_questions_revision')
         .eq('project_id', projectId).maybeSingle();
       if (error) throw error;
       if (!data) return Response.json({ error: 'Save intake first' }, { status: 409 });
-      if (Array.isArray(data.adaptive_questions) && data.adaptive_questions.length) {
-        return Response.json({ questions: data.adaptive_questions });
+      // The marker makes an empty generation result final for this intake revision
+      // instead of re-queueing on every request, and a saved edit invalidates it.
+      if (data.adaptive_questions_revision === data.updated_at) {
+        return Response.json({ questions: Array.isArray(data.adaptive_questions) ? data.adaptive_questions : [] });
       }
       await inngest.send({
-        id: `intake:${projectId}:${data.updated_at.slice(0, 10)}`,
+        id: `intake:${projectId}:${data.updated_at}`,
         name: 'tractiondiff/intake.follow-up', data: { projectId, userId: user.id, revision: data.updated_at },
       });
       return Response.json({ queued: true }, { status: 202 });

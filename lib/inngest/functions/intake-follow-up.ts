@@ -28,7 +28,7 @@ export const intakeFollowUp = inngest.createFunction({
       prompt: wrapUntrusted('intake and product summary', redactSecrets(JSON.stringify({ intake, product: truncate(project.product_summary ?? '', 1500) }))),
     });
     const questions = [...new Map(output.questions.map((question) => [question.question_id, question])).values()];
-    const { error: writeError } = await admin.from('project_intake_answers').update({ adaptive_questions: questions })
+    const { error: writeError } = await admin.from('project_intake_answers').update({ adaptive_questions: questions, adaptive_questions_revision: revision })
       .eq('project_id', projectId).eq('user_id', userId).eq('updated_at', revision);
     if (writeError) throw writeError;
     return { questions: questions.length };

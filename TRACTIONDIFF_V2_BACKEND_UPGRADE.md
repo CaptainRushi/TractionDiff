@@ -100,15 +100,19 @@ Save as `supabase/migrations/0007_intake_competitors_creative_tools.sql`. Design
 
 ```sql
 -- ============================================================================
--- Migration 0007: Questions System, Competitor Side-by-Side Table,
--- Expanded Creative/Ads/Writing/Image/Video Tool Categories, & Free Block 10 RLS
+-- Migration 0007 (shipped as supabase/migrations/0007_intake_competitors_creative_tools.sql):
+-- Questions System, Competitor Side-by-Side Table, Expanded Creative/Ads/Writing/
+-- Image/Video Tool Categories, & Free Block 10 RLS. The security-relevant parts
+-- are mirrored below; the migration file is the source of truth.
 -- ============================================================================
 
 -- 1. SaaS Discovery Questions & Founder Intake Answers
+-- Ownership is enforced by a composite FK, so an intake row cannot point at
+-- another user's project. `projects` gains `unique (id, user_id)` first.
+alter table public.projects add unique (id, user_id);
 create table if not exists public.project_intake_answers (
-  id uuid primary key default gen_random_uuid(),
-  project_id uuid not null unique references public.projects(id) on delete cascade,
-  user_id uuid not null references auth.users(id) on delete cascade,
+  project_id uuid primary key,
+  user_id uuid not null,
   platform_elevator_pitch text not null,              -- Q1: What is your platform?
   target_users text not null,                         -- Q2: Which users can use this?
   core_problem_solved text not null,                  -- Q3: Exact pain it eliminates
@@ -122,8 +126,10 @@ create table if not exists public.project_intake_answers (
   channels_tried text[] not null default '{}',        -- Q9: Channels already attempted
   monthly_marketing_budget_usd int not null default 0,-- Q10: Real monthly budget ($0 = bootstrap)
   adaptive_qa jsonb not null default '[]'::jsonb,     -- [{ question_id, question, answer }]
+  adaptive_questions jsonb not null default '[]'::jsonb,
   completed_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
+  updated_at timestamptz not null default now(),
+  foreign key (project_id, user_id) references public.projects(id, user_id) on delete cascade
 );
 
 create index if not exists idx_intake_project on public.project_intake_answers(project_id);
@@ -200,43 +206,51 @@ alter table public.tools_catalog add constraint tools_catalog_category_check
     'seo_content'
   ));
 
--- 6. Align `project_blocks` RLS so Blocks 01, 02, and 10 are FREE for owners;
---    Blocks 03–09, 11, and 12 require an active unexpired entitlement.
+-- 6. Paid text lives in project_block_payloads, not block metadata. Blocks 01,
+--    02 and 10 are FREE for owners; 03-09, 11 and 12 need an active pass.
 alter table public.project_intake_answers enable row level security;
 alter table public.project_competitors enable row level security;
+alter table public.project_block_payloads enable row level security;
 
-create policy "own_intake_all" on public.project_intake_answers
-  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+create policy "owner reads intake" on public.project_intake_answers
+  for select to authenticated using (user_id = auth.uid());
+create policy "owner inserts intake" on public.project_intake_answers
+  for insert to authenticated with check (user_id = auth.uid());
+create policy "owner updates intake" on public.project_intake_answers
+  for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
 
-create policy "own_competitors_read" on public.project_competitors
-  for select using (
-    exists (
-      select 1 from public.projects p
-      where p.id = project_id and p.user_id = auth.uid()
-    )
+create function public.has_project_pass(p_project_id uuid) returns boolean
+language sql stable set search_path = '' as $$
+  select exists (select 1 from public.entitlements e where e.project_id = p_project_id
+    and e.user_id = auth.uid() and e.tier in ('validation_pass','radar_pro')
+    and (e.expires_at is null or e.expires_at > now()));
+$$;
+
+-- Competitors are paid content: entitlement and ownership are both required.
+create policy "entitled owner reads competitors" on public.project_competitors
+  for select to authenticated using (
+    public.has_project_pass(project_id)
+    and exists (select 1 from public.projects p where p.id = project_id and p.user_id = auth.uid())
   );
 
-drop policy if exists "own_blocks_read" on public.project_blocks;
-create policy "own_blocks_read_v2" on public.project_blocks
-  for select using (
-    exists (
-      select 1 from public.projects p
-      where p.id = project_id and p.user_id = auth.uid()
-    )
-    and (
-      block_key in ('block_01_xray', 'block_02_audit_100', 'block_10_tools_stack')
-      or exists (
-        select 1 from public.entitlements e
-        where e.project_id = project_blocks.project_id
-          and e.user_id = auth.uid()
-          and e.tier in ('validation_pass', 'radar_pro')
-          and (e.expires_at is null or e.expires_at > now())
-      )
-    )
+-- Metadata stays readable so the workspace can render locked states.
+create policy "owner reads block metadata" on public.project_blocks
+  for select to authenticated using (
+    exists (select 1 from public.projects p where p.id = project_id and p.user_id = auth.uid())
   );
+alter policy "owner reads entitled payloads" on public.project_block_payloads using (
+  exists (select 1 from public.projects p where p.id = project_id and p.user_id = auth.uid())
+  and (
+    block_key in ('block_01_xray', 'block_02_audit_100', 'block_10_tools_stack')
+    or public.has_project_pass(project_id)
+  )
+);
 
--- Enable Realtime on competitors table too
-alter publication supabase_realtime add table public.project_competitors;
+do $$ begin
+  if exists (select 1 from pg_publication where pubname = 'supabase_realtime') then
+    alter publication supabase_realtime add table public.project_competitors;
+  end if;
+end $$;
 ```
 
 ---

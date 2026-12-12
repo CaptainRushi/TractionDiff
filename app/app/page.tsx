@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/card';
 import { createClient } from '@/lib/supabase/server';
 import { deleteProject } from './actions';
+import { DeleteAccountButton } from './_components/delete-account-button';
 import { DeleteProjectButton } from './_components/delete-project-button';
 
 export default async function AppPage({
@@ -132,6 +133,7 @@ export default async function AppPage({
             Payment receipts stay in your payment history, without the report. Deleting a scan
             cannot be undone.
           </p>
+          <DeleteAccountButton />
         </CardContent>
       </Card>
     </div>

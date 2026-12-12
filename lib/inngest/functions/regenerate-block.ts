@@ -25,7 +25,9 @@ export const regenerateBlock = inngest.createFunction({
     if (error || !request) throw new Error('Regeneration request not found');
     const { data } = await admin.from('project_scan_context').select('evidence').eq('project_id', input.projectId).single();
     if (!data) throw new Error('Scan context not found');
-    return SavedContextSchema.parse(data.evidence);
+    const context = SavedContextSchema.parse(data.evidence);
+    // Source excerpts are kept out of the scan's own prompts but restored for regeneration.
+    return { ...context, evidence: context.source_excerpts ? `${context.evidence}\n\n${context.source_excerpts}` : context.evidence };
   });
   return step.run('regenerate', () => generateAndSaveBlock(input.projectId, input.blockKey, context));
 });

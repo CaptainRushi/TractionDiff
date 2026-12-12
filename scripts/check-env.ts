@@ -44,9 +44,14 @@ let failed = false;
 show('build-time', buildTime);
 for (const name of buildTime) if (!has(name)) failed = true;
 
-// Inngest dev mode (INNGEST_DEV=1) needs no event/signing keys.
+// Inngest dev mode (INNGEST_DEV=1) needs no event/signing keys. Production guard: require keys unless explicitly in dev.
+const isInngestDev = isDev && process.env.INNGEST_DEV === '1';
+if (!isDev && process.env.INNGEST_DEV === '1') {
+  console.log('INNGEST_DEV=1 must not be set in production: the worker would target a local dev server.');
+  failed = true;
+}
 const runtimeRequired = runtime.filter(
-  (name) => !(isDev && process.env.INNGEST_DEV === '1' && name.startsWith('INNGEST_')),
+  (name) => !(isInngestDev && name.startsWith('INNGEST_')),
 );
 show('runtime', runtimeRequired);
 for (const name of runtimeRequired) if (!has(name)) failed = true;

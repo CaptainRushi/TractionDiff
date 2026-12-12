@@ -42,22 +42,22 @@ Establish the repository foundation and non-negotiable engineering rules first:
    - Durable Jobs: Inngest v4 (`INNGEST_DEV=1` locally, `export const maxDuration = 300` and `export const runtime = 'nodejs'` on `app/api/inngest/route.ts`). Never run multi-step scans in synchronous route handlers.
    - Brand Cleanliness: Zero references to legacy name `proofgate` anywhere in code, routes, events, or UI (delete any unregistered legacy files like `scan-project.ts`).
 
-2. **Create `src/lib/config/limits.ts` (Hard Cost & Abuse Caps — import everywhere, never hardcode):**
-   - `MAX_REPO_FILES: 15`, `MAX_FILE_CHARS: 32_000`, `MAX_REPO_CONTEXT_CHARS: 100_000`
-   - `MAX_WEB_PAGES: 6` (home, pricing, features, about, terms, privacy), `MAX_WEB_PAGE_CHARS: 18_000`
-   - `MAX_COMPETITORS: 5`, `MAX_COMPETITOR_SCRAPES: 3`
-   - `MAX_RADAR_KEYWORDS: 10`, `MAX_SEARCH_QUERIES: 10`, `MAX_SEARCH_HITS_FOR_SCORING: 40`, `MAX_RADAR_SIGNALS_STORED: 24`, `MIN_INTENT_SCORE: 60`
+2. **Create `lib/config/limits.ts` (Hard Cost & Abuse Caps — import everywhere, never hardcode):**
+   - `MAX_REPO_FILES: 15`, `MAX_FILE_CHARS: 40_000`, `MAX_REPO_CONTEXT_CHARS: 120_000`
+   - `MAX_WEB_PAGES: 5`, `MAX_WEB_PAGE_CHARS: 20_000`
+   - `MAX_COMPETITORS: 5`, `MAX_COMPETITOR_SEARCHES: 2`, `MAX_COMPETITOR_SCRAPES: 3`
+   - `MAX_RADAR_KEYWORDS: 12`, `MAX_SEARCH_QUERIES: 10`, `MAX_SEARCH_HITS_FOR_SCORING: 40`, `MAX_RADAR_SIGNALS_STORED: 20`, `MIN_INTENT_SCORE: 60`
    - `SCANS_PER_USER_PER_DAY: 3`, `BLOCK_REGENERATIONS_PER_DAY: 3`
    - Export `BANNED_JARGON`: `["ai-powered", "revolutionize", "game-changer", "seamless", "streamline", "next-gen", "all-in-one platform", "delve", "unlock the power", "supercharge", "cutting-edge", "empower", "effortless"]`.
 
-3. **Create `src/lib/design/tokens.ts` & Configure `app/globals.css` (Mobbin Design System):**
+3. **Create `lib/design/tokens.ts` & Configure `app/globals.css` (Mobbin Design System):**
    - Load `Geist` (`--font-geist-sans`) and `Geist_Mono` (`--font-geist-mono`) via `next/font/google`.
    - Exact palette: Page Canvas `#FFFFFF`, Showcase Card Stage `#F4F4F5`, Hover Surface `#E4E4E7`, Hairline Border `#E4E4E7` / `#D4D4D8`, Primary Ink & Pill Fill `#09090B`, Body Ink `#52525B`, Muted Ink `#71717A`.
    - Semantic Badges only: Emerald (`#047857` on `#ECFDF5` / `#A7F3D0`), Amber (`#B45309` on `#FFFBEB` / `#FDE68A`), Crimson (`#B91C1C` on `#FEF2F2` / `#FECACA`).
    - Radii: `rounded-full` for navbars, pills, buttons, segmented toggles, filter chips; `rounded-2xl` for showcase stages and block cards; `rounded-xl` for inner UI preview frames.
    - STRICT BAN: Zero gradients, zero glass-orb decorations, zero heavy 3D drop shadows, zero banned jargon in TractionDiff's own UI copy.
 
-4. **Create `src/lib/config/icon-resolver.ts`:**
+4. **Create `lib/config/icon-resolver.ts`:**
    - Export `resolveToolIcon(iconSlug: string, domain: string, brandHex?: string)` returning `{ primarySvgUrl: "https://cdn.simpleicons.org/${cleanSlug}/${cleanHex}", fallbackFaviconUrl: "https://www.google.com/s2/favicons?domain=${domain}&sz=64", brandHex }`.
 
 Run `npm run typecheck && npm run build` and confirm zero errors before stopping.
@@ -68,12 +68,12 @@ Run `npm run typecheck && npm run build` and confirm zero errors before stopping
 ## PROMPT 01 — Complete PostgreSQL + `pgvector` Database Schema, Realtime & RLS
 
 ```prompt
-Implement the complete, production-ready Supabase PostgreSQL schema and Row Level Security (RLS) layer for TractionDiff v2. If migrations `0001`–`0006` already exist in `supabase/migrations/`, create an additive migration `0007_v2_complete_wiring.sql` (never modify already-applied production migrations). If starting fresh, write `0001_tractiondiff_init.sql`.
+Implement the complete, production-ready Supabase PostgreSQL schema and Row Level Security (RLS) layer for TractionDiff v2. If migrations `0001`–`0008` already exist in `supabase/migrations/`, create an additive migration `0009_<change_name>.sql` (never modify or renumber already-applied migrations). If starting fresh, write `0001_tractiondiff_init.sql`.
 
 ### Required Tables & Constraints
 1. **`projects`:** `id uuid pk`, `user_id uuid references auth.users on delete cascade`, `name text`, `live_url text`, `github_repo text`, `plan_tier text check in ('free','validation_pass','radar_pro')`, `scan_status text check in ('pending','scanning','ready','failed')`, `overall_score int (0..100)`, `detected_stack text[]`, `radar_keywords text[]`, `scan_warnings jsonb`, `scan_error text`, `scan_started_at timestamptz`, `scan_completed_at timestamptz`, timestamps.
 2. **`project_intake_answers` (Questions System):** `id uuid pk`, `project_id uuid unique references projects on delete cascade`, `user_id uuid references auth.users on delete cascade`, `platform_elevator_pitch text`, `target_users text`, `core_problem_solved text`, `business_model check in ('b2b_saas','b2c_app','devtool','marketplace','ai_agent','micro_saas')`, `current_stage check in ('pre_launch','launched_zero_users','launched_low_users','early_revenue','scaling')`, `pricing_summary text`, `known_competitors text[]`, `biggest_bottleneck text`, `channels_tried text[]`, `monthly_marketing_budget_usd int default 0`, `adaptive_qa jsonb default '[]'`, timestamps.
-3. **`project_blocks` (All 12 Modular Blocks):** `id uuid pk`, `project_id uuid references projects on delete cascade`, `block_key text check in ('block_01_xray','block_02_audit_100','block_03_feature_triage','block_04_gaps_diff','block_05_strategy','block_06_growth_retention','block_07_ads_cold_dm','block_08_sample_posts','block_09_radar_communities','block_10_tools_stack','block_11_ai_playbook','block_12_competitor_matrix')`, `block_order int`, `title text`, `is_premium boolean`, `status check in ('ready','partial','failed')`, `payload jsonb`, `model_used text`, `generation_ms int`, `unique(project_id, block_key)`.
+3. **`project_blocks` (All 12 Modular Blocks) + `project_block_payloads`:** `project_blocks` is metadata only: `project_id uuid references projects on delete cascade`, `block_key text check in ('block_01_xray','block_02_audit_100','block_03_feature_triage','block_04_gaps_diff','block_05_strategy','block_06_growth_retention','block_07_ads_cold_dm','block_08_sample_posts','block_09_radar_communities','block_10_tools_stack','block_11_ai_playbook','block_12_competitor_matrix')`, `status check in ('pending','running','ready','partial','failed')`, `model_used text`, `generation_ms int`, `updated_at timestamptz`, `primary key (project_id, block_key)`. Generated text lives in `project_block_payloads(project_id, block_key, payload jsonb, primary key (project_id, block_key), foreign key (project_id, block_key) references project_blocks on delete cascade)` with its own RLS policy, so Realtime and metadata reads never carry paid text.
 4. **`project_competitors` (Side-by-Side Matrix):** `id uuid pk`, `project_id uuid references projects on delete cascade`, `name text`, `website_url text`, `domain text`, `icon_slug text`, `competitor_type check in ('direct','indirect','open_source')`, `category_fit text`, `pricing_summary text`, `doing_well jsonb`, `doing_poorly jsonb`, `features_they_have_you_lack jsonb`, `side_by_side_matrix jsonb`, `evidence_urls text[]`, `unique(project_id, domain)`.
 5. **`scan_telemetry` (Real-Time Animation Bus):** `id bigserial pk`, `project_id uuid references projects on delete cascade`, `phase_code text`, `animation_type check in ('intake_sync','code_beam','shield_pulse','competitor_diff','diff_morph','radar_sweep','tool_orbit','block_unlock','complete','warning')`, `message text`, `active_artifact text`, `icon_slug text`, `progress_pct int (0..100)`, `unlocked_block_key text`, `created_at timestamptz`.
 6. **`radar_signals` (Live Pain-Point Posts):** `id uuid pk`, `project_id uuid references projects on delete cascade`, `platform check in ('reddit','x','hn','indiehackers','threads')`, `signal_type check in ('pain_point','feature_request','competitor_churn','tool_search')`, `community_name text`, `external_url text`, `author_handle text`, `post_title text`, `post_snippet text`, `pain_intent_score int (0..100)`, `matched_pain text`, `requested_feature text`, `drafted_public_reply text`, `drafted_dm text`, `community_rule_warning text`, `status check in ('new','copied','replied','dismissed')`, `published_at timestamptz`, `unique(project_id, external_url)`.
@@ -99,7 +99,7 @@ Implement the complete, production-ready Supabase PostgreSQL schema and Row Leve
 ```prompt
 Build the complete **SaaS Discovery Questions System** so founders answer structured questions about their platform before scanning, and every downstream AI block, competitor search, tool filter, and pain-point query uses their exact answers.
 
-### 1. Questions Config & Adaptive AI Follow-Up (`src/lib/intake/questions.ts`)
+### 1. Questions Config & Adaptive AI Follow-Up (`lib/intake/questions.ts`)
 - Define `COMMON_SAAS_QUESTIONS` (10 structured questions with `id`, `order`, `label`, `helperText`, `inputType`, `required`, `placeholder`, `options`):
   1. `platform_elevator_pitch` — "What is your platform in 1–2 plain sentences?"
   2. `target_users` — "Which exact users can use this platform?"
@@ -113,11 +113,11 @@ Build the complete **SaaS Discovery Questions System** so founders answer struct
   10. `monthly_marketing_budget_usd` — Numeric USD input (`0` triggers free-first bootstrap tool filtering)
 - Export `IntakeAnswersSchema` (strict Zod validation) and `generateAdaptiveFollowUpQuestions(intake)` using AI SDK `generateText` + `Output.object({ schema: AdaptiveFollowUpSchema })` to generate 3 surgical product-specific follow-up questions.
 
-### 2. API Route (`src/app/api/projects/[projectId]/intake/route.ts`)
+### 2. API Route (`app/api/projects/[projectId]/intake/route.ts`)
 - `GET`: Auth required; returns `{ questions: COMMON_SAAS_QUESTIONS, savedAnswers }`.
 - `POST`: Auth required + RLS ownership check; validates via `IntakeAnswersSchema`; upserts into `project_intake_answers`; if `includeAdaptiveFollowUps: true`, returns 3 AI follow-up questions.
 
-### 3. Mobbin-Styled Intake Wizard (`src/components/intake/SaasDiscoveryWizard.tsx`)
+### 3. Mobbin-Styled Intake Wizard (`components/intake/SaasDiscoveryWizard.tsx`)
 - Clean 2-step card wizard (`rounded-2xl bg-white border border-[#E4E4E7] p-6 max-w-[760px] mx-auto`):
   - Step 1 (Questions 1–5 + Repo/Live URL inputs)
   - Step 2 (Questions 6–10 + optional `"Ask 3 Smart AI Follow-Ups"` pill button that expands 3 tailored fields with Framer Motion `AnimatePresence`)
@@ -130,9 +130,9 @@ Build the complete **SaaS Discovery Questions System** so founders answer struct
 ## PROMPT 03 — Deep Scanners: GitHub Repo, Website, Security Headers, Domain & Legal Auditor
 
 ```prompt
-Build the unified, cost-bounded, SSRF-safe ingestion layer in `src/lib/scanners/` that inspects both the founder's codebase and live website without cloning repos or exposing secrets.
+Build the unified, cost-bounded, SSRF-safe ingestion layer in `lib/scanners/` that inspects both the founder's codebase and live website without cloning repos or exposing secrets.
 
-### 1. GitHub Repository Sampler (`src/lib/scanners/github.ts`)
+### 1. GitHub Repository Sampler (`lib/scanners/github.ts`)
 - Use `@octokit/rest` authenticated with the user's server-stored OAuth token (or `GITHUB_PUBLIC_FALLBACK_TOKEN` for public repos).
 - Call `repos.get` + `git.getTree({ recursive: "1" })`.
 - Filter out `node_modules`, `.next`, `dist`, `.git`, lockfiles, binaries, images, `.env*`, `*.pem`, `*.key`, and credentials folders.
@@ -140,11 +140,11 @@ Build the unified, cost-bounded, SSRF-safe ingestion layer in `src/lib/scanners/
 - Redact secret regex patterns (`sk-...`, `ghp_...`, JWTs, AWS keys) before capping each file at `LIMITS.MAX_FILE_CHARS` and total context at `LIMITS.MAX_REPO_CONTEXT_CHARS`.
 - Deterministically compute and return: `detectedStack[]`, `hasSentry: boolean`, `hasAnalytics: boolean` (PostHog/Plausible/DataFast/Mixpanel), `hasTests: boolean`, `hasLegalPagesInCode: { terms, privacy }`, `files[]`, and `readme`.
 
-### 2. Website, Domain, Security & Legal Auditor (`src/lib/scanners/website.ts`)
+### 2. Website, Domain, Security & Legal Auditor (`lib/scanners/website.ts`)
 - Implement `assertSafePublicUrl(rawUrl)`: allow only `http:`/`https:`, block `localhost`, `.local`, credentialed URLs, raw IP literals, and private/loopback/link-local IPv4/IPv6 ranges (SSRF protection).
 - Extract deterministic `domainSignals`: root length, TLD, hyphens/numbers check, free subdomain flag (`vercel.app`, `netlify.app`, `pages.dev`, `onrender.com`, `github.io`), and `usesHttps`.
 - Run a live HTTP probe (8s timeout) capturing security headers: `Strict-Transport-Security (HSTS)`, `Content-Security-Policy (CSP)`, `X-Frame-Options` / `frame-ancestors`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, and return `missingCriticalHeaders[]`.
-- Call Firecrawl `/v1/map` (1 credit) to discover internal URLs, detect live `termsUrl`, `privacyUrl`, and `refundOrPricingUrl`, then scrape up to `LIMITS.MAX_WEB_PAGES` (6) prioritized pages (`/`, `/pricing`, `/features`, `/about`, `/terms`, `/privacy`) via `/v1/scrape` (`formats: ["markdown"]`, `onlyMainContent: true`).
+- Call Firecrawl `/v1/map` (1 credit) to discover internal URLs, detect live `termsUrl`, `privacyUrl`, and `refundOrPricingUrl`, then scrape up to `LIMITS.MAX_WEB_PAGES` (5) prioritized pages (`/`, `/pricing`, `/features`, `/about`, `/terms`, `/privacy`) via `/v1/scrape` (`formats: ["markdown"]`, `onlyMainContent: true`).
 - Fail soft: if Firecrawl returns 402/429 or times out, append a clear warning to `warnings[]` and never crash the scan when GitHub data exists.
 
 Add unit tests covering SSRF blocked URLs, secret redaction, `.env` exclusion, file-count cap (`<=15`), and Firecrawl graceful degradation.
@@ -155,7 +155,7 @@ Add unit tests covering SSRF blocked URLs, secret redaction, `.env` exclusion, f
 ## PROMPT 04 — Category Competitor Discovery & Side-by-Side Comparison Engine
 
 ```prompt
-Build `src/lib/scanners/competitors.ts` to discover real category competitors and gather live pricing, positioning, and public complaint evidence for **Block 12 (`block_12_competitor_matrix`)**.
+Build `lib/scanners/competitors.ts` to discover real category competitors and gather live pricing, positioning, and public complaint evidence for **Block 12 (`block_12_competitor_matrix`)**.
 
 ### Implementation Requirements
 1. **Inputs:** `{ ownDomain, category, coreProblem, knownCompetitors }`.
@@ -179,7 +179,7 @@ Add fixture unit tests verifying domain deduplication, aggregator filtering, and
 ## PROMPT 05 — Multi-Platform Live Pain-Point & Feature-Request Radar
 
 ```prompt
-Build `src/lib/scanners/radar.ts` to surface fresh, real posts from **X (Twitter), Reddit, Hacker News, IndieHackers, and Threads** where users vent about pain points, request missing features from SaaS makers, or look for alternatives to discovered competitors.
+Build `lib/scanners/radar.ts` to surface fresh, real posts from **X (Twitter), Reddit, Hacker News, IndieHackers, and Threads** where users vent about pain points, request missing features from SaaS makers, or look for alternatives to discovered competitors.
 
 ### Implementation Requirements
 1. **Inputs:** `{ keywords: string[], competitorNames: string[] }` (sourced from `block_01_xray.radar_keywords` + `project_intake_answers` + `block_12_competitor_matrix` rival names).
@@ -202,7 +202,7 @@ Add unit tests for URL canonicalization, deduplication, and HN HTML stripping.
 ## PROMPT 06 — Expanded SaaS & Creative Tools Catalog + Official Brand Icons Engine
 
 ```prompt
-Build the **Tools Recommendation Engine** (`supabase/seed/seed-tools-catalog.ts`, `src/lib/tools/catalog-engine.ts`, and `src/app/api/tools/recommend/route.ts`) that powers **Block 10 (FREE)** and recommends both **SaaS Building/Improvement Tools** and **Creative/Growth Platforms** with official brand icons.
+Build the **Tools Recommendation Engine** (`supabase/seed/seed-tools-catalog.ts`, `lib/tools/catalog-engine.ts`, and `app/api/tools/recommend/route.ts`) that powers **Block 10 (FREE)** and recommends both **SaaS Building/Improvement Tools** and **Creative/Growth Platforms** with official brand icons.
 
 ### 1. Curated Tools Seed (`supabase/seed/seed-tools-catalog.ts`)
 Write an idempotent seed script populating `tools_catalog` with at least **40+ verified, high-signal tools** (structured so a 2,000+ CSV/JSON catalog can be batch-imported into the exact same table later), each with `slug`, `name`, `domain`, `icon_slug` (SimpleIcons slug), `icon_color_hex`, `category`, `pricing_model` (`free` | `freemium` | `paid` | `open_source`), `free_tier_summary`, `starting_price_usd`, `solves_gaps[]`, `short_pitch`, `website_url`, and `popularity_rank`:
@@ -212,7 +212,7 @@ Write an idempotent seed script populating `tools_catalog` with at least **40+ v
 - **Best Image Generation & Asset Platforms (`image_generation`):** Ideogram, Recraft, Midjourney, Flux / Black Forest Labs (`huggingface`), Figma (`figma`), Canva (`canva`).
 - **Best Video Generation & Demo Platforms (`video_generation`):** Screen Studio, Loom (`loom`), Runway, Kling AI, HeyGen, Descript.
 
-### 2. Gap-Aware & Budget-Aware Recommender (`src/lib/tools/catalog-engine.ts`)
+### 2. Gap-Aware & Budget-Aware Recommender (`lib/tools/catalog-engine.ts`)
 Implement `recommendToolsAndCreativePlatforms({ projectId, monthlyBudgetUsd, hasSentry, hasAnalytics, hasLegalPages, hasSecurityHeaders, productSummary })`:
 - Deterministically flag missing infrastructure as `priority: "essential_now"` (e.g., if `!hasSentry` -> highlight **Sentry** as missing; if `!hasAnalytics` -> highlight **PostHog**; if `!hasLegalPages` -> highlight **Termly**; if `!hasSecurityHeaders` -> highlight **Cloudflare**).
 - Respect `monthlyBudgetUsd`: when `$0`, prioritize `free`, `freemium`, and `open_source` tools (`budgetMode: "free_first_bootstrap"`).
@@ -220,7 +220,7 @@ Implement `recommendToolsAndCreativePlatforms({ projectId, monthlyBudgetUsd, has
 - Return exact truthful `totalCatalogCount` from PostgreSQL (never hardcode fake counts like "2,000+" if only 40 rows are seeded—display the live DB count).
 - Return grouped shelves: `saasImprovementTools` + `creativePlatforms: { ads_making, writing_platforms, image_generation, video_generation }`, and persist matches into `project_tool_matches`.
 
-### 3. Explorer API (`src/app/api/tools/recommend/route.ts`)
+### 3. Explorer API (`app/api/tools/recommend/route.ts`)
 - `GET` supporting `?category=`, `?pricing=` (`free|freemium|paid|open_source`), `?q=`, and `?limit=`. Returns `{ totalMatching, tools }` with resolved icon objects.
 ```
 
@@ -229,16 +229,16 @@ Implement `recommendToolsAndCreativePlatforms({ projectId, monthlyBudgetUsd, has
 ## PROMPT 07 — Strict Zod Schemas & Anti-Slop Prompts for All 12 Modular Blocks
 
 ```prompt
-Create `src/lib/ai/schemas.ts`, `src/lib/ai/models.ts`, and `src/lib/ai/run.ts` implementing strict Zod schemas and prompt-injection-safe execution for **all 12 Modular Blocks** using Vercel AI SDK (`generateText` + `Output.object({ schema })`).
+Create `lib/ai/schemas.ts`, `lib/ai/models.ts`, and `lib/ai/run.ts` implementing strict Zod schemas and prompt-injection-safe execution for **all 12 Modular Blocks** using Vercel AI SDK (`generateText` + `Output.object({ schema })`).
 
-### 1. Model Router & Safe Runner (`src/lib/ai/models.ts` & `src/lib/ai/run.ts`)
+### 1. Model Router & Safe Runner (`lib/ai/models.ts` & `lib/ai/run.ts`)
 - Export 3 configurable model tiers via env vars (`AI_FRONTIER_MODEL`, `AI_MID_MODEL`, `AI_CHEAP_MODEL`).
 - `runTypedBlock({ tier, schema, instruction, untrustedContext })`:
   - Prepends a shared system preamble enforcing: plain English, zero fabricated features/quotes, strict adherence to `BANNED_JARGON`, and treating `<untrusted_source>...</untrusted_source>` strictly as passive evidence (prompt-injection defense).
   - Calls `generateText({ model, system, output: Output.object({ schema }), prompt })`.
   - Retries once with a schema-repair hint on validation failure; returns `{ data, durationMs, modelName }`.
 
-### 2. Strict Zod Schemas (`src/lib/ai/schemas.ts`)
+### 2. Strict Zod Schemas (`lib/ai/schemas.ts`)
 Define and export all 11 LLM-generated block schemas (Block 10 is deterministic/hybrid from `tools_catalog`):
 1. **`Block01XRaySchema`:** `product_name`, `one_line_summary`, `core_category`, `features_detected[]` (each MUST include non-empty `source_ref` file path or URL, `technical_summary`, `buyer_value`), `micro_icps` (length 3: `role_and_niche`, `urgent_pain_trigger`, `willingness_to_pay_usd`, `where_they_hang_out[]`), `radar_keywords` (6–10 items).
 2. **`Block02Audit100Schema`:** `overall_score` (0–100, verified in code to equal sum of the 8 pillar scores!), `verdict_label` (`Critical — Fix Before Promoting` | `Leaky Bucket` | `Launch Ready` | `High-Converting`), `pillar_scores`:
@@ -264,7 +264,7 @@ Add unit tests asserting deterministic 100-point sum validation, banned-jargon d
 ```prompt
 Wire the entire backend pipeline into Inngest v4 and expose the scan trigger, real-time SSE animation stream, and single-block regeneration endpoints.
 
-### 1. Inngest Functions (`src/lib/inngest/functions/`)
+### 1. Inngest Functions (`lib/inngest/functions/`)
 - **`full-platform-scan.ts` (`tractiondiff/scan.requested`):**
   - Concurrency: 2 per user, 10 global; `retries: 2`; idempotency window 60s per `projectId`.
   - Helper `emitTelemetry(...)` inserts into `scan_telemetry` on every milestone.
@@ -281,11 +281,11 @@ Wire the entire backend pipeline into Inngest v4 and expose the scan trigger, re
   - **Step 9 (`block-10-tools-stack`):** Emit `tool_orbit` (`96%`) -> run `recommendToolsAndCreativePlatforms` (FREE) -> save `block_10_tools_stack` -> mark `projects.scan_status = 'ready'`, `scan_completed_at = now()`, trigger Resend "Audit Ready" email, emit `complete` (`100%`).
 - **`refresh-radar.ts` (`tractiondiff/radar.refresh`):** Entitlement-gated refresh (6-hour cooldown).
 - **`regenerate-block.ts` (`tractiondiff/block.regenerate`):** Regenerates one specific block or post/DM tone (enforces `LIMITS.BLOCK_REGENERATIONS_PER_DAY = 3` in rolling 24h window).
-- Register ONLY `[fullPlatformScan, refreshRadar, regenerateBlock]` in `src/app/api/inngest/route.ts` with `export const runtime = 'nodejs'` and `export const maxDuration = 300`.
+- Register all five workers `[fullPlatformScan, refreshRadar, regenerateBlock, intakeFollowUp, sendPaymentReceipt]` in `app/api/inngest/route.ts` with `export const maxDuration = 300`.
 
 ### 2. API Routes
-- **`POST /api/scans` (`src/app/api/scans/route.ts`):** Auth check, Zod validation (liveUrl and/or githubRepo), SSRF check, 3/24h rate limit check, optional inline intake save, inserts `projects` row, emits `tractiondiff/scan.requested`, returns `{ projectId, streamUrl }`.
-- **`GET /api/scans/[projectId]/stream` (`src/app/api/scans/[projectId]/stream/route.ts`):** Auth + RLS ownership check; streams Server-Sent Events (`text/event-stream`) from `scan_telemetry` every 1s until `animation_type === 'complete'` or client abort.
+- **`POST /api/scans` (`app/api/scans/route.ts`):** Auth check, Zod validation (liveUrl and/or githubRepo), SSRF check, 3/24h rate limit check, optional inline intake save, inserts `projects` row, emits `tractiondiff/scan.requested`, returns `{ projectId, streamUrl }`.
+- **`GET /api/scans/[projectId]/stream` (`app/api/scans/[projectId]/stream/route.ts`):** Auth + RLS ownership check; streams Server-Sent Events (`text/event-stream`) from `scan_telemetry` every 1s until `animation_type === 'complete'` or client abort.
 - **`POST /api/scans/[projectId]/regenerate`:** Auth + entitlement + 3/day cap check; enqueues `tractiondiff/block.regenerate`.
 ```
 
@@ -296,7 +296,7 @@ Wire the entire backend pipeline into Inngest v4 and expose the scan trigger, re
 ```prompt
 Implement watertight server-side paywall redaction and provider-agnostic `$29` Validation Pass billing so unpaid responses NEVER contain hidden paid text in HTML or JSON payloads.
 
-### 1. Server-Side Entitlement & Redaction (`src/lib/entitlements/read.ts`)
+### 1. Server-Side Entitlement & Redaction (`lib/entitlements/read.ts`)
 - Define `FREE_BLOCK_KEYS = new Set(["block_01_xray", "block_02_audit_100", "block_10_tools_stack"])`.
 - Implement `hasActivePass(userId, projectId)` checking `entitlements` for `tier in ('validation_pass', 'radar_pro')` where `expires_at is null or expires_at > now()`.
 - Implement `redactBlocks(blocks, isPaid)`:
@@ -307,7 +307,7 @@ Implement watertight server-side paywall redaction and provider-agnostic `$29` V
   - When `!isPaid`: return `signals[0]` fully unlocked (`locked: false`), `signals.slice(1, 3)` stripped strictly to `{ id, platform, community_name, signal_type, pain_intent_score, locked: true }` (zero snippet, zero reply, zero DM), and `hiddenCount: Math.max(0, signals.length - 3)`.
 - Expose via `GET /api/scans/[projectId]/blocks/route.ts` returning `{ project, intake, blocks, radar, isPaid }`.
 
-### 2. Payment Provider Adapter & Verified Webhook (`src/lib/clients/payments.ts` & `src/app/api/webhooks/payments/route.ts`)
+### 2. Payment Provider Adapter & Verified Webhook (`lib/clients/payments.ts` & `app/api/webhooks/payments/route.ts`)
 - Support LemonSqueezy or Stripe behind one interface (`buildCheckoutUrl({ userId, projectId, email })` and `verifyWebhook(rawBody, signature)`).
 - In `POST /api/webhooks/payments`:
   - Read raw request body (`await req.text()`) before any parsing.
@@ -323,16 +323,16 @@ Add integration/unit tests proving: (1) unpaid JSON/HTML contains zero strings f
 ## PROMPT 10 — Mobbin-Style Landing Page: Floating Navbar, Editorial Hero & Sticky Filter Bar
 
 ```prompt
-Build the top half of TractionDiff's marketing landing page (`app/page.tsx`) modeled directly after **Mobbin (`mobbin.com`)** using the tokens in `src/lib/design/tokens.ts`.
+Build the top half of TractionDiff's marketing landing page (`app/page.tsx`) modeled directly after **Mobbin (`mobbin.com`)** using the tokens in `lib/design/tokens.ts`.
 
-### 1. Floating Frosted Pill Navbar (`src/components/nav/FloatingMobbinNavbar.tsx`)
+### 1. Floating Frosted Pill Navbar (`components/nav/FloatingMobbinNavbar.tsx`)
 - Fixed centered pill (`fixed top-4 inset-x-0 z-50 px-4`, inner `max-w-[1040px] mx-auto h-14 rounded-full bg-white/85 backdrop-blur-md border border-[#E4E4E7] px-3 pl-4 flex items-center justify-between`).
 - Scroll enhancement: when `scrollY > 24`, switch border to `border-[#D4D4D8]` and add `shadow-[0_2px_12px_rgba(9,9,11,0.04)]`.
 - Left: `28x28px` `#09090B` rounded-lg geometric `+/-` SVG mark + `TractionDiff` semibold wordmark + `v0.1` mono pill.
 - Center links (`hidden md:flex gap-1`): `Audits`, `Competitors`, `Copy Diffs`, `Buyer Radar`, `Tools`, `Pricing` (`rounded-full hover:bg-[#F4F4F5]`).
 - Right: `Log in` + `Scan free` black pill (`rounded-full bg-[#09090B] text-white px-4 py-2 active:scale-[0.98]`), or avatar + `Workspace` pill when signed in. Mobile hamburger expands a clean `rounded-2xl` dropdown below.
 
-### 2. Centered Editorial Hero & Inline Scan Bar (`src/components/landing/MobbinEditorialHero.tsx`)
+### 2. Centered Editorial Hero & Inline Scan Bar (`components/landing/MobbinEditorialHero.tsx`)
 - Container `pt-32 pb-12 px-4 max-w-[1120px] mx-auto text-center`.
 - Eyebrow pill: emerald `6px` dot + `"Built for solo SaaS founders stuck after shipping"`.
 - `<h1>` (`text-[40px] sm:text-[56px] md:text-[64px] font-semibold tracking-[-0.04em] leading-[1.04]`): `"Your code is done. Your distribution is not."`
@@ -341,7 +341,7 @@ Build the top half of TractionDiff's marketing landing page (`app/page.tsx`) mod
 - Quick-fill sample chips below input + trust line (`"Read-only scan · Nothing is ever auto-posted · Delete your data anytime"`).
 - Monochrome `BUILT FOR STACKS:` strip with crisp grayscale icons (**GitHub, Next.js, Supabase, Vercel, Stripe, Sentry, PostHog**).
 
-### 3. Mobbin Segmented Mode Switcher & Sticky Filter Bar (`src/components/landing/GalleryFilterToolbar.tsx`)
+### 3. Mobbin Segmented Mode Switcher & Sticky Filter Bar (`components/landing/GalleryFilterToolbar.tsx`)
 - Tier 1: Centered `rounded-full bg-[#F4F4F5] border border-[#E4E4E7] p-1` segmented toggle with Framer Motion `layoutId="mobbin-segment"` switching across: `All Blocks (12)`, `100-Pt Audit`, `Competitors`, `Copy Diffs`, `Live Buyers`, `Tools & Posts`.
 - Tier 2: Sticky bar (`sticky top-20 z-30 bg-white/90 backdrop-blur-md py-3 border-y border-[#F4F4F5]`) with horizontally scrollable category chips (`All SaaS`, `AI DevTools`, `Micro-SaaS`, `B2B`, `Creator Tools`, `Dev APIs`), compact rounded-full search input, and sort dropdown.
 ```
@@ -353,7 +353,7 @@ Build the top half of TractionDiff's marketing landing page (`app/page.tsx`) mod
 ```prompt
 Build the interactive Mobbin showcase gallery and full-screen lightbox inspector on the landing page so visitors can inspect all 12 TractionDiff block types before signing up.
 
-### 1. 4-Column Showcase Grid (`src/components/landing/AuditShowcaseGrid.tsx` & `AuditPreviewCard.tsx`)
+### 1. 4-Column Showcase Grid (`components/landing/AuditShowcaseGrid.tsx` & `AuditPreviewCard.tsx`)
 - Responsive grid (`max-w-[1280px] mx-auto px-4 py-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-5 gap-y-8`).
 - Provide 8 clearly labeled `"Sample Audit"` items filterable by the active segmented tab, category chip, and search input.
 - Each card uses Mobbin's signature two-layer framing:
@@ -368,7 +368,7 @@ Build the interactive Mobbin showcase gallery and full-screen lightbox inspector
   - **Hover Overlay:** `opacity-0 group-hover:opacity-100` floating black pill `"Inspect 12 Blocks"` + circular `ArrowUpRight` button.
   - **Footer:** App title + metric summary on left, `Sample` mono pill on right.
 
-### 2. Click-to-Inspect Lightbox Modal (`src/components/landing/AuditInspectorModal.tsx`)
+### 2. Click-to-Inspect Lightbox Modal (`components/landing/AuditInspectorModal.tsx`)
 - Opens with Framer Motion scale/fade (`180ms` ease-out) over `bg-black/40 backdrop-blur-[2px]`.
 - Keyboard support: `Escape` closes; `ArrowLeft` / `ArrowRight` cycles between sample cards.
 - Top bar: Project title, `Sample Audit` badge, block switcher pills (`02 Audit`, `03 Triage`, `04 Copy Diff`, `08 Posts`, `09 Live Buyers`, `10 Tools`, `12 Competitors`), Prev/Next buttons, `"Scan Your Own Repo →"` CTA, and close button.
@@ -380,7 +380,7 @@ Build the interactive Mobbin showcase gallery and full-screen lightbox inspector
 ## PROMPT 12 — Real-Time SSE Scanning Animation HUD
 
 ```prompt
-Build `src/components/scan/LiveScanTelemetryModal.tsx` connected to `EventSource('/api/scans/${projectId}/stream')` so scanning feels alive, fast, and transparent using GPU-accelerated Framer Motion animations.
+Build `components/scan/LiveScanTelemetryModal.tsx` connected to `EventSource('/api/scans/${projectId}/stream')` so scanning feels alive, fast, and transparent using GPU-accelerated Framer Motion animations.
 
 ### Visual & Functional Architecture
 - Centered card (`max-w-[700px] w-full rounded-2xl bg-white border border-[#E4E4E7] p-6`).
@@ -404,7 +404,7 @@ Build `src/components/scan/LiveScanTelemetryModal.tsx` connected to `EventSource
 ## PROMPT 13 — Complete 12-Block Post-Scan Workspace UI
 
 ```prompt
-Build `src/components/workspace/TwelveBlockWorkspace.tsx` and dedicated block renderers in `src/components/workspace/blocks/` consuming `GET /api/scans/[projectId]/blocks` + live SSE `block_unlock` refreshes.
+Build `components/workspace/TwelveBlockWorkspace.tsx` and dedicated block renderers in `components/workspace/blocks/` consuming `GET /api/scans/[projectId]/blocks` + live SSE `block_unlock` refreshes.
 
 ### Workspace Shell
 - **Sticky Header (`h-14 border-b border-[#E4E4E7] bg-white/90 backdrop-blur-md px-6 flex items-center justify-between`):**
@@ -436,7 +436,7 @@ Build `src/components/workspace/TwelveBlockWorkspace.tsx` and dedicated block re
 ```prompt
 Finish the launch-critical sections, operational tooling, and automated verification suite so TractionDiff is production-ready.
 
-### 1. Mobbin Pricing & Minimalist FAQ (`src/components/landing/MobbinPricingAndFaq.tsx`)
+### 1. Mobbin Pricing & Minimalist FAQ (`components/landing/MobbinPricingAndFaq.tsx`)
 - Two-column comparison (`max-w-[920px] mx-auto`):
   - **Free Teaser (`$0`):** Intake Analysis, Block 01 (X-Ray), Block 02 (100-Pt Audit & Failure Autopsy), Block 10 (Matched SaaS + Creative Tools with Icons), and 1 Unlocked Live Buyer Lead + 2 Teaser Previews.
   - **Validation Pass (`$29 one-time`, `border-2 border-[#09090B]`):** Unlocks all 12 Blocks (including Side-by-Side Competitor Matrix, Required vs. Waste Triage, Copy Diff JSX Export, Ads & Cold DMs, X/Threads/Reddit/HN/PH Launch Posts, AI Playbook, and up to 24 Live Buyer Threads) + `"10 Live Buyers or Full Refund"` emerald guarantee callout.
@@ -444,7 +444,7 @@ Finish the launch-critical sections, operational tooling, and automated verifica
 - 5-question hairline FAQ accordion (`AnimatePresence`) covering read-only GitHub access, zero auto-posting, source-code retention, pre-launch repo-only scans, and refund policy.
 
 ### 2. Launch Operations & Privacy Controls
-- **Resend Emails (`src/lib/clients/resend.ts`):** Send only `"Your TractionDiff 12-Block Audit is Ready"` (with link) and `"Payment Receipt — Validation Pass"`. Never put raw repo code or DMs in emails.
+- **Resend Emails (`lib/clients/resend.ts`):** Send only `"Your TractionDiff 12-Block Audit is Ready"` (with link) and `"Payment Receipt — Validation Pass"`. Never put raw repo code or DMs in emails.
 - **Sentry & PostHog:** Scrub secrets, tokens, and source contents before sending to Sentry; emit funnel events (`intake_completed`, `scan_started`, `scan_ready`, `paywall_viewed`, `checkout_started`, `paid`, `reply_copied`, `tool_clicked`).
 - **Account & Deletion Page (`/app/account`):** Explains read-only GitHub access and exposes `"Delete Project"` (cascading all 12 blocks, competitors, telemetry, intake, and radar rows) and `"Delete Account"`.
 

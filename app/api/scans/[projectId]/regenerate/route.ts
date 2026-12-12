@@ -21,6 +21,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ pro
   }
   try {
     await inngest.send({ id: requestId, name: 'tractiondiff/block.regenerate', data: { requestId, projectId: projectId.data, userId: user.id, blockKey: input.data.blockKey } });
-  } catch { return Response.json({ error: 'Could not queue regeneration. Your saved section is unchanged.' }, { status: 503 }); }
+  } catch {
+    // Release the reservation so a failed queue does not consume the daily quota.
+    await supabase.rpc('cancel_block_regeneration', { p_request_id: requestId });
+    return Response.json({ error: 'Could not queue regeneration. Your saved section is unchanged.' }, { status: 503 });
+  }
   return Response.json({ jobId: requestId, animation_ms: 240 }, { status: 202 });
 }

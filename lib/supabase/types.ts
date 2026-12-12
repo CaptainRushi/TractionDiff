@@ -24,7 +24,7 @@ export type Database = {
         target_users: string; core_problem_solved: string; business_model: string;
         current_stage: string; pricing_summary: string | null; known_competitors: string[];
         biggest_bottleneck: string; channels_tried: string[]; monthly_marketing_budget_usd: number;
-        adaptive_qa: Json; adaptive_questions: Json; completed_at: string; updated_at: string;
+        adaptive_qa: Json; adaptive_questions: Json; adaptive_questions_revision: string | null; completed_at: string; updated_at: string;
       }, 'project_id' | 'user_id' | 'platform_elevator_pitch' | 'target_users' | 'core_problem_solved' | 'business_model' | 'current_stage' | 'biggest_bottleneck'>;
       project_competitors: TableDef<{
         id: string; project_id: string; domain: string; name: string; website_url: string;
@@ -249,8 +249,9 @@ export type Database = {
         p_price_point: string | null; p_project_id: string | null; p_intake: Json;
       }; Returns: { project_id: string; request_id: string }[] };
       save_project_report_block: { Args: {
-        p_project_id: string; p_block_key: string; p_output: Json; p_model: string; p_duration: number; p_source_type: string;
+        p_project_id: string; p_block_key: string; p_output: Json; p_model: string; p_duration: number; p_source_type: string; p_scan_request_id?: string | null;
       }; Returns: undefined };
+      cancel_block_regeneration: { Args: { p_request_id: string }; Returns: undefined };
       record_validation_payment: { Args: {
         p_project_id: string; p_user_id: string; p_provider: string; p_event_id: string; p_amount: number; p_currency: string;
       }; Returns: 'invalid' | 'duplicate' | 'inserted' };

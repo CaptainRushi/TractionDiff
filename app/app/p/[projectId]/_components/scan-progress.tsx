@@ -55,8 +55,61 @@ export function ScanProgress({ project }: { project: ProjectProgress }) {
     return () => clearInterval(timer);
   }, [project.startedAt, done]);
 
+  const [live, setLive] = useState(true);
+  const [message, setMessage] = useState<string | null>(null);
+
+  // Server-Sent Events first; polling takes over if the stream cannot stay open.
   useEffect(() => {
     if (done) return;
+    const stream = new EventSource(`/api/scans/${project.id}/stream`);
+    const onTelemetry = (event: MessageEvent<string>) => {
+      try {
+        const entry = JSON.parse(event.data) as {
+          message?: unknown;
+          progress_pct?: unknown;
+          animation_type?: unknown;
+        };
+        if (typeof entry.message === 'string') setMessage(entry.message);
+        if (typeof entry.progress_pct === 'number') {
+          const index = Math.min(
+            STAGES.length - 1,
+            Math.floor(entry.progress_pct / (100 / STAGES.length)),
+          );
+          setStep(STAGES[index]);
+        }
+        if (entry.animation_type === 'block_unlock') router.refresh();
+      } catch {
+        // Ignore a malformed telemetry frame; the next one replaces it.
+      }
+    };
+    const onTerminal = (event: MessageEvent<string>) => {
+      stream.close();
+      try {
+        const terminal = JSON.parse(event.data) as { status?: unknown };
+        if (terminal.status === 'ready' || terminal.status === 'failed') {
+          setStatus(terminal.status);
+          if (terminal.status === 'ready' && !readyTracked.current) {
+            readyTracked.current = true;
+            track('scan_ready', { projectId: project.id });
+          }
+          if (terminal.status === 'failed') setError('The scan failed. You were not charged.');
+        }
+      } catch {
+        // Refresh below reads the authoritative status.
+      }
+      router.refresh();
+    };
+    stream.addEventListener('telemetry', onTelemetry);
+    stream.addEventListener('terminal', onTerminal);
+    stream.onerror = () => {
+      stream.close();
+      setLive(false);
+    };
+    return () => stream.close();
+  }, [done, project.id, router]);
+
+  useEffect(() => {
+    if (done || live) return;
 
     const poll = async () => {
       try {
@@ -94,7 +147,7 @@ export function ScanProgress({ project }: { project: ProjectProgress }) {
     void poll();
     const timer = setInterval(poll, 2000);
     return () => clearInterval(timer);
-  }, [done, project.id, router]);
+  }, [done, live, project.id, router]);
 
   const current = step ? Math.max(0, STAGES.findIndex((stage) => stage === step)) : 0;
   const elapsedLabel = `${Math.floor(elapsed / 60)}:${String(elapsed % 60).padStart(2, '0')}`;
@@ -109,6 +162,7 @@ export function ScanProgress({ project }: { project: ProjectProgress }) {
       </CardHeader>
       <CardContent className="space-y-6">
         <p className="font-mono text-xs tabular-nums text-muted-foreground">
+          {message ? `${message} · ` : ''}
           {elapsedLabel} elapsed · You can leave this page; the scan keeps running.
         </p>
 

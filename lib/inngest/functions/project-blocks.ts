@@ -29,14 +29,21 @@ export const SavedContextSchema = z.object({
   monthly_budget: z.number().nullable().default(null),
   detected_stack: Block01XRaySchema.shape.detected_stack.default([]),
   competitors: z.array(z.object({ domain: z.string(), website_url: z.string(), evidence: z.array(z.object({ url: z.string() })) })).default([]),
+  source_excerpts: z.string().default(''),
 });
 export type SavedContext = z.input<typeof SavedContextSchema>;
 
-export async function generateAndSaveBlock(projectId: string, key: BlockKey, input: SavedContext, progress = 100) {
+export async function generateAndSaveBlock(projectId: string, key: BlockKey, input: SavedContext, progress = 100, scanRequestId?: string) {
   const context = SavedContextSchema.parse(input);
   const admin = createAdminClient();
   const definition = BLOCKS.find((item) => item.key === key)!;
   const started = Date.now();
+  if (scanRequestId) {
+    // A retried run from an older scan request must not touch the current report.
+    const { data: current, error: readError } = await admin.from('projects').select('scan_request_id').eq('id', projectId).maybeSingle();
+    if (readError) throw readError;
+    if (current && current.scan_request_id !== scanRequestId) return { warning: 'Stale scan request. Output discarded.', output: null };
+  }
   const { error: startError } = await admin.from('project_blocks').upsert({ project_id: projectId, block_key: key, status: 'running' });
   if (startError) throw startError;
   await emitTelemetry(projectId, key, definition.animation, 'Preparing ' + definition.short.toLowerCase(), progress);
@@ -93,6 +100,7 @@ export async function generateAndSaveBlock(projectId: string, key: BlockKey, inp
   const { error } = await admin.rpc('save_project_report_block', {
     p_project_id: projectId, p_block_key: key, p_output: output, p_model: modelId,
     p_duration: Date.now() - started, p_source_type: context.source_type,
+    p_scan_request_id: scanRequestId ?? null,
   });
   if (error) throw error;
   if (key === 'block_04_gaps_diff') {

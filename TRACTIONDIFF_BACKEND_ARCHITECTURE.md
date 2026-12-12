@@ -142,7 +142,7 @@ tractiondiff/
 │       │   └── catalog-engine.ts             # pgvector + rule-based tool recommender
 │       ├── ai/
 │       │   ├── models.ts                     # Model routing (Frontier / Mid / Fast / Embed)
-│       │   ├── schemas.ts                    # Zod schemas for all 11 blocks
+│       │   ├── schemas.ts                    # Zod schemas for all 12 blocks
 │       │   ├── prompts.ts                    # Anti-slop, prompt-injection-safe prompts
 │       │   └── run.ts                        # generateText + Output.object wrapper
 │       └── inngest/
@@ -385,6 +385,7 @@ $$;
 -- ============================================================================
 alter table public.projects enable row level security;
 alter table public.project_blocks enable row level security;
+alter table public.project_block_payloads enable row level security;
 alter table public.scan_telemetry enable row level security;
 alter table public.radar_signals enable row level security;
 alter table public.tools_catalog enable row level security;
@@ -405,8 +406,22 @@ create policy "tools_catalog_public_read" on public.tools_catalog
   for select using (true);
 
 -- Child Tables Inherit Ownership via `projects`
+-- Metadata is readable so locked states can render; paid text lives separately.
 create policy "own_blocks_read" on public.project_blocks
   for select using (exists (select 1 from public.projects p where p.id = project_id and p.user_id = auth.uid()));
+
+create function public.has_project_pass(p_project_id uuid) returns boolean
+language sql stable set search_path = '' as $$
+  select exists (select 1 from public.entitlements e where e.project_id = p_project_id
+    and e.user_id = auth.uid() and e.tier in ('validation_pass','radar_pro')
+    and (e.expires_at is null or e.expires_at > now()));
+$$;
+
+create policy "own_payloads_read" on public.project_block_payloads
+  for select using (
+    exists (select 1 from public.projects p where p.id = project_id and p.user_id = auth.uid())
+    and (block_key in ('block_01_xray','block_02_audit_100','block_10_tools_stack') or public.has_project_pass(project_id))
+  );
 
 create policy "own_telemetry_read" on public.scan_telemetry
   for select using (exists (select 1 from public.projects p where p.id = project_id and p.user_id = auth.uid()));
@@ -439,18 +454,35 @@ alter publication supabase_realtime add table public.project_blocks;
 ```typescript
 export const LIMITS = {
   MAX_REPO_FILES: 15,
-  MAX_FILE_CHARS: 32_000,
-  MAX_REPO_CONTEXT_CHARS: 100_000,
-  MAX_WEB_PAGES: 6, // home, pricing, features, about, terms, privacy
-  MAX_WEB_PAGE_CHARS: 18_000,
+  MAX_FILE_CHARS: 40_000,
+  MAX_REPO_CONTEXT_CHARS: 120_000,
+  MAX_WEB_PAGES: 5,
+  MAX_WEB_PAGE_CHARS: 20_000,
   MAX_WEB_CONTEXT_CHARS: 60_000,
-  MAX_RADAR_KEYWORDS: 10,
-  MAX_SEARCH_QUERIES: 8,
+  MAX_COMPETITORS: 5,
+  MAX_COMPETITOR_SEARCHES: 2,
+  MAX_COMPETITOR_SCRAPES: 3,
+  MAX_COMPETITOR_EVIDENCE_CHARS: 8_000,
+  MAX_RADAR_KEYWORDS: 12,
+  MAX_SEARCH_QUERIES: 10,
+  MAX_QUERIES_PER_PLATFORM: 2,
+  MAX_BLOCK_OUTPUT_TOKENS: 6_000,
+  MODEL_CALL_TIMEOUT_MS: 45_000,
+  MAX_BLOCK_CONTEXT_CHARS: 30_000,
+  MAX_TOOL_MATCHES: 40,
+  MAX_TOOLS_PER_CREATIVE_SHELF: 6,
+  MAX_TOOL_SEARCH_RESULTS: 100,
+  BLOCK_REGENERATIONS_PER_DAY: 3,
   MAX_SEARCH_HITS_FOR_SCORING: 40,
-  MAX_RADAR_SIGNALS_STORED: 24,
+  MAX_SNIPPET_CHARS: 700,
+  MAX_RADAR_SIGNALS_STORED: 20,
+  MAX_REPLY_DRAFTS: 15,
   MIN_INTENT_SCORE: 60,
-  MAX_RECOMMENDED_TOOLS_PER_SCAN: 36,
+  MAX_SCAN_SECONDS: 240,
   SCANS_PER_USER_PER_DAY: 3,
+  RADAR_REFRESH_HOURS: 6,
+  RADAR_WINDOW_DAYS: 7,
+  REPLY_REGENERATIONS_PER_DAY: 10,
 } as const;
 
 export const BANNED_JARGON = [
@@ -723,9 +755,18 @@ export async function scanWebsiteAndSecurity(rawUrl: string): Promise<WebsiteAud
   };
 
   try {
+    // Never fetch a user URL with redirect: "follow". Resolve DNS first, reject
+    // private/loopback/link-local answers, pin the resolved address to the
+    // connection, and re-validate every redirect hop (3 max). The shipped
+    // implementation is lib/clients/website-probe.ts; lib/utils/url.ts owns the
+    // URL and address checks.
+    const addresses = await lookup(parsed.hostname, { all: true });
+    if (!addresses.length || addresses.some(({ address }) => isPrivateAddress(address))) {
+      throw new Error("Unsafe DNS response");
+    }
     const headRes = await fetch(parsed.toString(), {
       method: "GET",
-      redirect: "follow",
+      redirect: "manual",
       signal: AbortSignal.timeout(8000),
       headers: { "User-Agent": "TractionDiffAuditor/1.0" },
     });
@@ -2011,7 +2052,7 @@ PAYMENT_WEBHOOK_SECRET=
 ```
 
 ### Production Verification Steps
-1. Apply `supabase/migrations/001_tractiondiff_backend.sql` in Supabase and confirm `pgvector` + Realtime are active.
-2. Seed `tools_catalog` with your 2,000+ tools dataset and generate `text-embedding-3-small` vectors.
-3. Run `INNGEST_DEV=1 npm run dev` alongside `npx inngest-cli@latest dev`, trigger `POST /api/scans`, and verify all **11 modular blocks** unlock progressively in `/api/scans/[projectId]/stream`.
-4. Verify unpaid calls to `/api/scans/[projectId]/blocks` strip all `is_premium: true` payloads server-side before deploying to Vercel.
+1. Apply `supabase/migrations/0001`-`0005`, then `0006_modular_reports.sql`, `0007_intake_competitors_creative_tools.sql` and `0008_seed_tools_catalog.sql` in Supabase, and confirm `pgvector` + Realtime are active.
+2. `0008` seeds the starter `tools_catalog`; batch-import your own tools and generate `text-embedding-3-small` vectors for them.
+3. Run `INNGEST_DEV=1 npm run dev` alongside `npx inngest-cli@latest dev`, trigger a scan from `/app/new`, and verify all **12 modular blocks** unlock progressively in the report workspace at `/app/p/[projectId]`, fed by `/api/scans/[projectId]/stream`.
+4. Verify unpaid calls to `/api/scans/[projectId]/blocks` strip every premium payload server-side before deploying to Vercel.
