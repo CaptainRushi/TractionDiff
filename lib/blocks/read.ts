@@ -8,6 +8,17 @@ import { LIMITS } from '@/lib/config/limits';
 import type { Database, Json } from '@/lib/supabase/types';
 import { isWithinDays } from '@/lib/radar/recency';
 
+export async function getRadarTeasers(supabase: SupabaseClient<Database>, projectId: string) {
+  const { data, error } = await supabase.rpc('free_radar_teasers', { p_project_id: projectId });
+  if (error) throw error;
+  return {
+    signals: (data ?? []).map(({ id, platform, community_name, signal_type, pain_intent_score }) => ({
+      id, platform, community_name, signal_type, pain_intent_score, locked: true as const,
+    })),
+    hiddenCount: data?.[0]?.hidden_count ?? 0,
+  };
+}
+
 export function redactBlocks(metadata: Database['public']['Tables']['project_blocks']['Row'][], payloads: { block_key: string; payload: Json }[], paid: boolean): BlockView[] {
   return BLOCKS.map((block) => {
     const row = metadata.find((item) => item.block_key === block.key);
@@ -34,7 +45,7 @@ export async function readReport(supabase: SupabaseClient<Database>, projectId: 
     supabase.from('radar_signals').select('*').eq('project_id', projectId).order('pain_intent_score', { ascending: false }).limit(LIMITS.MAX_RADAR_SIGNALS_STORED),
   ]);
   for (const result of [metadata, payloads, signals]) if (result.error) throw new Error(result.error.message);
-  const recent = (signals.data ?? []).filter((signal) => isWithinDays(signal.published_at, 7));
+  const recent = (signals.data ?? []).filter((signal) => isWithinDays(signal.published_at, LIMITS.RADAR_WINDOW_DAYS));
   // RLS independently restricts free users to one full proof thread.
   const radar = redactRadar(paid ? recent : recent.slice(0, 1), true).cards;
   return ReportSnapshotSchema.parse({ project, paid, blocks: redactBlocks(metadata.data ?? [], payloads.data ?? [], paid), radar });

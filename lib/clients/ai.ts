@@ -17,6 +17,7 @@ export async function runStructured<SCHEMA extends z.ZodType>(args: {
       prompt,
       output: Output.object({ schema: args.schema }),
       maxOutputTokens: LIMITS.MAX_BLOCK_OUTPUT_TOKENS,
+      abortSignal: AbortSignal.timeout(LIMITS.MODEL_CALL_TIMEOUT_MS),
     });
     // The SDK types the output as unknown through the generic schema.
     return args.schema.parse(output) as z.infer<SCHEMA>;

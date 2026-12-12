@@ -13,9 +13,18 @@ export async function POST(request: Request, { params }: { params: Promise<{ pro
   const input = z.object({ blockKey: BlockKeySchema }).safeParse(body);
   if (!projectId.success || !input.success) return Response.json({ error: 'Invalid regeneration request' }, { status: 400 });
   const { data: requestId, error } = await supabase.rpc('request_block_regeneration', { p_project_id: projectId.data, p_block_key: input.data.blockKey });
-  if (error || !requestId) return Response.json({ error: 'Report unavailable, section locked, or daily regeneration limit reached.' }, { status: 429 });
+  if (error || !requestId) {
+    const message = error?.message;
+    const status = message === 'Validation Pass required' ? 403 : message === 'Report not ready' ? 409
+      : message === 'Daily regeneration limit reached' ? 429 : 503;
+    return Response.json({ error: status === 503 ? 'Could not reserve regeneration' : message }, { status });
+  }
   try {
-    await inngest.send({ name: 'tractiondiff/block.regenerate', data: { requestId, projectId: projectId.data, userId: user.id, blockKey: input.data.blockKey } });
-  } catch { return Response.json({ error: 'Could not queue regeneration. Your saved section is unchanged.' }, { status: 503 }); }
+    await inngest.send({ id: requestId, name: 'tractiondiff/block.regenerate', data: { requestId, projectId: projectId.data, userId: user.id, blockKey: input.data.blockKey } });
+  } catch {
+    // Release the reservation so a failed queue does not consume the daily quota.
+    await supabase.rpc('cancel_block_regeneration', { p_request_id: requestId });
+    return Response.json({ error: 'Could not queue regeneration. Your saved section is unchanged.' }, { status: 503 });
+  }
   return Response.json({ jobId: requestId, animation_ms: 240 }, { status: 202 });
 }

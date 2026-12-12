@@ -9,6 +9,7 @@ const firstValue = recommendation('Show a real query before signup', 'A buyer ne
 const icp = (job: string, pain: string) => ({ job_title: job, daily_pain_trigger: pain, where_they_hang_out: ['r/PostgreSQL', 'Hacker News'], budget_band_usd_month: '$20–60 / month (hypothesis)', search_phrase: 'find slow postgres queries' });
 const pillar = (score: number, evidence: string, unknown = false) => ({ score, evidence, fix: 'Verify this observation, then test one focused improvement.', source_refs: refs, confidence: unknown ? 'unknown' : 'observed' });
 export const SAMPLE_PAYLOADS: Record<BlockKey, unknown> = {
+  block_12_competitor_matrix: { category_summary: 'Sample with no live competitor evidence.', competitors: [], new_differentiated_features_to_add: [] },
   block_01_xray: {
     product_summary: 'QueryWatch helps small SaaS teams find slow database queries and review index changes before users notice a slowdown. This is a fictional example report.',
     price_point: '20_60',

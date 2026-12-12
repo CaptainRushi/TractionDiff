@@ -254,3 +254,26 @@ Known gaps: `LiveScanTelemetryModal` and `ElevenBlockWorkspace` remain standalon
 Completed: Created Supabase project `TractionDiff` (`bdxxscffephgkvvnocoh`, `ap-south-1`, Postgres 17.12) in org `gvtowqrcfenircilfsrz`; applied migrations `0001_init` through `0006_modular_reports` and seeded `tools_catalog` (16 rows); verified all 17 `public` tables have `rls_enabled: true`; regenerated `lib/supabase/types.ts`; wired `.env.local` (`NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`); resolved merge conflicts with `origin/main` cleanly.
 Files changed: `lib/supabase/types.ts`, `.env.local` (gitignored), `app/layout.tsx`, `app/page.tsx`, `docs/09-MEMORY.md`, `docs/10-DECISIONS.md`.
 Known blockers: `SUPABASE_SERVICE_ROLE_KEY`, GitHub OAuth credentials, and AI/Inngest/Resend/payment keys are not available via MCP and must be added to `.env.local` before running `npm run verify:rls`, `npm run check:env`, or end-to-end scans.
+### Session 2026-12-12 (backend v2)
+
+- Fixed the scan event mismatch and reused the modular backend from `codex/eleven-block-scan` on `codex/backend-v2`. The existing form and report now use the worker's output with the current layout. Added intake and adaptive follow-up, 12-block reports, passive website and repository evidence, competitors, five-platform radar, a 43-tool catalog, telemetry, regeneration, payment fulfillment, and account deletion APIs.
+- Applied migrations `0007` and `0008` to the connected TractionDiff project. The project already had `0001` through `0006`. Replaced the obsolete public Supabase URL and publishable key in the ignored local environment file. The previous hostname returned `ENOTFOUND`. Supabase Auth health now returns `200`.
+- Verified `npm run typecheck`, `npm run lint`, `RUN_LIVE_SCANNER=1 npm test` (119 tests), and `npm run build`. The production build uses the default Node.js runtime because Cache Components rejects an explicit `runtime` export. The GitHub and website smoke test used public sources.
+- Verified database access with `scripts/verify-backend-v2.sql` against the connected project. Tests checked intake and report writes, the three free payloads, all twelve paid payloads, cross-user denial, one full radar lead plus two teasers, payment replay, and three Realtime publications. Test rows rolled back. The catalog has 43 rows, including six video tools.
+- Started the production build locally and verified live catalog reads, `401` on signed-out scan and report requests, `400` on a forged payment webhook, and Inngest registration metadata.
+- The scan keeps model evidence bounded and stores extracted findings for regeneration. The Headroom TypeScript wrapper requires a separate Python service.
+
+**Blockers**
+
+- `npm run verify:rls` reported missing Supabase credentials before the checker loaded `.env.local`. The rerun reached the corrected public configuration and still needs `SUPABASE_SERVICE_ROLE_KEY`. The separate SQL verification passed.
+- The signed-in scan and provider checkout still need GitHub OAuth enabled in Supabase and the worker, model, search, and payment settings documented in `docs/11-ENV-SETUP.md`. Live email verification also needs Resend credentials.
+
+
+### Session 2026-12-12 (merge origin/main into codex/backend-v2)
+
+- Merged `origin/main` (PR #13 eleven-block/Mobbin UI) into `codex/backend-v2` and kept the branch's 12-block engine as backend truth: `block_12_competitor_matrix`, flat `radar` snapshot, intake/competitor/tool tables, `reserve_project_scan`, `recommendTools(admin, inventory, gaps, budget)`.
+- Adopted main's newer hardening: strict Origin check, `AbortSignal` timeout in the website probe, PostHog capture, auth gates on `/api/tools/recommend` and `/api/scans`, `TOOL_FIELDS`/`popularity_rank`, and the Mobbin landing/workspace UI.
+- `ReportSnapshotSchema` now matches main: `paid: boolean`, flat `radar: RadarCard[]`; dropped `isPaid` and `intake` from the snapshot (no consumer read them). `getRadarTeasers` stays for the legacy `page.tsx` path.
+- Fixed two merge artifacts: duplicate `fullPlatformScan` import in `app/api/inngest/route.ts`, and `ToolIcon` in `block-content.tsx` now uses the branch icon object shape (`primarySvgUrl` / `fallbackFaviconUrl`).
+- Installed `framer-motion` (already in `package.json`/lock from main) so the Mobbin components compile.
+- Verified: `npx tsc --noEmit` clean, `npm test` 118 passed, `npm run build` succeeded.

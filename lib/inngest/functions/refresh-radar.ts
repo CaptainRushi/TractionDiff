@@ -12,6 +12,8 @@ import { searchHN } from '@/lib/clients/hackernews';
 import { searchRecent } from '@/lib/clients/serper';
 import { LIMITS } from '@/lib/config/limits';
 import { inngest } from '@/lib/inngest/client';
+import { IntakeSchema } from '@/lib/intake/questions';
+import { radarWindowStart } from '@/lib/radar/recency';
 import { dedupeHits, buildRadarQueries } from '@/lib/radar/search';
 import { selectQualified } from '@/lib/radar/score';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -20,9 +22,11 @@ import type { SearchHit } from '@/lib/radar/types';
 const RadarRequestedSchema = z.object({
   projectId: z.string().uuid(),
   userId: z.string().uuid(),
+  initial: z.boolean().optional(),
+  scanRequestId: z.uuid().optional(),
 });
 
-const RADAR_WINDOW_DAYS = 7;
+const RADAR_WINDOW_DAYS = LIMITS.RADAR_WINDOW_DAYS;
 
 async function logEvent(
   projectId: string,
@@ -31,7 +35,7 @@ async function logEvent(
   durationMs?: number,
   detail?: string,
 ) {
-  await createAdminClient()
+  const { error } = await createAdminClient()
     .from('scan_events')
     .insert({
       project_id: projectId,
@@ -40,6 +44,7 @@ async function logEvent(
       duration_ms: durationMs ?? null,
       detail: detail ?? null,
     });
+  if (error) throw error;
 }
 
 export const refreshRadar = inngest.createFunction(
@@ -63,25 +68,44 @@ export const refreshRadar = inngest.createFunction(
       const admin = createAdminClient();
       const { data, error } = await admin
         .from('projects')
-        .select('id, user_id, name, live_url, github_repo, product_summary, micro_icps, radar_keywords, scan_warnings')
+        .select('id, user_id, name, live_url, github_repo, product_summary, micro_icps, radar_keywords, scan_request_id, scan_status, scan_warnings')
         .eq('id', projectId)
         .eq('user_id', input.userId)
         .single();
       if (error || !data) throw new Error('Project not found');
+      if (input.initial) {
+        if (data.scan_request_id !== (input.scanRequestId ?? null) || data.scan_status !== 'scanning') return null;
+      } else {
+        const [passes, recent] = await Promise.all([
+          admin.from('entitlements').select('expires_at').eq('project_id', projectId).eq('user_id', input.userId).in('tier', ['validation_pass', 'radar_pro']),
+          admin.from('scan_events').select('id').eq('project_id', projectId).eq('step', 'radar.start')
+            .gte('created_at', new Date(Date.now() - LIMITS.RADAR_REFRESH_HOURS * 3_600_000).toISOString()).limit(1),
+        ]);
+        if (passes.error || recent.error) throw passes.error ?? recent.error;
+        if (recent.data?.length || !passes.data?.some((pass) => !pass.expires_at || new Date(pass.expires_at).getTime() > Date.now())) return null;
+      }
       const { data: features } = await admin
         .from('project_features')
         .select('buyer_outcome')
         .eq('project_id', projectId)
         .eq('category', 'differentiator')
         .limit(8);
+      const [{ data: intake }, { data: rivals }] = await Promise.all([
+        admin.from('project_intake_answers').select('*').eq('project_id', projectId).maybeSingle(),
+        admin.from('project_competitors').select('name').eq('project_id', projectId).limit(LIMITS.MAX_COMPETITORS),
+      ]);
+      const parsed = IntakeSchema.safeParse(intake);
       await logEvent(projectId, 'radar.start', 'started');
       return {
         ...data,
         feature_outcomes: (features ?? []).map((feature) => feature.buyer_outcome),
+        intake: parsed.success ? parsed.data : null,
+        competitorNames: [...new Set([...(rivals ?? []).map(({ name }) => name), ...(parsed.success ? parsed.data.known_competitors : [])])],
       };
     });
 
-    if (!project.product_summary || project.radar_keywords.length === 0) {
+    if (!project) return { status: 'skipped' as const, warnings: ['Buyer search was unavailable for this request.'] };
+    if (!project.radar_keywords.length && !project.intake?.core_problem_solved) {
       await step.run('radar.skip', async () => {
         await logEvent(
           projectId,
@@ -91,10 +115,10 @@ export const refreshRadar = inngest.createFunction(
           'No product summary or radar keywords stored',
         );
       });
-      return { status: 'skipped' as const, warnings: ['Buyer search needs a product summary and search keywords. Refresh the Product X-ray first.'] };
+      return { status: 'skipped' as const, warnings: ['Buyer search had no product keywords or founder pain to search.'] };
     }
 
-    const queries = buildRadarQueries(project.radar_keywords);
+    const queries = buildRadarQueries(project.radar_keywords, project.competitorNames, project.intake?.core_problem_solved);
 
     const webHits = await step.run(
       'radar.search.web',
@@ -141,7 +165,8 @@ export const refreshRadar = inngest.createFunction(
     );
 
     const candidates = await step.run('radar.prepare', async () => {
-      const all = dedupeHits([...webHits.hits, ...hnHits.hits]).slice(
+      const cutoff = radarWindowStart();
+      const all = dedupeHits([...webHits.hits, ...hnHits.hits]).filter((hit) => hit.publishedAt && hit.publishedAt >= cutoff).slice(
         0,
         LIMITS.MAX_SEARCH_HITS_FOR_SCORING,
       );
@@ -169,7 +194,7 @@ export const refreshRadar = inngest.createFunction(
       await step.run('radar.empty', async () => {
         await logEvent(projectId, 'radar.finish', 'warn', undefined, 'No search results');
       });
-      return { status: 'empty' as const, warnings };
+      return { status: 'empty' as const, warnings: [...warnings, 'No dated posts within seven days were available for buyer scoring.'] };
     }
 
     const icps = MicroICPSchema.array().safeParse(project.micro_icps);
@@ -181,7 +206,7 @@ export const refreshRadar = inngest.createFunction(
         schema: IntentScoresSchema,
         system: INTENT_SYSTEM,
         prompt: buildIntentPrompt({
-          productSummary: project.product_summary ?? '',
+          productSummary: [project.product_summary, project.intake?.core_problem_solved].filter(Boolean).join('\n'),
           microIcps: icps.success ? icps.data : [],
           hits: candidates,
         }),
@@ -251,6 +276,10 @@ export const refreshRadar = inngest.createFunction(
           post_snippet: signal.hit.snippet,
           pain_intent_score: signal.pain_intent_score,
           matched_pain: signal.matched_pain,
+          signal_type: signal.signal_type ?? 'pain_point' as const,
+          requested_feature: signal.requested_feature ?? null,
+          community_name: signal.hit.platform === 'reddit' ? signal.hit.url.match(/\/r\/([^/]+)/i)?.[1] ?? null : null,
+          community_rule_warning: draft?.safety_flags.join(' ').slice(0, 400) || 'Read the thread and current community rules before replying.',
           drafted_public_reply: draft?.public_reply ?? null,
           drafted_dm: draft?.dm ?? null,
           published_at: signal.hit.publishedAt ?? null,

@@ -12,7 +12,7 @@ import type { RadarCard } from '@/lib/entitlements/redact';
 import { retryRadar, setSignalStatus } from '../actions';
 import { CopyButton } from './copy-button';
 
-const PLATFORMS = ['reddit', 'x', 'hn', 'indiehackers'] as const;
+const PLATFORMS = ['reddit', 'x', 'hn', 'indiehackers', 'threads'] as const;
 const STATUSES = ['new', 'copied', 'replied', 'dismissed'] as const;
 
 export interface RadarFilters {

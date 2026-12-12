@@ -7,6 +7,7 @@ const SECRET_PATTERNS: [RegExp, string][] = [
     /\b(sk-[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|AIza[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|xox[baprs]-[A-Za-z0-9-]{10,})\b/g,
     '[REDACTED SECRET]',
   ],
+  [/\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g, '[REDACTED JWT]'],
   [
     /((?:api[_-]?key|secret|token|password)\s*[:=]\s*["'])[^"'\s]{8,}(["'])/gi,
     '$1[REDACTED]$2',

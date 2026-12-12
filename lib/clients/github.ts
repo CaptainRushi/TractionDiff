@@ -1,5 +1,5 @@
 import { LIMITS } from '@/lib/config/limits';
-import { truncate } from '@/lib/utils/text';
+import { redactSecrets, truncate } from '@/lib/utils/text';
 import { Octokit } from '@octokit/rest';
 
 export class GitHubAuthError extends Error {}
@@ -109,10 +109,10 @@ export async function fetchRepoFiles(
   let truncated = false;
 
   const results = await Promise.allSettled(
-    paths.map(async (path) => {
+    paths.slice(0, LIMITS.MAX_REPO_FILES).map(async (path) => {
       const { data } = await octokit.repos.getContent({ owner, repo: name, path, ref });
       if (Array.isArray(data) || !('content' in data)) throw new Error(`Not a file: ${path}`);
-      const content = Buffer.from(data.content, 'base64').toString('utf8');
+      const content = redactSecrets(Buffer.from(data.content, 'base64').toString('utf8'));
       if (content.length > LIMITS.MAX_FILE_CHARS) truncated = true;
       return { path, content: truncate(content, LIMITS.MAX_FILE_CHARS) };
     }),

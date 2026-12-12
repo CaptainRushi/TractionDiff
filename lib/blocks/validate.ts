@@ -12,6 +12,7 @@ export function validateBlock(key: BlockKey, value: unknown, sourceRefs: string[
   if (key === 'block_04_gaps_diff') {
     const copy = Block04GapsDiffSchema.parse(output);
     if (originalHero !== undefined) copy.original_hero = originalHero;
+    if (copy.score_breakdown) copy.clarity_before = Object.values(copy.score_breakdown).reduce((sum, value) => sum + value, 0);
     if (flagJargon([copy.rewritten_hero, copy.rewritten_subheadline, ...copy.rewritten_bullets].join(' ')).length) throw new Error('Rewrite contains banned jargon');
     output = copy;
   }

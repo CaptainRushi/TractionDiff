@@ -10,8 +10,9 @@ export const BLOCKS = [
   { key: 'block_07_ads_cold_dm', title: 'Ads & cold DM playbook', short: 'Ads & cold DMs', premium: true, animation: 'radar_sweep' },
   { key: 'block_08_sample_posts', title: 'Platform-ready sample posts', short: 'Sample posts', premium: true, animation: 'diff_morph' },
   { key: 'block_09_radar_communities', title: 'Live buyer threads & niche communities', short: 'Live buyers', premium: true, animation: 'radar_sweep' },
-  { key: 'block_10_tools_stack', title: 'Recommended tools for your stack', short: 'Tools stack', premium: true, animation: 'tool_orbit' },
+  { key: 'block_10_tools_stack', title: 'Recommended tools for your stack', short: 'Tools stack', premium: false, animation: 'tool_orbit' },
   { key: 'block_11_ai_playbook', title: 'How to use AI to build & grow', short: 'AI playbook', premium: true, animation: 'code_beam' },
+  { key: 'block_12_competitor_matrix', title: 'Competitor comparison', short: 'Competitor comparison', premium: true, animation: 'competitor_diff' },
 ] as const satisfies readonly { key: BlockKey; title: string; short: string; premium: boolean; animation: string }[];
 
 export const PILLAR_WEIGHTS = {

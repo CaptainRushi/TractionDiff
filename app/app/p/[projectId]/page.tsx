@@ -13,11 +13,12 @@ import {
 } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { MicroICPSchema } from '@/lib/ai/schemas';
+import { getRadarTeasers } from '@/lib/blocks/read';
 import { buildCheckoutUrl } from '@/lib/clients/payments';
 import { LIMITS } from '@/lib/config/limits';
 import { hasValidationPass } from '@/lib/entitlements/check';
 import { redactCopy, redactGuardrails, redactRadar } from '@/lib/entitlements/redact';
-import { isWithinDays } from '@/lib/radar/recency';
+import { radarWindowStart } from '@/lib/radar/recency';
 import { createClient } from '@/lib/supabase/server';
 import { CopyDiff } from './_components/copy-diff';
 import { FeatureInventory } from './_components/feature-inventory';
@@ -28,7 +29,7 @@ import { ScanProgress } from './_components/scan-progress';
 import { readReport } from '@/lib/blocks/read';
 import { ReportWorkspace } from './_components/report-workspace';
 
-const PlatformSchema = z.enum(['reddit', 'x', 'hn', 'indiehackers']);
+const PlatformSchema = z.enum(['reddit', 'x', 'hn', 'indiehackers', 'threads']);
 const StatusSchema = z.enum(['new', 'copied', 'replied', 'dismissed']);
 
 export default async function ProjectPage({
@@ -82,7 +83,7 @@ export default async function ProjectPage({
     );
   }
 
-  const [{ data: features }, { data: audits }, { data: guardrails }, { data: radarRows }] =
+  const [{ data: features }, { data: audits }, { data: guardrails }, { data: radarRows }, { data: preview }, radarTeasers] =
     await Promise.all([
       supabase
         .from('project_features')
@@ -100,8 +101,11 @@ export default async function ProjectPage({
         .from('radar_signals')
         .select('*')
         .eq('project_id', projectId)
+        .gte('published_at', radarWindowStart())
         .order('pain_intent_score', { ascending: false })
         .limit(50),
+      paid ? Promise.resolve({ data: null }) : supabase.rpc('report_preview', { p_project_id: projectId }).maybeSingle(),
+      paid ? Promise.resolve({ signals: [], hiddenCount: 0 }) : getRadarTeasers(supabase, projectId).catch(() => ({ signals: [], hiddenCount: 0 })),
     ]);
 
   const platformFilter = PlatformSchema.safeParse(filters.platform);
@@ -112,7 +116,6 @@ export default async function ProjectPage({
     : LIMITS.MIN_INTENT_SCORE;
   const radarSignals = (radarRows ?? []).filter(
     (signal) =>
-      isWithinDays(signal.published_at, 7) &&
       (!platformFilter.success || signal.platform === platformFilter.data) &&
       (!statusFilter.success || signal.status === statusFilter.data) &&
       signal.pain_intent_score >= minScore,
@@ -122,13 +125,28 @@ export default async function ProjectPage({
       ? `Buyer search already ran in the last ${LIMITS.RADAR_REFRESH_HOURS} hours.`
       : filters.radar === 'failed'
         ? 'Could not start buyer search. Try again.'
+        : filters.radar === 'locked' ? 'Re-running buyer search requires the Validation Pass.'
         : undefined;
 
   const icps = MicroICPSchema.array().safeParse(project.micro_icps);
   const audit = audits?.[0] ?? null;
-  const copyView = redactCopy(audit, paid);
-  const guardrailsView = redactGuardrails(guardrails ?? null, paid);
-  const { cards: radarCards, hiddenCount } = redactRadar(radarSignals, paid);
+  const copyView = redactCopy(audit, paid) ?? (preview?.has_copy ? {
+    clarityScore: project.clarity_score, psychologicalAngle: null, originalHero: preview.original_hero,
+    originalSubheadline: preview.original_subheadline, jargonFlags: [], breakdown: null, rewritten: null,
+  } : null);
+  const guardrailsView = redactGuardrails(guardrails ?? null, paid) ?? (preview?.has_guardrails ? {
+    counts: { go: preview.go, noGo: preview.no_go, spend: preview.spend, traps: preview.traps, tools: preview.tools }, data: null,
+  } : null);
+  const radarCards = [
+    ...redactRadar(paid ? radarSignals : radarSignals.slice(0, 1), true).cards,
+    ...radarTeasers.signals.filter((signal) => !statusFilter.success && signal.pain_intent_score >= minScore &&
+      (!platformFilter.success || signal.platform === platformFilter.data)).map((signal) => ({
+      id: signal.id, platform: signal.platform, score: signal.pain_intent_score, locked: true,
+      title: signal.community_name ?? 'Locked buyer thread', status: 'new', createdAt: '', publishedAt: null,
+      snippet: null, matchedPain: null, externalUrl: null, publicReply: null, dm: null,
+    })),
+  ];
+  const hiddenCount = radarTeasers.hiddenCount;
   const checkoutUrl = paid
     ? null
     : buildCheckoutUrl({ userId: user.id, projectId, email: user.email ?? '' });

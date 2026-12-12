@@ -1,10 +1,15 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { Block10ToolsStackSchema, ToolSchema, type Block01XRaySchema } from '@/lib/ai/schemas';
+import { Block10ToolsStackSchema, CreativeToolCategorySchema, ToolSchema, type Block01XRaySchema } from '@/lib/ai/schemas';
+import { resolveToolIcon } from '@/lib/config/icon-resolver';
 import { LIMITS } from '@/lib/config/limits';
 import type { Database } from '@/lib/supabase/types';
 import type { z } from 'zod';
 
-export function rankTools(tools: z.infer<typeof ToolSchema>[], stacks: string[], gaps: string[]) {
+export const TOOL_FIELDS = 'slug,name,domain,icon_slug,category,pricing_model,short_pitch,website_url,compatible_stacks,solves_gaps,verified_at,icon_color_hex,free_tier_summary,starting_price_usd,popularity_rank';
+
+type Tool = z.infer<typeof ToolSchema>;
+
+export function rankTools(tools: Tool[], stacks: string[], gaps: string[]) {
   return tools.map((tool) => {
     const fixes = tool.solves_gaps.filter((gap) => gaps.includes(gap));
     const compatible = tool.compatible_stacks.some((stack) => stacks.includes(stack));
@@ -12,36 +17,51 @@ export function rankTools(tools: z.infer<typeof ToolSchema>[], stacks: string[],
   }).filter(({ score }) => score > 0).sort((a, b) => b.score - a.score || a.tool.slug.localeCompare(b.tool.slug));
 }
 
-export async function recommendTools(supabase: SupabaseClient<Database>, inventory: z.infer<typeof Block01XRaySchema> | null, embedding?: number[]) {
+export async function recommendTools(supabase: SupabaseClient<Database>, inventory: z.infer<typeof Block01XRaySchema> | null, observedGaps: string[], budget: number | null) {
   const { data, count, error } = await supabase.from('tools_catalog')
-    .select('slug,name,domain,icon_slug,category,pricing_model,short_pitch,website_url,compatible_stacks,solves_gaps,verified_at', { count: 'exact' })
-    .order('slug').limit(5_000);
-  if (error) throw new Error(error.message);
+    .select(TOOL_FIELDS, { count: 'exact' }).order('popularity_rank').order('slug');
+  if (error) throw error;
   const tools = ToolSchema.array().parse(data ?? []);
+  if (!tools.length) throw new Error('Tool catalog is empty');
   const stack = inventory?.detected_stack.map((item) => item.name.toLowerCase()) ?? [];
-  const gaps = inventory?.features.filter((item) => item.category === 'missing_gap').flatMap((item) => {
-    const text = `${item.feature_name} ${item.buyer_outcome}`.toLowerCase();
-    return tools.flatMap((tool) => tool.solves_gaps.filter((gap) => text.includes(gap.replaceAll('_', ' '))));
-  }) ?? [];
-  let ranked = rankTools(tools, stack, gaps);
-  if (embedding) {
-    if (embedding.length !== 1536 || embedding.some((value) => !Number.isFinite(value))) throw new Error('Invalid embedding');
-    const { data: semantic, error: vectorError } = await supabase.rpc('match_tools_for_project', { query_embedding: `[${embedding.join(',')}]`, match_count: LIMITS.MAX_TOOL_MATCHES });
-    if (vectorError) throw new Error(vectorError.message);
-    const similarities = new Map((semantic ?? []).map((item) => [item.slug, item.similarity]));
-    ranked = tools.map((tool) => {
-      const rule = ranked.find((item) => item.tool.slug === tool.slug);
-      return { tool, fixes: rule?.fixes ?? [], score: (rule?.score ?? 0) + Math.max(0, similarities.get(tool.slug) ?? 0) * 3 };
-    }).filter(({ score }) => score > 0).sort((a, b) => b.score - a.score);
+  const gaps = new Set(observedGaps);
+  for (const feature of inventory?.features ?? []) {
+    if (feature.category !== 'missing_gap') continue;
+    const text = (feature.feature_name + ' ' + feature.buyer_outcome).toLowerCase();
+    for (const tool of tools) for (const gap of tool.solves_gaps) {
+      if (text.includes(gap.replaceAll('_', ' '))) gaps.add(gap);
+    }
   }
-  const matches = ranked.slice(0, LIMITS.MAX_TOOL_MATCHES).map(({ tool, fixes }) => ({
-    ...tool,
-    why_for_this_saas: fixes.length ? `Evaluate for: ${fixes.join(', ').replaceAll('_', ' ')}. Verify the gap before installing.` : 'Compatible with the detected stack. Check whether the existing setup already covers this job.',
-    priority: fixes.length ? 'essential_now' as const : 'recommended_next' as const,
-  }));
-  const categories = [...new Set(matches.map((tool) => tool.category))];
-  return Block10ToolsStackSchema.parse({ catalog_count: count ?? 0, matches,
-    category_counts: categories.map((category) => ({ category, count: matches.filter((tool) => tool.category === category).length })),
-    matching_method: embedding ? 'vector_and_rules' : 'rules',
+
+  const affordable = (tool: Tool) => tool.pricing_model !== 'paid'
+    || (budget !== 0 && (budget === null || (tool.starting_price_usd ?? Infinity) <= budget));
+  const asMatch = (tool: Tool, fixes: string[], creative: boolean) => ({
+    ...tool, icon: resolveToolIcon(tool.icon_slug, tool.domain, tool.icon_color_hex),
+    why_for_this_saas: fixes.length ? 'Evaluate for ' + fixes.join(', ').replaceAll('_', ' ') + '. Verify existing coverage first.'
+      : creative ? tool.short_pitch : 'Compatible with the observed stack. Check existing coverage before installing.',
+    priority: fixes.some((gap) => observedGaps.includes(gap)) ? 'essential_now' as const
+      : affordable(tool) ? 'recommended_next' as const : 'scale_later' as const,
+  });
+  const creativeOptions = new Set<string>(CreativeToolCategorySchema.options);
+  const ranked = rankTools(tools.filter((tool) => !creativeOptions.has(tool.category)), stack, [...gaps]);
+  const saasLimit = LIMITS.MAX_TOOL_MATCHES - CreativeToolCategorySchema.options.length * LIMITS.MAX_TOOLS_PER_CREATIVE_SHELF;
+  const saasImprovementTools = ranked.sort((a, b) => Number(affordable(b.tool)) - Number(affordable(a.tool)) || b.score - a.score)
+    .slice(0, saasLimit).map(({ tool, fixes }) => asMatch(tool, fixes, false));
+  const shelf = (category: typeof CreativeToolCategorySchema.options[number]) => tools
+    .filter((tool) => tool.category === category)
+    .sort((a, b) => Number(affordable(b)) - Number(affordable(a)))
+    .slice(0, LIMITS.MAX_TOOLS_PER_CREATIVE_SHELF).map((tool) => asMatch(tool, tool.solves_gaps.filter((gap) => gaps.has(gap)), true));
+  const creativePlatforms = {
+    ads_making: shelf('ads_making'), writing_platforms: shelf('writing_platforms'),
+    image_generation: shelf('image_generation'), video_generation: shelf('video_generation'),
+  };
+  const matches = [...saasImprovementTools, ...Object.values(creativePlatforms).flat()];
+  return Block10ToolsStackSchema.parse({
+    catalog_count: count ?? 0, matches, saasImprovementTools, creativePlatforms,
+    budgetMode: budget === null ? 'unknown' : budget === 0 ? 'free_first_bootstrap' : 'within_budget',
+    category_counts: [...new Set(matches.map(({ category }) => category))].map((category) => ({
+      category, count: matches.filter((tool) => tool.category === category).length,
+    })),
+    matching_method: 'rules',
   });
 }

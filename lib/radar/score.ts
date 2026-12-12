@@ -6,6 +6,8 @@ export interface QualifiedSignal {
   hit: SearchHit;
   pain_intent_score: number;
   matched_pain: string | null;
+  signal_type?: IntentScore['signal_type'];
+  requested_feature?: IntentScore['requested_feature'];
 }
 
 // Maps model scores back to their hits by index; unlisted or low scores are dropped.
@@ -33,5 +35,7 @@ export function selectQualified(
       hit: entry.hit,
       pain_intent_score: entry.score.pain_intent_score,
       matched_pain: entry.score.matched_pain || null,
+      ...(entry.score.signal_type ? { signal_type: entry.score.signal_type } : {}),
+      ...(entry.score.requested_feature ? { requested_feature: entry.score.requested_feature } : {}),
     }));
 }

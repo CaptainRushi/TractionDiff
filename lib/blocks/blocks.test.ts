@@ -9,8 +9,8 @@ import type { Json } from '@/lib/supabase/types';
 import { rankTools } from '@/lib/tools/catalog-engine';
 
 describe('modular report boundary', () => {
-  it('validates all eleven reference contracts', () => {
-    expect(BLOCKS).toHaveLength(11);
+  it('validates all twelve reference contracts', () => {
+    expect(BLOCKS).toHaveLength(12);
     for (const block of BLOCKS) expect(BLOCK_SCHEMAS[block.key].safeParse(SAMPLE_PAYLOADS[block.key]).success).toBe(true);
     expect(Object.values(PILLAR_WEIGHTS).reduce((sum, weight) => sum + weight, 0)).toBe(100);
   });
@@ -39,6 +39,7 @@ describe('modular report boundary', () => {
     expect(views.filter((block) => block.premium).every((block) => block.locked && block.payload === null)).toBe(true);
     expect(JSON.stringify(views)).not.toContain('Native mobile wrapper');
     expect(views[0].payload).not.toBeNull();
+    expect(views.find(({ key }) => key === 'block_10_tools_stack')?.payload).not.toBeNull();
   });
 
   it('fails closed on malformed stored blocks', () => {

@@ -19,6 +19,22 @@ type TableDef<Row, Required extends keyof Row = never> = {
 export type Database = {
   public: {
     Tables: {
+      project_intake_answers: TableDef<{
+        project_id: string; user_id: string; platform_elevator_pitch: string;
+        target_users: string; core_problem_solved: string; business_model: string;
+        current_stage: string; pricing_summary: string | null; known_competitors: string[];
+        biggest_bottleneck: string; channels_tried: string[]; monthly_marketing_budget_usd: number;
+        adaptive_qa: Json; adaptive_questions: Json; adaptive_questions_revision: string | null; completed_at: string; updated_at: string;
+      }, 'project_id' | 'user_id' | 'platform_elevator_pitch' | 'target_users' | 'core_problem_solved' | 'business_model' | 'current_stage' | 'biggest_bottleneck'>;
+      project_competitors: TableDef<{
+        id: string; project_id: string; domain: string; name: string; website_url: string;
+        competitor_type: string; category_fit: string; pricing_summary: string;
+        doing_well: Json; doing_poorly: Json; features_they_have_you_lack: Json;
+        side_by_side_matrix: Json; evidence_urls: string[];
+      }, 'project_id' | 'domain' | 'name' | 'website_url' | 'competitor_type' | 'category_fit' | 'pricing_summary' | 'doing_well' | 'doing_poorly' | 'features_they_have_you_lack' | 'side_by_side_matrix' | 'evidence_urls'>;
+      project_tool_matches: TableDef<{
+        project_id: string; tool_slug: string; priority: string; why_for_this_saas: string;
+      }, 'project_id' | 'tool_slug' | 'priority' | 'why_for_this_saas'>;
       block_regeneration_requests: TableDef<{
         id: string; project_id: string; user_id: string; block_key: string; created_at: string;
       }, 'project_id' | 'user_id' | 'block_key'>;
@@ -42,6 +58,7 @@ export type Database = {
         slug: string; name: string; domain: string; icon_slug: string; category: string;
         pricing_model: string; short_pitch: string; website_url: string;
         compatible_stacks: string[]; solves_gaps: string[]; verified_at: string | null;
+        icon_color_hex: string | null; free_tier_summary: string | null; starting_price_usd: number | null; popularity_rank: number;
         embedding: string | null;
       }, 'slug' | 'name' | 'domain' | 'icon_slug' | 'category' | 'pricing_model' | 'short_pitch' | 'website_url'>;
       projects: TableDef<
@@ -60,6 +77,10 @@ export type Database = {
           micro_icps: Json;
           radar_keywords: string[];
           clarity_score: number | null;
+          overall_score: number | null;
+          scan_request_id: string | null;
+          detected_stack: string[];
+          plan_tier: 'free' | 'validation_pass' | 'radar_pro';
           scan_started_at: string | null;
           scan_completed_at: string | null;
           created_at: string;
@@ -119,7 +140,11 @@ export type Database = {
         {
           id: string;
           project_id: string;
-          platform: 'reddit' | 'x' | 'hn' | 'indiehackers';
+          platform: 'reddit' | 'x' | 'hn' | 'indiehackers' | 'threads';
+          community_name: string | null;
+          signal_type: 'pain_point' | 'feature_request' | 'competitor_churn' | 'tool_search';
+          requested_feature: string | null;
+          community_rule_warning: string | null;
           external_url: string;
           author_handle: string | null;
           post_title: string | null;
@@ -188,7 +213,7 @@ export type Database = {
           id: string;
           user_id: string;
           project_id: string | null;
-          tier: 'free' | 'validation_pass' | 'copilot';
+          tier: 'free' | 'validation_pass' | 'copilot' | 'radar_pro';
           granted_at: string;
           expires_at: string | null;
         },
@@ -211,6 +236,25 @@ export type Database = {
         Returns: string;
       };
       free_radar_signal_id: { Args: { p_project_id: string }; Returns: string | null };
+      free_radar_teasers: { Args: { p_project_id: string }; Returns: {
+        id: string; platform: string; community_name: string | null; signal_type: string; pain_intent_score: number; hidden_count: number;
+      }[] };
+      has_project_pass: { Args: { p_project_id: string }; Returns: boolean };
+      report_preview: { Args: { p_project_id: string }; Returns: {
+        has_copy: boolean; original_hero: string | null; original_subheadline: string | null; has_guardrails: boolean;
+        go: number; no_go: number; spend: number; traps: number; tools: number;
+      }[] };
+      reserve_project_scan: { Args: {
+        p_name: string | null; p_live_url: string | null; p_github_repo: string | null;
+        p_price_point: string | null; p_project_id: string | null; p_intake: Json;
+      }; Returns: { project_id: string; request_id: string }[] };
+      save_project_report_block: { Args: {
+        p_project_id: string; p_block_key: string; p_output: Json; p_model: string; p_duration: number; p_source_type: string; p_scan_request_id?: string | null;
+      }; Returns: undefined };
+      cancel_block_regeneration: { Args: { p_request_id: string }; Returns: undefined };
+      record_validation_payment: { Args: {
+        p_project_id: string; p_user_id: string; p_provider: string; p_event_id: string; p_amount: number; p_currency: string;
+      }; Returns: 'invalid' | 'duplicate' | 'inserted' };
       match_tools_for_project: {
         Args: { query_embedding: string; match_count?: number };
         Returns: { slug: string; similarity: number }[];
