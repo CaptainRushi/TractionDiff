@@ -41,7 +41,7 @@ export function sampleReport(state: string) {
   const scanning = state === 'scanning';
   return ReportSnapshotSchema.parse({
     project: { id: 'sample', name: 'QueryWatch — sample report', live_url: source, github_repo: null, scan_status: scanning ? 'scanning' : 'ready', scan_error: null, scan_warnings: ['Fictional example. Scores, communities, tools, and drafts are sample data.'], scan_completed_at: null },
-    isPaid: !locked, intake: null,
-    blocks: BLOCKS.map((block, index) => ({ key: block.key, title: block.title, premium: block.premium, locked: locked && block.premium, status: scanning && index > 1 ? index === 2 ? 'running' : 'pending' : 'ready', payload: (locked && block.premium) || (scanning && index > 1) ? null : BLOCK_SCHEMAS[block.key].parse(SAMPLE_PAYLOADS[block.key]), updated_at: '2026-12-11T00:00:00Z' })), radar: { signals: [], hiddenCount: 0 },
+    paid: !locked,
+    blocks: BLOCKS.map((block, index) => ({ key: block.key, title: block.title, premium: block.premium, locked: locked && block.premium, status: scanning && index > 1 ? index === 2 ? 'running' : 'pending' : 'ready', payload: (locked && block.premium) || (scanning && index > 1) ? null : BLOCK_SCHEMAS[block.key].parse(SAMPLE_PAYLOADS[block.key]), updated_at: '2026-12-11T00:00:00Z' })), radar: [],
   });
 }

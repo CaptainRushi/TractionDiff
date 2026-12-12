@@ -7,8 +7,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ pro
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return Response.json({ error: 'Sign in required' }, { status: 401 });
-  const origin = request.headers.get('origin');
-  if (origin && origin !== new URL(request.url).origin) return Response.json({ error: 'Invalid request origin' }, { status: 403 });
+  if (request.headers.get('origin') !== new URL(request.url).origin) return Response.json({ error: 'Invalid request origin' }, { status: 403 });
   const projectId = z.string().uuid().safeParse((await params).projectId);
   const body: unknown = await request.json().catch(() => null);
   const input = z.object({ blockKey: BlockKeySchema }).safeParse(body);

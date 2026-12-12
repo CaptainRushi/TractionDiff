@@ -14,6 +14,8 @@ const Input = z.object({
 
 export async function GET(request: Request) {
   const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return Response.json({ error: 'Sign in required' }, { status: 401 });
   const parsed = Input.safeParse(Object.fromEntries(new URL(request.url).searchParams));
   if (!parsed.success) return Response.json({ error: 'Invalid tool filters' }, { status: 400 });
   const input = parsed.data;
@@ -25,5 +27,5 @@ export async function GET(request: Request) {
   const { data, count, error } = await query;
   const tools = ToolSchema.array().safeParse(data);
   if (error || !tools.success) return Response.json({ error: 'Tool catalog unavailable' }, { status: 503 });
-  return Response.json({ totalMatching: count ?? 0, offset: input.offset, tools: tools.data.map((tool) => ({ ...tool, icon: resolveToolIcon(tool.icon_slug, tool.domain, tool.icon_color_hex) })) });
+  return Response.json({ totalMatching: count ?? 0, offset: input.offset, tools: tools.data.map((tool) => ({ ...tool, icon: resolveToolIcon(tool.icon_slug, tool.domain, tool.icon_color_hex) })), animation_ms: 240 }, { headers: { 'Cache-Control': 'private, no-store' } });
 }

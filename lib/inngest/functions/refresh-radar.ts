@@ -52,11 +52,12 @@ export const refreshRadar = inngest.createFunction(
     id: 'refresh-radar',
     name: 'Refresh buyer radar',
     triggers: [{ event: 'tractiondiff/radar.refresh' }],
-    concurrency: [{ limit: 1, key: 'event.data.projectId' }],
+    concurrency: [{ limit: 2, key: 'event.data.userId' }],
     retries: 2,
     onFailure: async ({ event }) => {
-      const input = RadarRequestedSchema.safeParse(event.data.event.data);
-      if (input.success) await logEvent(input.data.projectId, 'radar.fail', 'error', undefined, 'Buyer search failed after retries');
+      const projectId = (event.data.event.data as { projectId?: unknown } | undefined)?.projectId;
+      if (typeof projectId !== 'string') return;
+      await logEvent(projectId, 'radar.fail', 'error', undefined, 'Buyer search failed after retries');
     },
   },
   async ({ event, step }) => {
@@ -67,7 +68,7 @@ export const refreshRadar = inngest.createFunction(
       const admin = createAdminClient();
       const { data, error } = await admin
         .from('projects')
-        .select('id, user_id, name, live_url, github_repo, product_summary, micro_icps, radar_keywords,scan_request_id,scan_status')
+        .select('id, user_id, name, live_url, github_repo, product_summary, micro_icps, radar_keywords, scan_request_id, scan_status, scan_warnings')
         .eq('id', projectId)
         .eq('user_id', input.userId)
         .single();
@@ -179,11 +180,21 @@ export const refreshRadar = inngest.createFunction(
       return all;
     });
 
+    const warnings: string[] = [];
+    if (webHits.failures || hnHits.failures) warnings.push('Some buyer search queries failed; results may be incomplete.');
+    if (warnings.length) {
+      await step.run('radar.persist-search-warnings', async () => {
+        const existing = z.array(z.string()).safeParse(project.scan_warnings);
+        const { error } = await createAdminClient().from('projects').update({ scan_warnings: [...new Set([...(existing.success ? existing.data : []), ...warnings])] }).eq('id', projectId);
+        if (error) throw new Error(error.message);
+      });
+    }
+
     if (candidates.length === 0) {
       await step.run('radar.empty', async () => {
         await logEvent(projectId, 'radar.finish', 'warn', undefined, 'No search results');
       });
-      return { status: 'empty' as const, warnings: ['No dated posts within seven days were available for buyer scoring.'] };
+      return { status: 'empty' as const, warnings: [...warnings, 'No dated posts within seven days were available for buyer scoring.'] };
     }
 
     const icps = MicroICPSchema.array().safeParse(project.micro_icps);
@@ -249,6 +260,7 @@ export const refreshRadar = inngest.createFunction(
         return [];
       }
     });
+    if (qualified.length > 0 && drafts.length === 0) warnings.push('Buyer threads were saved without reply drafts.');
 
     const stored = await step.run('radar.persist', async () => {
       const started = Date.now();
@@ -300,7 +312,6 @@ export const refreshRadar = inngest.createFunction(
       );
     });
 
-    const warnings = webHits.failures || hnHits.failures ? ['Some buyer search providers were unavailable.'] : [];
     return { status: 'ready' as const, qualified: qualified.length, stored, warnings };
   },
 );

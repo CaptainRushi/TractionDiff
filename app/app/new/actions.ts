@@ -21,7 +21,6 @@ export async function createProject(formData: FormData) {
     const error = input.error.issues[0]?.message === 'INVALID_REPO' ? 'INVALID_REPO' : 'INVALID_INPUT';
     redirect(`/app/new?error=${error}`);
   }
-
   const result = await createScan(supabase, user.id, input.data);
   if ('error' in result) redirect(`/app/new?error=${result.error}`);
   if (result.queued) await captureServerEvent(user.id, 'scan_started', { projectId: result.projectId });

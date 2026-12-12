@@ -6,8 +6,7 @@ export async function POST(request: Request) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return Response.json({ error: 'Sign in required' }, { status: 401 });
-  const origin = request.headers.get('origin');
-  if (origin && origin !== new URL(request.url).origin) return Response.json({ error: 'Invalid request origin' }, { status: 403 });
+  if (request.headers.get('origin') !== new URL(request.url).origin) return Response.json({ error: 'Invalid request origin' }, { status: 403 });
   const body: unknown = await request.json().catch(() => null);
   const parsed = CreateScanSchema.safeParse(body);
   if (!parsed.success) return Response.json({ error: 'Invalid scan input' }, { status: 400 });
