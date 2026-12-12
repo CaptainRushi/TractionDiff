@@ -1,18 +1,9 @@
 import Link from 'next/link';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
+import { FolderKanban, Layers } from 'lucide-react';
+import { MobbinNavbar } from '@/components/nav/MobbinNavbar';
 import { createClient } from '@/lib/supabase/server';
-import { deleteProject } from './actions';
 import { DeleteProjectButton } from './_components/delete-project-button';
-import { ArrowRight, FolderOpen, Plus, ShieldCheck } from 'lucide-react';
-import { ScoreRing } from '@/components/shared/score-ring';
+import { deleteProject } from './actions';
 
 export default async function AppPage({
   searchParams,
@@ -21,102 +12,140 @@ export default async function AppPage({
 }) {
   const { warning } = await searchParams;
   const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   const { data: projects, error } = await supabase
     .from('projects')
-    .select('id, name, scan_status, clarity_score, created_at')
+    .select(
+      'id, name, live_url, github_repo, scan_status, clarity_score, scan_completed_at, created_at',
+    )
     .order('created_at', { ascending: false });
 
   return (
-    <div className="space-y-8">
-      <div className="flex items-center justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-semibold tracking-tight">Your scans</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Each scan is private to your account.
-          </p>
+    <div className="min-h-screen bg-[#FFFFFF]">
+      <MobbinNavbar isAuthenticated userEmail={user?.email ?? null} />
+
+      <main id="main-content" className="mx-auto max-w-[1120px] px-5 pt-[128px] pb-24 space-y-8">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 className="type-h2 text-[#141414]">Your Audits</h1>
+            <p className="type-body-sm mt-2 text-[#707070]">
+              Private 12-block GTM audits scoped to your account.
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <Link href="/app/account" className="button-ghost h-[44px] px-4">
+              Account
+            </Link>
+            <Link href="/app/new" className="button-primary px-5">
+              New 12-Block Scan
+            </Link>
+          </div>
         </div>
-        <Button asChild>
-          <Link href="/app/new"><Plus className="size-4" />New scan</Link>
-        </Button>
-      </div>
 
-      {warning === 'github_token_not_saved' ? (
-        <p role="alert" className="text-sm text-warning-text">
-          GitHub access was not saved. Sign out and back in before scanning a repo.
-        </p>
-      ) : null}
-      {error ? (
-        <p role="alert" className="text-sm text-danger-text">
-          Could not load projects. Refresh and try again.
-        </p>
-      ) : null}
-
-      {!projects?.length && !error ? (
-        <Card className="border-dashed py-12 sm:py-16">
-          <CardHeader className="mx-auto max-w-md text-center">
-            <span className="mx-auto mb-5 flex size-12 items-center justify-center rounded-full border border-border bg-muted"><FolderOpen className="size-5 text-muted-foreground" /></span>
-            <CardTitle className="text-xl">Your first next move starts here.</CardTitle>
-            <CardDescription>
-              Connect a repo or paste your SaaS URL to get your first report.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="text-center">
-            <Button asChild variant="outline">
-              <Link href="/app/new">Create your first scan<ArrowRight className="size-4" /></Link>
-            </Button>
-          </CardContent>
-        </Card>
-      ) : (
-        <div className="grid gap-4 sm:grid-cols-2">
-          {projects?.map((project) => (
-            <Card key={project.id}>
-              <CardHeader>
-                <div className="flex items-center justify-between gap-2">
-                  <CardTitle className="text-base">
-                    <Link href={`/app/p/${project.id}`} className="hover:underline">
-                      {project.name}
-                    </Link>
-                  </CardTitle>
-                  <Badge variant="outline" className={project.scan_status === 'ready' ? 'border-success/25 bg-success-tint text-success-text' : project.scan_status === 'failed' ? 'border-danger/25 bg-danger-tint text-danger-text' : 'text-muted-foreground'}>{project.scan_status}</Badge>
-                </div>
-                <CardDescription>
-                  {new Date(project.created_at).toLocaleDateString()}
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-5">
-                {project.clarity_score !== null && <div className="flex items-center gap-3 border-y border-border py-4"><ScoreRing score={project.clarity_score} small /><div><p className="text-sm font-medium">Clarity score</p><p className="text-xs text-muted-foreground">Original positioning</p></div></div>}
-                <div className="flex items-center justify-between gap-2">
-                <Button asChild variant="outline" size="sm">
-                    <Link href={`/app/p/${project.id}`}>Open report<ArrowRight className="size-3.5" /></Link>
-                </Button>
-                <form action={deleteProject}>
-                  <input type="hidden" name="projectId" value={project.id} />
-                  <DeleteProjectButton />
-                </form>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      )}
-
-      <Card className="bg-transparent">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base"><ShieldCheck className="size-4 text-muted-foreground" />Account and data</CardTitle>
-          <CardDescription>What TractionDiff can see, and how to remove it.</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-2 text-sm text-muted-foreground dark:text-muted-foreground">
-          <p>
-            TractionDiff reads your repository and never writes to it. GitHub access is granted at
-            sign-in and can be revoked at any time in GitHub settings.
+        {warning === 'github_token_not_saved' ? (
+          <p
+            role="alert"
+            className="rounded-[20px] bg-[#4040400F] px-5 py-3.5 type-body-sm font-semibold text-[#141414]"
+          >
+            ! GitHub access was not saved. Sign out and back in before scanning a private repository.
           </p>
-          <p>
-            Deleting a scan removes its report, copy audit, guardrails, buyer signals and drafts.
-            Payment receipts stay in your payment history, without the report. Deleting a scan
-            cannot be undone.
+        ) : null}
+
+        {error ? (
+          <p
+            role="alert"
+            className="rounded-[20px] bg-[#4040400F] px-5 py-3.5 type-body-sm font-semibold text-[#141414]"
+          >
+            ! Could not load projects. Refresh and try again.
           </p>
-        </CardContent>
-      </Card>
+        ) : null}
+
+        {!projects?.length && !error ? (
+          <div className="rounded-[32px] bg-[#4040400F] p-12 text-center space-y-5">
+            <div className="mx-auto flex size-14 items-center justify-center rounded-[18px] bg-[#FFFFFF] shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)]">
+              <FolderKanban className="size-6 text-[#141414]" aria-hidden="true" />
+            </div>
+            <h2 className="type-h3 text-[#141414]">Start your first 12-block SaaS audit</h2>
+            <p className="type-body-md mx-auto max-w-md text-[#707070]">
+              Paste a live URL, attach a GitHub repository, or start with 10 quick SaaS discovery
+              questions.
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+              <Link href="/app/new" className="button-primary px-6">
+                Connect URL or GitHub →
+              </Link>
+              <Link href="/app/new?mode=questions" className="button-ghost h-[44px] px-5 bg-[#FFFFFF]">
+                Answer 10 Questions →
+              </Link>
+            </div>
+          </div>
+        ) : (
+          <div className="grid gap-5">
+            {projects?.map((project) => {
+              const source =
+                [project.github_repo, project.live_url].filter(Boolean).join(' · ') ||
+                'Discovery intake';
+              const readyCount = project.scan_status === 'ready' ? '12/12 Blocks Ready' : project.scan_status;
+              return (
+                <div
+                  key={project.id}
+                  className="rounded-[32px] bg-[#FFFFFF] p-8 shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)] flex flex-col gap-6"
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-4">
+                    <div className="flex items-start gap-4">
+                      <span className="flex size-12 shrink-0 items-center justify-center rounded-[16px] bg-[#4040400F] shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)]">
+                        <Layers className="size-6 text-[#141414]" aria-hidden="true" />
+                      </span>
+                      <div className="space-y-1.5">
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <h2 className="type-h3 text-[#141414]">{project.name}</h2>
+                        <span className="rounded-full bg-[#4040400F] px-3 py-1 type-caption font-semibold text-[#141414]">
+                          {readyCount}
+                        </span>
+                      </div>
+                      <p className="type-caption font-mono text-[#707070]">{source}</p>
+                      <p className="type-caption text-[#ADADAD]">
+                        Last scanned{' '}
+                        {new Date(
+                          project.scan_completed_at ?? project.created_at,
+                        ).toLocaleString()}
+                      </p>
+                      </div>
+                    </div>
+
+                    {project.clarity_score !== null ? (
+                      <div className="rounded-[24px] bg-[#4040400F] px-5 py-3 text-right">
+                        <span className="type-caption text-[#707070]">Overall Score</span>
+                        <p className="type-h3 tabular-nums text-[#141414]">
+                          {project.clarity_score}/100
+                        </p>
+                      </div>
+                    ) : null}
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#141414]/[0.06] pt-5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Link href={`/app/p/${project.id}`} className="button-primary px-5">
+                        Open Workspace →
+                      </Link>
+                      <Link href="/app/new" className="button-ghost h-[44px] px-4">
+                        Edit Intake Answers
+                      </Link>
+                    </div>
+
+                    <form action={deleteProject}>
+                      <input type="hidden" name="projectId" value={project.id} />
+                      <DeleteProjectButton />
+                    </form>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </main>
     </div>
   );
 }

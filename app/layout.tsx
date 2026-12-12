@@ -1,22 +1,26 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-import type { ReactNode } from "react";
-import "./globals.css";
+import type { Metadata } from 'next';
+import { Geist_Mono, Plus_Jakarta_Sans } from 'next/font/google';
+import type { ReactNode } from 'react';
+import { Toaster } from '@/components/ui/sonner';
 import { ThemeProvider } from '@/components/shared/theme-provider';
+import './globals.css';
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
+// Geometric sans fallback mapped to --font-saans until local saans .woff2 files are provided.
+const saansFallback = Plus_Jakarta_Sans({
+  variable: '--font-saans',
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
 });
 
 const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+  variable: '--font-geist-mono',
+  subsets: ['latin'],
 });
 
 export const metadata: Metadata = {
-  title: "TractionDiff",
-  description: "Connect a repo or paste your SaaS URL. Get a positioning rewrite, channel plan and live buyer signals.",
+  title: 'TractionDiff — 12-Block GTM & Competitor Audit',
+  description:
+    'Paste your GitHub repo or live SaaS URL, or answer 10 product questions. Get a 100-point audit, side-by-side competitor matrix, matched SaaS & creative tools, and live buyer conversations.',
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -24,12 +28,18 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${saansFallback.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">
+      <body className="min-h-full flex flex-col bg-[#FFFFFF] text-[#141414]">
         <ThemeProvider>
-          <a href="#main-content" className="fixed left-4 top-4 z-50 -translate-y-24 rounded-md bg-primary px-4 py-3 text-primary-foreground focus:translate-y-0">Skip to content</a>
+          <a
+            href="#main-content"
+            className="fixed left-4 top-4 z-50 -translate-y-24 rounded-full bg-[#141414] px-4 py-2.5 text-sm font-semibold text-[#FFFFFF] focus:translate-y-0"
+          >
+            Skip to content
+          </a>
           {children}
+          <Toaster position="bottom-right" />
         </ThemeProvider>
       </body>
     </html>

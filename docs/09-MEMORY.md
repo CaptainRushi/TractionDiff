@@ -216,3 +216,11 @@ Commands run: local secret scan (clean after excluding test fixtures), forbidden
 Real integrations tested: none. The workflow has not run on GitHub yet.
 Known failures: deployment, production smoke test and `v0.1.0` tag are blocked on a Vercel project, domain, Supabase/Inngest/payment/Resend/Sentry/PostHog keys. Branch protection is a repository setting for the human.
 Next command: push, then watch the first GitHub Actions run.
+
+### Session 2026-12-12 (Mobbin UI Design Pack)
+Completed: Mobbin light monochrome design system (`#FFFFFF` canvas, `#141414` ink/pills, `#707070` secondary, `#ADADAD` metadata, `#4040400F` tonal surfaces, zero drop shadows, `1px` inset hairline rings, `0.15s–0.5s` `cubic-bezier(0, 0, 0.2, 1)` motion via `framer-motion` + `useReducedMotion()`); landing page (`/`) with frosted pill navbar, 80px display hero, dual gallery toolbar, 4-col 8-card sample showcase + `AuditInspectorModal`, pricing & hairline FAQ; `/login` with GitHub + Magic Link; `/app/new` 10-question `SaasDiscoveryWizard` with optional adaptive follow-up fallback; `MobbinScanTelemetryHud` 7-stage scan HUD; `TwelveBlockWorkspace` with all 12 modular blocks + `ServerRedactedGate` + `v2-adapter` preserving server-side paywall redaction; standalone `/tools` directory (30+ tools with `SimpleIcons` + favicon fallback), `/app` dashboard, `/app/account` data/deletion controls, and `/pricing`.
+Files changed: `package.json`, `package-lock.json`, `docs/10-DECISIONS.md`, `docs/09-MEMORY.md`, `app/{globals.css,layout.tsx,page.tsx,login/*,pricing/page.tsx,tools/page.tsx,app/*}`, `components/{nav,landing,intake,scan,workspace,tools,account,shared}/*`, `lib/design/{tokens,tools-catalog,v2-types,sample-v2,v2-adapter,v2-adapter.test}.ts`.
+Commands run: `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`.
+Real integrations tested: none live (v0.1 Supabase/Inngest/AI/payment keys absent; v2-only blocks use `v2-adapter` + sample/redacted states).
+Known failures: `saans` uses geometric sans fallback (`Plus Jakarta Sans`) until local `.woff2` files are added; live auth/DB flows still require `.env.local` + migrations.
+Next command: `npm run dev` to visually inspect routes, or configure `.env.local` and run `npm run verify:rls`.

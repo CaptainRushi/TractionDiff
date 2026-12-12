@@ -107,3 +107,10 @@
 - Evaluate licensed competitor-review data.
 - Evaluate row-level encryption for provider tokens.
 - Decide whether Postgres alone remains sufficient above 1,000 scans/day.
+
+## ADR-015 — Mobbin light monochrome design system and Framer Motion
+
+**Status:** Accepted  
+**Decision:** Adopt the measured Mobbin light monochrome design system (`#FFFFFF` canvas, `#141414` charcoal ink/actions, `#707070` secondary copy, `#ADADAD` metadata, `#4040400F` tonal surfaces, `1px` inset hairline rings, zero drop shadows) across all routes, install `framer-motion` for `0.15s–0.5s` `cubic-bezier(0, 0, 0.2, 1)` layout/state transitions with `useReducedMotion()`, and map a geometric sans fallback stack (`Plus Jakarta Sans`) to `--font-saans` until local `saans` `.woff2` files are supplied.  
+**Reason:** Replaces dark-mode-first v0.1 styling with the v2 Mobbin-measured light editorial UI specification across all 12 intelligence blocks and supporting pages.  
+**Trade-off:** Adds `framer-motion` as a runtime dependency and bridges v0.1 Supabase data through a typed adapter (`lib/design/v2-adapter.ts`) for v2 blocks whose API endpoints are not yet provisioned.
