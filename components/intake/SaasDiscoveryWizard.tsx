@@ -606,14 +606,6 @@ export function SaasDiscoveryWizard({
           </section>
 
           {/* Bottom Sticky Action Footer */}
-          {initialError ? (
-            <p
-              role="alert"
-              className="rounded-[20px] bg-[#4040400F] px-4 py-3 type-caption font-semibold text-[#141414]"
-            >
-              ! {initialError}
-            </p>
-          ) : null}
           <div className="sticky bottom-4 z-30 flex items-center justify-between gap-3 rounded-full bg-[#FFFFFFE6] backdrop-blur-md p-2.5 shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)]">
             {step === 2 ? (
               <button

@@ -33,10 +33,21 @@ export function getFallbackModels(primary: string): string[] {
   return [...new Set([primary, fallback])];
 }
 
-function shouldUseLegacyAnthropic(modelId: string): boolean {
-  const hasOpenRouter = Boolean(process.env.OPENROUTER_API_KEY?.trim());
+function legacyAnthropicKey(): string | null {
+  if (process.env.OPENROUTER_API_KEY?.trim()) return null;
   const legacyKey = process.env.AI_PROVIDER_API_KEY?.trim();
-  return !hasOpenRouter && Boolean(legacyKey) && !legacyKey!.startsWith('sk-or-') && !modelId.includes('/');
+  return legacyKey && !legacyKey.startsWith('sk-or-') ? legacyKey : null;
+}
+
+// Anthropic model ids carry no "anthropic/" prefix; translate the app defaults.
+function legacyAnthropicModelId(modelId: string): string {
+  if (modelId === DEFAULT_EXTRACT_MODEL || modelId === DEFAULT_COPY_MODEL) {
+    return 'claude-3-7-sonnet-latest';
+  }
+  if (modelId.startsWith('anthropic/')) return modelId.slice('anthropic/'.length);
+  throw new Error(
+    `AI_PROVIDER_API_KEY is an Anthropic key, but ${modelId} is not an Anthropic model. Set an Anthropic AI_*_MODEL or OPENROUTER_API_KEY.`,
+  );
 }
 
 export function createOpenRouterClient(apiKey?: string) {
@@ -54,8 +65,9 @@ export function createOpenRouterClient(apiKey?: string) {
 export function languageModel(modelId: string) {
   const apiKey = resolveAiApiKey();
   if (!apiKey) throw new Error('Missing OPENROUTER_API_KEY');
-  if (shouldUseLegacyAnthropic(modelId)) {
-    return createAnthropic({ apiKey })(modelId);
+  const legacyKey = legacyAnthropicKey();
+  if (legacyKey) {
+    return createAnthropic({ apiKey: legacyKey })(legacyAnthropicModelId(modelId));
   }
   return createOpenRouterClient(apiKey).chat(modelId, {
     usage: { include: true },

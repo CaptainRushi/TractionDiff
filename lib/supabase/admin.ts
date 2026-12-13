@@ -29,7 +29,14 @@ export async function recordValidationPayment(event: PaymentEvent) {
 export async function deleteAccount(userId: string): Promise<{ error: Error | null }> {
   try {
     const admin = createAdminClient();
-    const tables = ['projects', 'user_integrations', 'entitlements', 'payments'] as const;
+    const tables = [
+      'projects',
+      'user_integrations',
+      'entitlements',
+      'payments',
+      'project_scan_requests',
+      'block_regeneration_requests',
+    ] as const;
     for (const table of tables) {
       const { error } = await admin.from(table).delete().eq('user_id', userId);
       if (error) return { error: new Error(error.message) };
@@ -80,20 +87,16 @@ export async function readUnlockedLegacyRows(projectId: string, sinceIso: string
 }
 
 export async function reserveDevRegeneration(projectId: string, userId: string, blockKey: string) {
-  const admin = createAdminClient();
-  const { count } = await admin
-    .from('block_regeneration_requests')
-    .select('id', { count: 'exact', head: true })
-    .eq('user_id', userId)
-    .gt('created_at', new Date(Date.now() - 86_400_000).toISOString());
-  if ((count ?? 0) >= 3) {
+  // Count and insert are serialized in the database: concurrent bypass requests
+  // must not exceed the same 3-per-day cap as request_block_regeneration.
+  const { data, error } = await createAdminClient().rpc('reserve_dev_regeneration', {
+    p_project_id: projectId,
+    p_user_id: userId,
+    p_block_key: blockKey,
+  });
+  if (error?.message === 'Daily regeneration limit reached') {
     return { error: 'Daily regeneration limit reached' as const, requestId: null };
   }
-  const { data, error } = await admin
-    .from('block_regeneration_requests')
-    .insert({ project_id: projectId, user_id: userId, block_key: blockKey })
-    .select('id')
-    .single();
   if (error || !data) return { error: 'Could not reserve regeneration' as const, requestId: null };
-  return { error: null, requestId: data.id };
+  return { error: null, requestId: data };
 }

@@ -115,25 +115,39 @@ export async function runStructured<SCHEMA extends z.ZodType>(args: {
   const started = Date.now();
 
   const call = async (prompt: string) => {
-    const result = await generateText({
-      model: languageModel(args.modelId),
-      system: args.system,
-      prompt,
-      output: Output.object({ schema: args.schema }),
-      maxOutputTokens: LIMITS.MAX_BLOCK_OUTPUT_TOKENS,
-      abortSignal: AbortSignal.timeout(LIMITS.MODEL_CALL_TIMEOUT_MS),
-    });
-    // Validate strictly with Zod after provider structured generation.
-    const parsed = args.schema.parse(result.output) as z.infer<SCHEMA>;
-    const metrics = parseUsageMetrics(result.usage, result.providerMetadata);
-    await recordUsageEvent(
-      args.projectId,
-      args.step,
-      args.modelId,
-      Date.now() - started,
-      metrics,
-    );
-    return parsed;
+    try {
+      const result = await generateText({
+        model: languageModel(args.modelId),
+        system: args.system,
+        prompt,
+        output: Output.object({ schema: args.schema }),
+        maxOutputTokens: LIMITS.MAX_BLOCK_OUTPUT_TOKENS,
+        abortSignal: AbortSignal.timeout(LIMITS.MODEL_CALL_TIMEOUT_MS),
+      });
+      // Record before parsing: a Zod failure is still a billed attempt.
+      const metrics = parseUsageMetrics(result.usage, result.providerMetadata);
+      await recordUsageEvent(
+        args.projectId,
+        args.step,
+        args.modelId,
+        Date.now() - started,
+        metrics,
+      );
+      // Validate strictly with Zod after provider structured generation.
+      return args.schema.parse(result.output) as z.infer<SCHEMA>;
+    } catch (error) {
+      // A structured-output error still carries the attempt's usage; record it before the repair call.
+      if (NoObjectGeneratedError.isInstance(error) && error.usage) {
+        await recordUsageEvent(
+          args.projectId,
+          args.step,
+          args.modelId,
+          Date.now() - started,
+          parseUsageMetrics(error.usage, undefined),
+        );
+      }
+      throw error;
+    }
   };
 
   try {

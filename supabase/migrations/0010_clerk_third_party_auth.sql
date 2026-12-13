@@ -8,6 +8,22 @@ language sql stable set search_path = '' as $$
 $$;
 grant execute on function public.request_user_id() to anon, authenticated, service_role;
 
+-- 0. Refuse to silently orphan existing data. Legacy Supabase auth UUIDs cannot
+-- be mapped to Clerk IDs in SQL: import the users into Clerk and map their IDs,
+-- or reset user data, before applying this migration.
+do $$ begin
+  if exists (select 1 from public.projects)
+    or exists (select 1 from public.user_integrations)
+    or exists (select 1 from public.payments)
+    or exists (select 1 from public.entitlements)
+    or exists (select 1 from public.project_intake_answers)
+    or exists (select 1 from public.project_scan_requests)
+    or exists (select 1 from public.block_regeneration_requests)
+  then
+    raise exception 'Clerk migration 0010: user-owned rows exist. Map legacy auth.users UUIDs to Clerk IDs or reset user data before applying.';
+  end if;
+end $$;
+
 -- 1. Drop RLS policies referencing user_id / auth.uid() before altering column types.
 drop policy if exists "own projects" on public.projects;
 drop policy if exists "own integrations" on public.user_integrations;

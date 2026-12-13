@@ -10,9 +10,14 @@ import { createClient } from '@/lib/supabase/server';
 // Authenticated account page reads Clerk session and Supabase rows.
 export const instant = false;
 
-export default async function AccountPage() {
+export default async function AccountPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ delete?: string }>;
+}) {
   const user = await getAuthUser();
   if (!user) redirect('/login');
+  const { delete: deleteStatus } = await searchParams;
   const supabase = await createClient();
 
   const [{ data: integration }, { data: project }, { data: entitlements }] = await Promise.all([
@@ -129,6 +134,12 @@ export default async function AccountPage() {
             Repository files are processed transiently during extraction and never stored as raw
             source. Deleting your project removes all 12 blocks, buyer signals, and telemetry.
           </p>
+
+          {deleteStatus === 'failed' ? (
+            <p role="alert" className="type-body-sm text-[#b42318]">
+              Account deletion did not finish. Try again or contact support.
+            </p>
+          ) : null}
 
           <DeleteConfirmationControls
             projectId={project?.id ?? null}

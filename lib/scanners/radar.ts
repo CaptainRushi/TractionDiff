@@ -174,22 +174,18 @@ export async function collectRadarCandidates(
     );
   }
 
-  // Serverless public Reddit fallback when neither Agent Reach nor Serper is configured
-  if (!useBridge && !useSerper && terms.length) {
-    backends.push('Reddit Public JSON');
-    tasks.push(
-      Promise.allSettled(terms.map((term) => deps.searchRedditFallback(term))).then(
-        (results) => {
-          for (const result of results) {
-            if (result.status === 'fulfilled') rawHits.push(...result.value);
-            else failures += 1;
-          }
-        },
-      ),
-    );
-  }
-
   await Promise.all(tasks);
+
+  // Public Reddit fallback when no configured backend returned a Reddit hit:
+  // a bridge or Serper key that is down must not suppress the working fallback.
+  if (terms.length && !rawHits.some((hit) => hit.platform === 'reddit')) {
+    backends.push('Reddit Public JSON');
+    const results = await Promise.allSettled(terms.map((term) => deps.searchRedditFallback(term)));
+    for (const result of results) {
+      if (result.status === 'fulfilled') rawHits.push(...result.value);
+      else failures += 1;
+    }
+  }
 
   const cutoff = radarWindowStart();
   const candidates = dedupeHits(rawHits)

@@ -38,6 +38,9 @@ export type Database = {
       block_regeneration_requests: TableDef<{
         id: string; project_id: string; user_id: string; block_key: string; created_at: string;
       }, 'project_id' | 'user_id' | 'block_key'>;
+      project_scan_requests: TableDef<{
+        id: string; user_id: string; created_at: string;
+      }, 'user_id'>;
       project_blocks: TableDef<{
         project_id: string; block_key: string;
         status: 'pending' | 'running' | 'ready' | 'partial' | 'failed';
@@ -252,6 +255,10 @@ export type Database = {
         p_project_id: string; p_block_key: string; p_output: Json; p_model: string; p_duration: number; p_source_type: string; p_scan_request_id?: string | null;
       }; Returns: undefined };
       cancel_block_regeneration: { Args: { p_request_id: string }; Returns: undefined };
+      reserve_dev_regeneration: {
+        Args: { p_project_id: string; p_user_id: string; p_block_key: string };
+        Returns: string;
+      };
       record_validation_payment: { Args: {
         p_project_id: string; p_user_id: string; p_provider: string; p_event_id: string; p_amount: number; p_currency: string;
       }; Returns: 'invalid' | 'duplicate' | 'inserted' };

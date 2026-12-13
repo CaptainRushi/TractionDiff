@@ -62,6 +62,17 @@ describe('OpenRouter model tiers and fallbacks', () => {
     expect(isAiConfigured()).toBe(true);
   });
 
+  it('translates default slugs when only a legacy Anthropic key is configured', () => {
+    vi.stubEnv('OPENROUTER_API_KEY', '');
+    vi.stubEnv('AI_PROVIDER_API_KEY', 'sk-ant-legacy');
+
+    expect(languageModel(DEFAULT_EXTRACT_MODEL).modelId).toBe('claude-3-7-sonnet-latest');
+    expect(languageModel('anthropic/claude-3-5-haiku-latest').modelId).toBe(
+      'claude-3-5-haiku-latest',
+    );
+    expect(() => languageModel(DEFAULT_CHEAP_MODEL)).toThrow(/not an Anthropic model/);
+  });
+
   it('constructs OpenRouter chat and embedding models with fallback extraBody', () => {
     vi.stubEnv('OPENROUTER_API_KEY', 'sk-or-v1-test');
     const chatModel = languageModel('anthropic/claude-3.7-sonnet');

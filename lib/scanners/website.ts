@@ -192,9 +192,19 @@ export async function scanWebsite(
       (usable.https && !usable.headers['strict-transport-security']))
       ? ['security_headers']
       : [];
-  const legal = [...refs, ...(usable?.linked_pages ?? [])];
-  if (!legal.some((link) => /terms/i.test(link))) gaps.push('terms_missing');
-  if (!legal.some((link) => /privacy/i.test(link))) gaps.push('privacy_missing');
+  // Only assert missing legal pages when the site actually produced evidence.
+  if (usable || scraped.pages.length > 0) {
+    const legal = [...refs, ...(usable?.linked_pages ?? [])];
+    const legalPath = (link: string) => {
+      try {
+        return new URL(link).pathname;
+      } catch {
+        return '';
+      }
+    };
+    if (!legal.some((link) => /terms/i.test(legalPath(link)))) gaps.push('terms_missing');
+    if (!legal.some((link) => /privacy/i.test(legalPath(link)))) gaps.push('privacy_missing');
+  }
 
   return {
     text,

@@ -41,6 +41,7 @@ const optional = [
   'SERPER_API_KEY',
   'TAVILY_API_KEY',
   'SENTRY_DSN',
+  'NEXT_PUBLIC_SENTRY_DSN',
   'NEXT_PUBLIC_POSTHOG_KEY',
   'NEXT_PUBLIC_POSTHOG_HOST',
   'PAYMENT_CHECKOUT_URL',
@@ -79,10 +80,16 @@ for (const name of runtimeRequired) if (!has(name)) failed = true;
 show('optional (degrades)', optional);
 
 if (!isDev) {
-  const hasWebOrBridge = Boolean(process.env.FIRECRAWL_API_KEY?.trim() || process.env.AGENT_REACH_BRIDGE_URL?.trim());
-  const hasSearchOrBridge = Boolean(process.env.SERPER_API_KEY?.trim() || process.env.AGENT_REACH_BRIDGE_URL?.trim());
+  // A bridge URL without its secret is rejected by the sidecar, so it is not a fallback.
+  const bridgeReady = Boolean(
+    process.env.AGENT_REACH_BRIDGE_URL?.trim() && process.env.AGENT_REACH_BRIDGE_SECRET?.trim(),
+  );
+  const hasWebOrBridge = Boolean(process.env.FIRECRAWL_API_KEY?.trim()) || bridgeReady;
+  const hasSearchOrBridge = Boolean(process.env.SERPER_API_KEY?.trim()) || bridgeReady;
   if (!hasWebOrBridge || !hasSearchOrBridge) {
-    console.log('production readiness: set FIRECRAWL_API_KEY/SERPER_API_KEY or AGENT_REACH_BRIDGE_URL');
+    console.log(
+      'production readiness: set FIRECRAWL_API_KEY/SERPER_API_KEY or AGENT_REACH_BRIDGE_URL with AGENT_REACH_BRIDGE_SECRET',
+    );
     failed = true;
   } else {
     console.log('production readiness: ok');

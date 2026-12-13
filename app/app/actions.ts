@@ -33,6 +33,7 @@ export async function deleteAccountData() {
 
   await supabase.from('projects').delete().eq('user_id', userId);
   await supabase.from('user_integrations').delete().eq('user_id', userId);
-  await deleteAccount(userId);
+  const { error } = await deleteAccount(userId);
+  if (error) redirect('/app/account?delete=failed');
   redirect('/');
 }

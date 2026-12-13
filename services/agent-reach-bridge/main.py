@@ -11,7 +11,7 @@ import time
 from datetime import datetime, timezone
 from threading import Lock
 from typing import Any
-from urllib.parse import quote, urlparse
+from urllib.parse import quote, urlparse, urlunparse
 
 import httpx
 from fastapi import Depends, FastAPI, HTTPException, Request, status
@@ -287,18 +287,28 @@ def scrape_reddit_thread(payload: UrlRequest) -> dict[str, Any]:
     if host not in ("reddit.com", "www.reddit.com", "old.reddit.com"):
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Reddit URL required")
 
-    json_url = safe_url.rstrip("/") + ".json"
+    # Append .json to the path only: a query string on the thread URL must survive.
+    parsed = urlparse(safe_url)
+    json_url = urlunparse(
+        (parsed.scheme, parsed.netloc, parsed.path.rstrip("/") + ".json", parsed.params, parsed.query, "")
+    )
     with httpx.Client(timeout=10.0, headers={"User-Agent": _USER_AGENT}, follow_redirects=False) as client:
         res = client.get(json_url, params={"limit": "10"})
         if res.status_code != 200:
             raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail="Reddit thread fetch failed")
-        listings = res.json()
-        post_data = listings[0]["data"]["children"][0]["data"]
+        try:
+            listings = res.json()
+            post_data = listings[0]["data"]["children"][0]["data"]
+        except (ValueError, IndexError, KeyError, TypeError):
+            raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail="Reddit thread response was not usable")
         comments = []
-        for item in listings[1]["data"]["children"][:8]:
-            body = item.get("data", {}).get("body")
-            if isinstance(body, str) and body.strip():
-                comments.append(body.strip()[:1000])
+        try:
+            for item in listings[1]["data"]["children"][:8]:
+                body = item.get("data", {}).get("body")
+                if isinstance(body, str) and body.strip():
+                    comments.append(body.strip()[:1000])
+        except (IndexError, KeyError, TypeError):
+            pass
         return {
             "title": str(post_data.get("title") or ""),
             "body": str(post_data.get("selftext") or "")[:12000],

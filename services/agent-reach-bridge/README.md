@@ -4,9 +4,9 @@ Read-only Python FastAPI sidecar that wraps **Agent Reach** (`Panniantong/Agent-
 
 ## Rules & Security
 
-- **Install strictly from GitHub archive (NOT PyPI):**
+- **Install strictly from GitHub archive (NOT PyPI), pinned to a reviewed commit:**
   ```bash
-  pip install https://github.com/Panniantong/agent-reach/archive/main.zip
+  pip install https://github.com/Panniantong/agent-reach/archive/3bf3f00078d32d023b3ee150906e7cd006312e8a.zip
   ```
 - **Burner accounts only:** Configure secondary/burner cookies inside Agent Reach (`xreach`, `rdt-cli`)—never personal founder accounts.
 - **Read-only enforcement:** Only `GET /health` and read-only `/scrape/*` endpoints exist. Zero posting, replying, or DM routes are implemented.
@@ -18,7 +18,7 @@ Read-only Python FastAPI sidecar that wraps **Agent Reach** (`Panniantong/Agent-
 cd services/agent-reach-bridge
 python -m venv .venv
 source .venv/bin/activate
-pip install https://github.com/Panniantong/agent-reach/archive/main.zip
+pip install https://github.com/Panniantong/agent-reach/archive/3bf3f00078d32d023b3ee150906e7cd006312e8a.zip
 pip install -r requirements.txt
 export AGENT_REACH_BRIDGE_SECRET="replace-with-32-byte-secret"
 uvicorn main:app --host 127.0.0.1 --port 8080

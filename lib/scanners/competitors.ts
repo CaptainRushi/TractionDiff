@@ -42,8 +42,13 @@ export async function discoverCompetitors(input: {
   ].filter((provider) => provider !== null);
 
   const useBridge = isAgentReachConfigured();
-  if (!webProviders.length && !useBridge) {
-    return { candidates: [], refs: [], warning: 'Competitor search is unconfigured.' };
+  // Bridge results only feed buyer complaints; competitor evidence must come from web search.
+  if (!webProviders.length) {
+    return {
+      candidates: [],
+      refs: [],
+      warning: 'Competitor discovery needs Tavily or Serper; Agent Reach is supplemental.',
+    };
   }
 
   const known = input.intake?.known_competitors
