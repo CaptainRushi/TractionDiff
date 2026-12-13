@@ -288,3 +288,20 @@ Pending human setup: Add `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` & `CLERK_SECRET_KEY
 
 ### Session 2026-12-13 (OpenRouter + Deep Scanners + Agent Reach)
 Completed: Replaced direct Anthropic provider with OpenRouter (`@openrouter/ai-sdk-provider`, ADR-018) supporting configurable `AI_EXTRACT_MODEL`, `AI_COPY_MODEL`, `AI_CHEAP_MODEL`, and `AI_EMBED_MODEL` with automatic upstream fallback chains and token + `cost_usd` logging into `scan_events`. Added compact full-repo architecture manifests in `lib/scanners/github.ts`, enriched HTML metadata + 3-tier `Firecrawl -> Agent Reach -> Jina Reader` website scraping in `lib/scanners/website.ts`, built `lib/clients/agent-reach.ts` + read-only Python bridge in `services/agent-reach-bridge/` (ADR-019), updated `lib/scanners/radar.ts` + `competitors.ts` with serverless Reddit JSON + HN Algolia fallback, updated `.env.example`, `scripts/check-env.ts`, `docs/15-COST-MODEL.md`, and added unit test coverage across AI routing, Agent Reach, radar dedupe, repo manifest, and multi-tier web fallback.
+
+### Session 2026-12-13 (specialized scan agents)
+
+- Synced local `main` with `origin/main` and wired six specialized OpenRouter agents through the twelve report blocks. Reused the upstream Agent Reach bridge and website fallback chain, report save RPC, server-side entitlements, and SSE. Repository excerpts stay in the private scan context between waves. The workspace shows agent and tool activity as sections finish.
+- Added migration `0012_ai_agents_orchestration.sql` because upstream already uses version `0011`. Verified the migration, service-role writes, owner-only reads, anonymous and cross-owner denial, and Realtime publication in isolated PostgreSQL using the project's Clerk-compatible JWT subject helper.
+- Typecheck, lint, 156 tests including the public source smoke test, and the production build passed. A separate evaluator smoke test used a real public website and OpenRouter to generate both free evaluator blocks and report actual usage. It used an in-memory writer for the block save calls. The connected Supabase schema and deployment were left alone.
+
+**Blockers**
+
+- The signed-in end-to-end scan and hosted RLS check require Clerk keys, the Supabase service-role key, and a configured Inngest worker. The hosted database currently ends at migration `0010`. Apply `0011` and `0012` before the hosted scan.
+- Headroom guidance kept prompt evidence bounded. Adding the TypeScript compression wrapper would require a separate Python proxy.
+
+### Session 2026-12-13 (platform layout and motion)
+
+- Redesigned the landing hero around the scan form and two animated rows of icon-only app and tool tiles. Added pause and resume controls, paused the animation offscreen, and kept all icons visible with reduced motion.
+- Reworked the shared navigation, dashboard, intake, report, pricing, tools directory, account, and auth layouts. Consolidated report purchase actions and placed intake navigation next to its submit action. Existing SSE events drive the live progress bar, agent cards, and tool transitions.
+- Checked the landing page, sample report filters and inspector, free report locks, scanning preview, pricing, and directory search in a browser. Mobile checks covered widths of 320 and 390 pixels. Signed-in screens and a hosted scan still require the local Clerk and Supabase worker configuration.

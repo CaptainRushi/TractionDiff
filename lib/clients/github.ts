@@ -43,6 +43,13 @@ export function selectRepoFiles(
     .map((entry) => entry.path);
 }
 
+export function isSafeRepoArtifact(path: string) {
+  return !path.includes('\\') && !path.includes('%') && !/[\p{Cc}:]/u.test(path)
+    && path.split('/').every((part) => part && part !== '.' && part !== '..')
+    && !SKIP_PATH.test(path)
+    && !/(?:^|[./_-])(?:secrets?|credentials?|tokens?|private[-_]?keys?)(?:[./_-]|$)/i.test(path);
+}
+
 function isAuthError(error: unknown): boolean {
   return (
     typeof error === 'object' &&

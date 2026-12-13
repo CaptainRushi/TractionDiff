@@ -50,7 +50,7 @@ const optional = [
 const isDev = process.env.NODE_ENV !== 'production';
 const has = (name: string) => {
   if (name === 'OPENROUTER_API_KEY') {
-    return Boolean(process.env.OPENROUTER_API_KEY?.trim() || process.env.AI_PROVIDER_API_KEY?.trim());
+    return Boolean(process.env.OPENROUTER_API_KEY?.trim() || process.env.AI_PROVIDER_API_KEY?.trim().startsWith('sk-or-'));
   }
   return Boolean(process.env[name]?.trim());
 };

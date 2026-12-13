@@ -10,7 +10,7 @@ import { MOBBIN_EASE } from '@/lib/design/tokens';
 const FAQS = [
   {
     q: 'Does TractionDiff ever modify my GitHub repository or auto-post replies?',
-    a: 'No. Repository access is strictly read-only, raw source files are never stored after extraction, and every social reply or cold DM is a draft you review and send yourself.',
+    a: 'No. Repository access is strictly read-only, and scans save redacted excerpts for report refreshes. Every social reply or cold DM is a draft you review and send yourself.',
   },
   {
     q: 'What if I only have a live website or only an idea right now?',
@@ -18,7 +18,7 @@ const FAQS = [
   },
   {
     q: 'What does the $29 one-time Validation Pass include?',
-    a: 'It unlocks all 12 modular report blocks for your project—including Required vs. Waste, Hero Copy Diff with JSX export, Strategy, Growth/Retention, Ads & Cold DMs, Launch Posts, up to 24 Live Pain-Point threads, AI Playbook, and the Side-by-Side Competitor Matrix.',
+    a: 'It unlocks all 12 modular report blocks for your project—including Required vs. Waste, Hero Copy Diff with JSX export, Strategy, Growth/Retention, Ads & Cold DMs, Launch Posts, qualifying buyer threads, AI Playbook, and the Side-by-Side Competitor Matrix.',
   },
   {
     q: 'How does the "10 Live Buyers or Full Refund" guarantee work?',
@@ -35,21 +35,21 @@ export function PricingFaqSection() {
   const shouldReduceMotion = useReducedMotion();
 
   return (
-    <section id="pricing" className="scroll-mt-24 py-[160px]">
-      <div className="mx-auto max-w-[960px] px-5">
-        <h2 className="type-h2 text-center text-[#141414]">
-          One-time validation. No subscription trap.
+    <section id="pricing" className="scroll-mt-24 border-t border-[#141414]/10 py-14 sm:py-20">
+      <div className="mx-auto max-w-[1100px] px-5 sm:px-8">
+        <h2 className="type-h2 text-[#141414]">
+          One scan, two ways to use it
         </h2>
 
-        <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2">
-          {/* Free Teaser */}
-          <div className="flex flex-col justify-between rounded-[32px] bg-[#4040400F] p-10">
+        <div className="mt-7 grid grid-cols-1 gap-4 md:grid-cols-2">
+          {/* Free scan */}
+          <div className="flex flex-col justify-between rounded-[24px] border border-[#141414]/10 bg-[#f5f5f5] p-5 sm:p-7">
             <div>
               <div className="mb-5 flex size-11 items-center justify-center rounded-[14px] bg-[#FFFFFF] shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)]">
                 <Layers className="size-5 text-[#141414]" aria-hidden="true" />
               </div>
               <div className="flex items-baseline justify-between gap-3">
-                <h3 className="type-h3 text-[#141414]">Free Teaser</h3>
+                <h3 className="type-h3 text-[#141414]">Free scan</h3>
                 <span className="type-h2 tabular-nums text-[#141414]">$0</span>
               </div>
               <p className="type-body-sm mt-3 text-[#707070]">
@@ -68,12 +68,12 @@ export function PricingFaqSection() {
               href="/app/new"
               className="button-ghost mt-8 h-[44px] w-full bg-[#FFFFFF]"
             >
-              Start free scan →
+              Start free scan
             </Link>
           </div>
 
           {/* Validation Pass */}
-          <div className="flex flex-col justify-between rounded-[32px] bg-[#FFFFFF] p-10 shadow-[inset_0_0_0_2px_#141414]">
+          <div className="flex flex-col justify-between rounded-[24px] border border-[#141414]/25 bg-white p-5 sm:p-7">
             <div>
               <div className="mb-5 flex size-11 items-center justify-center rounded-[14px] bg-[#141414] text-[#FFFFFF]">
                 <ShieldCheck className="size-5" aria-hidden="true" />
@@ -93,13 +93,13 @@ export function PricingFaqSection() {
                 <li>✓ Side-by-Side Competitor Matrix &amp; Blue-Ocean Wedge</li>
                 <li>✓ Required vs. Waste + Hero Copy Diff &amp; JSX Export</li>
                 <li>✓ Strategy, Growth/Retention, Ads, Cold DMs &amp; Launch Posts</li>
-                <li>✓ Up to 24 Live Pain-Point Buyer Threads + AI Playbook</li>
+                <li>✓ Live buyer threads and the AI playbook</li>
               </ul>
             </div>
 
             <div className="mt-8 space-y-2.5">
               <Link href="/app/new" className="button-primary h-[44px] w-full">
-                Scan &amp; Unlock for $29 →
+                Start a scan
               </Link>
               <p className="type-caption text-center text-[#707070]">
                 10 Live Buyers or Full Refund
@@ -109,7 +109,7 @@ export function PricingFaqSection() {
         </div>
 
         {/* Live Radar Pro Waitlist Bar */}
-        <div className="mt-5 flex flex-col sm:flex-row items-center justify-between gap-4 rounded-[24px] bg-[#4040400F] p-5">
+        <div className="mt-5 grid items-center gap-4 rounded-[24px] bg-[#f5f5f5] p-5 lg:grid-cols-[1fr_auto]">
           <div className="flex items-center gap-3.5">
             <span className="flex size-11 shrink-0 items-center justify-center rounded-[14px] bg-[#FFFFFF] shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)]">
               <Radio className="size-5 text-[#141414]" aria-hidden="true" />
@@ -122,7 +122,7 @@ export function PricingFaqSection() {
             </div>
           </div>
 
-          <form action={joinWaitlist} className="flex w-full sm:w-auto items-center gap-2">
+          <form action={joinWaitlist} className="grid w-full gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
             <label htmlFor="landing-waitlist-email" className="sr-only">
               Email for Live Radar Pro waitlist
             </label>
@@ -132,7 +132,7 @@ export function PricingFaqSection() {
               type="email"
               required
               placeholder="founder@yourapp.com"
-              className="h-[44px] flex-1 sm:w-56 rounded-full bg-[#FFFFFF] px-4 type-body-sm text-[#141414] placeholder:text-[#707070] shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)] focus:shadow-[inset_0_0_0_1.5px_#141414] focus:outline-none"
+              className="h-11 w-full min-w-0 rounded-full bg-[#FFFFFF] px-4 type-body-sm text-[#141414] placeholder:text-[#707070] shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)] focus:shadow-[inset_0_0_0_1.5px_#141414] focus:outline-none"
             />
             <button type="submit" className="button-primary h-[44px] px-4 type-caption font-semibold">
               Join waitlist
@@ -142,8 +142,8 @@ export function PricingFaqSection() {
       </div>
 
       {/* Minimalist Hairline FAQ */}
-      <div className="mx-auto mt-[160px] max-w-[760px] px-5">
-        <h2 className="type-h2 mb-10 text-[#141414]">Questions</h2>
+      <div className="mx-auto mt-16 max-w-[820px] px-5 sm:px-8">
+        <h2 className="type-h2 mb-6 text-[#141414]">Questions</h2>
         <div className="border-t border-[#141414]/[0.08]">
           {FAQS.map((faq, idx) => {
             const isOpen = openIdx === idx;

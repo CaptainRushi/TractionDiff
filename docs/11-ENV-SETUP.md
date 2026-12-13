@@ -51,12 +51,14 @@ Production:
 
 ### 6. AI provider
 
-Set `AI_PROVIDER_API_KEY` for Anthropic and configure the three model aliases:
+Set `OPENROUTER_API_KEY` for the full platform scan. The following aliases use OpenRouter model slugs and can be overridden:
 - `AI_EXTRACT_MODEL`
 - `AI_COPY_MODEL`
 - `AI_CHEAP_MODEL`
 
-Run a one-object structured-output smoke test before the scan pipeline. The current AI SDK path is `generateText` with `Output.object({ schema })` [14].
+Select models that support both tools and structured output for evaluator, competitor, scraper, copywriter and tools critic. Run a one-object structured-output smoke test before the scan pipeline. The current AI SDK path is `generateText` with `Output.object({ schema })` [14].
+
+Set `AGENT_REACH_BRIDGE_URL` and `AGENT_REACH_BRIDGE_SECRET` for the bundled Agent Reach bridge. If the bridge is unavailable, the scan uses Serper for X and Reddit, the public Reddit listing for thread details, and Firecrawl or Jina for web pages. HN Algolia needs no API key. Threads and IndieHackers search requires Serper.
 
 ### 7. Resend
 

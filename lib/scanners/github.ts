@@ -3,11 +3,13 @@ import { getGitHubOAuthToken } from '@/lib/auth/session';
 import {
   fetchRepoFiles,
   GitHubAuthError,
+  isSafeRepoArtifact,
   listRepoTree,
   selectRepoFiles,
   type RepoFile,
   type RepoMetadata,
 } from '@/lib/clients/github';
+import { LIMITS } from '@/lib/config/limits';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { redactSecrets, truncate } from '@/lib/utils/text';
 
@@ -118,7 +120,25 @@ export function buildRepoManifest(
   };
 }
 
-export async function scanRepository(repo: string | null, userId: string) {
+async function githubAccess(userId: string) {
+  const clerkToken = await getGitHubOAuthToken(userId);
+  if (clerkToken) return { token: clerkToken, warning: null };
+  const { data, error } = await createAdminClient().from('user_integrations')
+    .select('provider_token,needs_reauth').eq('user_id', userId).maybeSingle();
+  return {
+    token: data?.needs_reauth ? null : data?.provider_token ?? null,
+    warning: error ? 'GitHub connection could not be read; tried public access.' : null,
+  };
+}
+
+export async function readAdditionalRepoArtifact(repo: string, userId: string, path: string, ref: string) {
+  if (!isSafeRepoArtifact(path)) return null;
+  const { token } = await githubAccess(userId);
+  const result = await fetchRepoFiles(token, repo, [path], ref);
+  return result.files[0] ?? (result.readme ? { path, content: result.readme } : null);
+}
+
+export async function scanRepository(repo: string | null, userId: string, reserve = 0) {
   const empty = {
     text: '',
     refs: [] as string[],
@@ -131,22 +151,16 @@ export async function scanRepository(repo: string | null, userId: string) {
       source_ref: string;
     }[],
     manifest: null as RepoArchitectureManifest | null,
+    paths: [] as string[],
+    artifacts: [] as { path: string; content: string }[],
+    branch: null as string | null,
   };
   if (!repo) return empty;
 
   const admin = createAdminClient();
-  const clerkToken = await getGitHubOAuthToken(userId);
-  const { data, error } = clerkToken
-    ? { data: null, error: null }
-    : await admin
-        .from('user_integrations')
-        .select('provider_token,needs_reauth')
-        .eq('user_id', userId)
-        .maybeSingle();
-  const warnings: string[] = error
-    ? ['GitHub connection could not be read; tried public access.']
-    : [];
-  let token = clerkToken ?? (data?.needs_reauth ? null : data?.provider_token ?? null);
+  const access = await githubAccess(userId);
+  const warnings: string[] = access.warning ? [access.warning] : [];
+  let token = access.token;
 
   try {
     let tree;
@@ -165,7 +179,8 @@ export async function scanRepository(repo: string | null, userId: string) {
       tree = await listRepoTree(null, repo);
     }
 
-    const selected = selectRepoFiles(tree.paths);
+    const paths = tree.paths.filter(isSafeRepoArtifact);
+    const selected = selectRepoFiles(paths, LIMITS.MAX_REPO_FILES - reserve);
     const result = await fetchRepoFiles(token, repo, selected, tree.defaultBranch);
     const files = [...result.files];
     const readmePath = selected.find((path) => /^readme(\.(md|mdx|txt))?$/i.test(path));
@@ -179,10 +194,9 @@ export async function scanRepository(repo: string | null, userId: string) {
       warnings.push('Some selected GitHub files could not be read.');
     }
 
-    const manifest = buildRepoManifest(tree.paths, files, tree.repoMeta);
-    const text = files
-      .map((file) => '### ' + file.path + '\n' + truncate(redactSecrets(file.content), 2_000))
-      .join('\n\n');
+    const manifest = buildRepoManifest(paths, files, tree.repoMeta);
+    const artifacts = files.map(({ path, content }) => ({ path, content: truncate(redactSecrets(content), 2_000) }));
+    const text = artifacts.map(({ path, content }) => '### ' + path + '\n' + content).join('\n\n');
     const hasSentry = /@sentry\/|sentry\.init|sentry-sdk/i.test(text);
     const hasAnalytics = /posthog|plausible|datafast|mixpanel/i.test(text);
     const hasTests = tree.paths.some((path) =>
@@ -211,6 +225,9 @@ export async function scanRepository(repo: string | null, userId: string) {
       gaps,
       warnings,
       manifest,
+      paths,
+      artifacts,
+      branch: tree.defaultBranch,
     };
   } catch {
     return {

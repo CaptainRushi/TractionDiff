@@ -1,12 +1,11 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useFormStatus } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { GitBranch, Globe, X } from 'lucide-react';
 import { createProject } from '@/app/app/new/actions';
-import { Logo } from '@/components/shared/logo';
 import { MOBBIN_EASE } from '@/lib/design/tokens';
 import { cn } from '@/lib/utils';
 import { normalizeGithubRepoInput, normalizeLiveUrlInput } from '@/lib/utils/source-input';
@@ -39,15 +38,15 @@ const CHANNELS = [
   'None yet',
 ] as const;
 
-function ScanSubmitButton() {
+function ScanSubmitButton({ primary }: { primary: boolean }) {
   const { pending } = useFormStatus();
   return (
     <button
       type="submit"
       disabled={pending}
-      className={cn('button-primary px-6', pending && 'animate-pulse')}
+      className={cn(primary ? 'button-primary' : 'button-tonal', 'min-h-11 px-5 text-sm')}
     >
-      {pending ? 'Starting 12-Block Scan…' : 'Save & Run 12-Block Scan →'}
+      {pending ? 'Starting scan…' : primary ? 'Start scan' : 'Scan sources'}
     </button>
   );
 }
@@ -62,12 +61,18 @@ export function SaasDiscoveryWizard({
   initialUrl,
   initialRepo,
   initialError,
+  startWithQuestions = false,
 }: {
   initialUrl?: string;
   initialRepo?: string;
   initialError?: string;
+  startWithQuestions?: boolean;
 }) {
   const shouldReduceMotion = useReducedMotion();
+  const questions = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (startWithQuestions) questions.current?.focus();
+  }, [startWithQuestions]);
   const [step, setStep] = useState<1 | 2>(1);
   const [liveUrl, setLiveUrl] = useState(initialUrl ?? '');
   const [githubRepo, setGithubRepo] = useState(
@@ -194,32 +199,10 @@ export function SaasDiscoveryWizard({
 
   return (
     <div className="min-h-screen bg-[#FFFFFF] flex flex-col">
-      {/* Top Sticky Minimal Bar */}
-      <header className="sticky top-0 z-40 h-[64px] bg-[#FFFFFFE6] backdrop-blur-md shadow-[inset_0_-1px_0_0_rgba(20,20,20,0.08)] px-5">
-        <div className="mx-auto flex h-full max-w-[1120px] items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <Link href="/app" aria-label="Back to workspace">
-              <Logo />
-            </Link>
-            <span className="rounded-full bg-[#4040400F] px-3 py-1 type-caption font-semibold text-[#141414]">
-              {stepLabel}
-            </span>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => {
-              const formEl = document.getElementById('wizard-submit-form') as HTMLFormElement | null;
-              if (formEl) formEl.requestSubmit();
-            }}
-            className="button-ghost h-9 px-3.5 type-caption"
-          >
-            Skip questions &amp; scan directly
-          </button>
-        </div>
-      </header>
-
-      <main id="main-content" className="mx-auto w-full max-w-[780px] flex-1 px-5 py-12">
+      <main id="main-content" className="mx-auto w-full max-w-[880px] flex-1 px-4 py-8 sm:px-8 sm:py-12">
+        <Link href="/app" className="inline-flex min-h-11 items-center text-sm font-medium text-[#666] underline-offset-4 hover:text-[#141414] hover:underline">Back to audits</Link>
+        <h1 className="mt-2 text-3xl font-[650] tracking-[-0.04em] text-[#141414] sm:text-4xl">Set up your scan</h1>
+        <p className="mb-7 mt-2 text-sm leading-relaxed text-[#666] sm:text-base">Add a source to scan. Answer the optional discovery questions for more targeted recommendations.</p>
         {initialError ? (
           <p
             role="alert"
@@ -252,7 +235,8 @@ export function SaasDiscoveryWizard({
           ) : null}
 
           {/* Source Attachment Card */}
-          <section className="rounded-[32px] bg-[#4040400F] p-6">
+          <section className="rounded-[24px] border border-[#141414]/10 bg-[#f5f5f5] p-4 sm:p-6">
+            <h2 className="mb-4 text-base font-semibold text-[#141414]">Scan sources</h2>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <label htmlFor="liveUrl" className="type-caption font-semibold text-[#141414] pl-1">
@@ -300,7 +284,8 @@ export function SaasDiscoveryWizard({
           </section>
 
           {/* Questions Container */}
-          <section className="rounded-[32px] bg-[#FFFFFF] p-8 sm:p-10 shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)]">
+          <section ref={questions} tabIndex={-1} aria-label="Discovery questions" className="scroll-mt-24 rounded-[24px] border border-[#141414]/10 bg-white p-4 focus:outline-none sm:p-6">
+            <p className="mb-3 text-xs font-medium text-[#666]">{stepLabel}</p>
             <AnimatePresence mode="wait">
               {step === 1 ? (
                 <motion.div
@@ -314,7 +299,7 @@ export function SaasDiscoveryWizard({
                   className="space-y-6"
                 >
                   <div>
-                    <h1 className="type-h3 text-[#141414]">Product Discovery (1–5)</h1>
+                    <h2 className="type-h3 text-[#141414]">Product discovery</h2>
                     <p className="type-body-sm mt-1 text-[#707070]">
                       Ground the 12-block scan in who you built this for and what hurts today.
                     </p>
@@ -416,7 +401,7 @@ export function SaasDiscoveryWizard({
                   className="space-y-6"
                 >
                   <div>
-                    <h1 className="type-h3 text-[#141414]">Traction &amp; Budget (6–10)</h1>
+                    <h2 className="type-h3 text-[#141414]">Traction and budget</h2>
                     <p className="type-body-sm mt-1 text-[#707070]">
                       Tailor competitor comparisons, paid stop-loss rules, and free tool picks.
                     </p>
@@ -606,26 +591,17 @@ export function SaasDiscoveryWizard({
           </section>
 
           {/* Bottom Sticky Action Footer */}
-          <div className="sticky bottom-4 z-30 flex items-center justify-between gap-3 rounded-full bg-[#FFFFFFE6] backdrop-blur-md p-2.5 shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)]">
+          <div className="sticky bottom-2 z-30 flex flex-wrap items-center justify-between gap-2 rounded-[20px] border border-[#141414]/10 bg-white/95 p-2.5 backdrop-blur-md sm:bottom-4 sm:rounded-full">
             {step === 2 ? (
-              <button
-                type="button"
-                onClick={() => setStep(1)}
-                className="button-ghost h-[44px] px-5"
-              >
-                ← Back
+              <button type="button" onClick={() => { setStep(1); questions.current?.focus(); }} className="button-ghost min-h-11 px-4">
+                Back
               </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setStep(2)}
-                className="button-tonal h-[44px] px-5"
-              >
-                Next: Step 2 of 2 →
+            ) : <ScanSubmitButton primary={false} />}
+            {step === 1 ? (
+              <button type="button" onClick={() => { setStep(2); questions.current?.focus(); }} className="button-primary min-h-11 px-5 text-sm">
+                Continue
               </button>
-            )}
-
-            <ScanSubmitButton />
+            ) : <ScanSubmitButton primary />}
           </div>
         </form>
       </main>

@@ -21,12 +21,13 @@ export default async function NewProjectPage({
 }: {
   searchParams: Promise<{ error?: string; url?: string; repo?: string; mode?: string }>;
 }) {
-  const { error, url, repo } = await searchParams;
+  const { error, url, repo, mode } = await searchParams;
 
   return (
     <SaasDiscoveryWizard
       initialUrl={url}
       initialRepo={repo}
+      startWithQuestions={mode === 'questions'}
       initialError={error ? ERRORS[error] ?? 'Something went wrong. Try again.' : undefined}
     />
   );

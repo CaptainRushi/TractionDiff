@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { GitBranch, Globe } from 'lucide-react';
 import { ToolBrandIcon } from '@/components/shared/tool-icon';
 import { LiquidMetalButton } from '@/components/ui/liquid-metal-button';
@@ -68,16 +68,11 @@ export function MobbinHero() {
     STRIP_LINE_TWO_IDS.includes(tool.id as (typeof STRIP_LINE_TWO_IDS)[number]),
   );
 
-  const handleSubmit = (event: React.FormEvent) => {
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const cleaned = sourceInput.trim();
-    if (!cleaned) {
-      router.push('/app/new');
-      return;
-    }
-    const param = isRepo ? 'repo' : 'url';
-    router.push(`/app/new?${param}=${encodeURIComponent(cleaned)}`);
-  };
+    router.push(cleaned ? `/app/new?${isRepo ? 'repo' : 'url'}=${encodeURIComponent(cleaned)}` : '/app/new');
+  }
 
   return (
     <section className="mx-auto max-w-[1120px] px-5 pt-[148px] pb-[80px] text-center">
