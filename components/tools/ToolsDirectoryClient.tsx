@@ -9,7 +9,6 @@ import {
   type ToolDirectoryCategory,
   type ToolPricingTier,
 } from '@/lib/design/tools-catalog';
-import { cn } from '@/lib/utils';
 
 const PRICING_FILTERS: Array<'All Pricing' | ToolPricingTier> = [
   'All Pricing',
@@ -43,83 +42,43 @@ export function ToolsDirectoryClient() {
   return (
     <div>
       {/* Compact Display Header */}
-      <section className="mx-auto max-w-[1728px] px-5 pt-[132px] pb-8">
+      <section className="mx-auto max-w-[1280px] px-5 pb-6 pt-10 sm:px-8 sm:pt-16">
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="type-h2 text-[#141414]">SaaS &amp; Creative Tools Directory</h1>
+          <h1 className="type-h2 text-[#141414]">SaaS and creative tools</h1>
           <span className="rounded-full bg-[#4040400F] px-3.5 py-1.5 type-caption font-semibold tabular-nums text-[#141414]">
             {tools.length} of {TOOLS_CATALOG.length} tools
           </span>
         </div>
         <p className="type-body-md mt-3 max-w-2xl text-[#707070]">
-          Curated free-first stack for solo SaaS founders: monitoring, analytics, ads, writing,
-          image/video creation, CRM, payments, security, and legal.
+          Browse tools by category and price to find what fits your stack.
         </p>
 
-        {/* Centered Pill Search */}
-        <div className="mt-7 max-w-[560px]">
-          <div className="relative flex items-center">
-            <Search
-              className="pointer-events-none absolute left-4 size-5 text-[#707070]"
-              aria-hidden="true"
-            />
-            <label htmlFor="tools-directory-search" className="sr-only">
-              Search SaaS and creative tools
-            </label>
-            <input
-              id="tools-directory-search"
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search Sentry, PostHog, Ideogram, Screen Studio…"
-              className="h-[48px] w-full rounded-full bg-[#4040400F] pl-12 pr-4 type-body-sm text-[#141414] placeholder:text-[#707070] shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)] focus:bg-[#FFFFFF] focus:shadow-[inset_0_0_0_1.5px_#141414] focus:outline-none transition duration-150"
-            />
-          </div>
+        <div className="mt-7 grid grid-cols-2 gap-3 rounded-[24px] border border-[#141414]/10 bg-[#f5f5f5] p-3 sm:p-4 lg:grid-cols-[minmax(0,1fr)_14rem_12rem]">
+          <label className="relative col-span-2 flex min-w-0 items-center lg:col-span-1">
+            <span className="sr-only">Search tools</span>
+            <Search className="pointer-events-none absolute left-3 size-4 text-[#666]" aria-hidden="true" />
+            <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search tools"
+              className="h-11 w-full rounded-full border border-[#141414]/10 bg-white pl-9 pr-3 text-base text-[#141414] placeholder:text-[#666] sm:text-sm" />
+          </label>
+          <label className="min-w-0">
+            <span className="sr-only">Tool category</span>
+            <select value={category} onChange={(event) => setCategory(event.target.value as ToolDirectoryCategory)}
+              className="h-11 w-full cursor-pointer rounded-full border border-[#141414]/10 bg-white px-2 text-sm text-[#141414]">
+              {TOOL_DIRECTORY_CATEGORIES.map((item) => <option key={item} value={item}>{item === 'All' ? 'All categories' : item}</option>)}
+            </select>
+          </label>
+          <label className="min-w-0">
+            <span className="sr-only">Pricing</span>
+            <select value={pricing} onChange={(event) => setPricing(event.target.value as 'All Pricing' | ToolPricingTier)}
+              className="h-11 w-full cursor-pointer rounded-full border border-[#141414]/10 bg-white px-2 text-sm text-[#141414]">
+              {PRICING_FILTERS.map((item) => <option key={item}>{item}</option>)}
+            </select>
+          </label>
         </div>
       </section>
 
-      {/* Mobbin Sticky Filter Toolbar */}
-      <div className="sticky top-[80px] z-30 bg-[#FFFFFFF5] backdrop-blur-md py-3 shadow-[inset_0_-1px_0_0_rgba(20,20,20,0.06)]">
-        <div className="mx-auto max-w-[1728px] px-5 space-y-2.5">
-          <div className="flex items-center gap-2 overflow-x-auto py-0.5">
-            {TOOL_DIRECTORY_CATEGORIES.map((item) => (
-              <button
-                key={item}
-                type="button"
-                onClick={() => setCategory(item)}
-                className={cn(
-                  'h-9 shrink-0 rounded-full px-3.5 type-caption font-semibold transition duration-150 cursor-pointer',
-                  category === item
-                    ? 'bg-[#141414] text-[#FFFFFF]'
-                    : 'bg-[#4040400F] text-[#141414] hover:bg-[#141414]/10',
-                )}
-              >
-                {item}
-              </button>
-            ))}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            {PRICING_FILTERS.map((tier) => (
-              <button
-                key={tier}
-                type="button"
-                onClick={() => setPricing(tier)}
-                className={cn(
-                  'h-8 rounded-full px-3 type-caption transition duration-150 cursor-pointer',
-                  pricing === tier
-                    ? 'bg-[#FFFFFF] font-semibold text-[#141414] shadow-[inset_0_0_0_1.5px_#141414]'
-                    : 'bg-[#4040400F] text-[#707070] hover:text-[#141414]',
-                )}
-              >
-                {tier}
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
-
       {/* 4-Column Responsive Card Grid */}
-      <section className="mx-auto max-w-[1728px] px-5 pt-8 pb-[160px]">
+      <section className="mx-auto max-w-[1280px] px-5 pb-16 sm:px-8 sm:pb-24">
         {tools.length === 0 ? (
           <div className="rounded-[32px] bg-[#4040400F] p-12 text-center">
             <p className="type-body-md text-[#707070]">No tools matched your filters.</p>
@@ -140,7 +99,7 @@ export function ToolsDirectoryClient() {
             {tools.map((tool) => (
               <div
                 key={tool.id}
-                className="rounded-[24px] bg-[#FFFFFF] p-5 shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)] hover:bg-[#4040400F]/50 transition duration-150 flex flex-col justify-between gap-4"
+                className="flex min-w-0 flex-col justify-between gap-4 rounded-[24px] border border-[#141414]/10 bg-white p-5"
               >
                 <div className="space-y-3">
                   <div className="flex items-start justify-between gap-2">
@@ -160,13 +119,14 @@ export function ToolsDirectoryClient() {
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between border-t border-[#141414]/[0.06] pt-3">
-                  <span className="type-caption text-[#ADADAD]">{tool.directoryCategory}</span>
+                <div className="flex items-center justify-between gap-2 border-t border-[#141414]/10 pt-2">
+                  <span className="type-caption text-[#666]">{tool.directoryCategory}</span>
                   <a
                     href={tool.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 type-caption font-semibold text-[#141414] hover:underline"
+                    aria-label={`Visit ${tool.name}`}
+                    className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-[#f5f5f5] px-3 text-xs font-semibold text-[#141414] hover:bg-[#eaeaea]"
                   >
                     Visit
                     <ArrowUpRight className="size-3.5" aria-hidden="true" />

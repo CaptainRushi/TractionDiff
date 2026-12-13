@@ -37,7 +37,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ proj
       const poll = async () => {
         if (closed) return;
         try {
-          const { data, error } = await supabase.from('scan_telemetry').select('id,phase_code,animation_type,message,active_artifact,progress_pct,unlocked_block_key').eq('project_id', projectId).gt('id', lastId).order('id').limit(100);
+          const { data, error } = await supabase.from('scan_telemetry').select('id,phase_code,animation_type,message,active_artifact,progress_pct,unlocked_block_key,agent_name,tool_name').eq('project_id', projectId).gt('id', lastId).order('id').limit(100);
           if (error) throw error;
           for (const entry of data ?? []) { lastId = entry.id; send('telemetry', entry, entry.id); }
           const { data: state, error: stateError } = await supabase.from('projects').select('scan_status').eq('id', projectId).maybeSingle();

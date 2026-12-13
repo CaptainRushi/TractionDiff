@@ -10,16 +10,16 @@ export function AccountAuthControls() {
       <button
         type="button"
         onClick={() => openUserProfile()}
-        className="button-ghost h-[44px] px-5"
+        className="button-primary min-h-11 px-5 text-sm"
       >
-        Manage GitHub &amp; Profile
+        Manage GitHub and profile
       </button>
       <button
         type="button"
         onClick={() => void signOut({ redirectUrl: '/' })}
-        className="button-tonal h-[44px] px-5"
+        className="button-ghost min-h-11 px-5"
       >
-        Sign Out
+        Sign out
       </button>
     </div>
   );

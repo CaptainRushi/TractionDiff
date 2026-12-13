@@ -1,16 +1,18 @@
 import { createAnthropic } from '@ai-sdk/anthropic';
 import { createOpenRouter } from '@openrouter/ai-sdk-provider';
 
-export const DEFAULT_EXTRACT_MODEL = 'anthropic/claude-3.7-sonnet';
-export const DEFAULT_COPY_MODEL = 'anthropic/claude-3.7-sonnet';
-export const DEFAULT_CHEAP_MODEL = 'google/gemini-2.5-flash';
+export const DEFAULT_EXTRACT_MODEL = 'openai/gpt-4.1-mini';
+export const DEFAULT_COPY_MODEL = 'anthropic/claude-sonnet-4.6';
+export const DEFAULT_CHEAP_MODEL = 'openai/gpt-4o-mini';
 export const DEFAULT_EMBED_MODEL = 'openai/text-embedding-3-small';
 
 const FALLBACK_PAIRS: Record<string, string> = {
-  'anthropic/claude-3.7-sonnet': 'openai/gpt-4o',
-  'google/gemini-2.5-flash': 'openai/gpt-4o-mini',
-  'openai/gpt-4o-mini': 'google/gemini-2.5-flash',
-  'openai/gpt-4o': 'anthropic/claude-3.7-sonnet',
+  'anthropic/claude-3.7-sonnet': DEFAULT_COPY_MODEL,
+  'google/gemini-2.5-flash': DEFAULT_CHEAP_MODEL,
+  'openai/gpt-4o-mini': 'google/gemini-3.1-flash-lite',
+  'openai/gpt-4o': DEFAULT_EXTRACT_MODEL,
+  [DEFAULT_EXTRACT_MODEL]: DEFAULT_CHEAP_MODEL,
+  [DEFAULT_COPY_MODEL]: DEFAULT_EXTRACT_MODEL,
 };
 
 export function requireEnv(name: string): string {
@@ -25,6 +27,13 @@ export function resolveAiApiKey(): string | null {
 
 export function isAiConfigured(): boolean {
   return resolveAiApiKey() !== null;
+}
+
+export function resolveOpenRouterApiKey(): string | null {
+  const key = process.env.OPENROUTER_API_KEY?.trim();
+  if (key) return key;
+  const legacy = process.env.AI_PROVIDER_API_KEY?.trim();
+  return legacy?.startsWith('sk-or-') ? legacy : null;
 }
 
 export function getFallbackModels(primary: string): string[] {
@@ -42,7 +51,7 @@ function legacyAnthropicKey(): string | null {
 // Anthropic model ids carry no "anthropic/" prefix; translate the app defaults.
 function legacyAnthropicModelId(modelId: string): string {
   if (modelId === DEFAULT_EXTRACT_MODEL || modelId === DEFAULT_COPY_MODEL) {
-    return 'claude-3-7-sonnet-latest';
+    return 'claude-sonnet-4-6';
   }
   if (modelId.startsWith('anthropic/')) return modelId.slice('anthropic/'.length);
   throw new Error(

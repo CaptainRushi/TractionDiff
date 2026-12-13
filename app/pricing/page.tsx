@@ -14,7 +14,7 @@ const WAITLIST_MSG: Record<string, string> = {
 
 async function AuthAwareNavbar() {
   const user = await getAuthUser();
-  return <MobbinNavbar isAuthenticated={Boolean(user)} userEmail={user?.email ?? null} />;
+  return <MobbinNavbar isAuthenticated={Boolean(user)} />;
 }
 
 export default async function PricingPage({
@@ -30,9 +30,9 @@ export default async function PricingPage({
         <AuthAwareNavbar />
       </Suspense>
 
-      <main id="main-content" className="pt-12">
+      <main id="main-content" className="pt-4 sm:pt-8">
         {waitlist ? (
-          <div className="mx-auto max-w-[960px] px-5 pt-24">
+          <div className="mx-auto max-w-[1100px] px-5 pb-6 sm:px-8">
             <p
               role="status"
               className="rounded-[20px] bg-[#4040400F] px-5 py-3.5 type-body-sm font-semibold text-[#141414]"

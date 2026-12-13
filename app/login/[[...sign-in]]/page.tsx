@@ -14,7 +14,7 @@ async function RedirectIfSignedIn() {
 function ClerkSignInCard() {
   if (!isClerkConfigured()) {
     return (
-      <div className="w-full max-w-[440px] rounded-[32px] bg-[#FFFFFF] p-10 text-center shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)]">
+      <div className="w-full max-w-[440px] rounded-[24px] bg-[#FFFFFF] p-6 sm:p-9 text-center shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)]">
         <div className="flex justify-center">
           <Link href="/" aria-label="TractionDiff home">
             <Logo showText={false} size="lg" />
@@ -70,8 +70,7 @@ function ClerkSignInCard() {
       </div>
 
       <p className="rounded-[24px] bg-[#4040400F] p-4 text-left type-caption leading-relaxed text-[#707070]">
-        Read-only access only. TractionDiff never modifies your code, never stores raw source
-        files, and never posts to your social accounts.
+        TractionDiff uses read-only access for scans. You review and send any suggested replies.
       </p>
     </div>
   );
@@ -79,13 +78,14 @@ function ClerkSignInCard() {
 
 export default function LoginPage() {
   return (
-    <div className="min-h-screen bg-[#FFFFFF] flex flex-col items-center justify-center px-5 py-12">
+    <main id="main-content" className="relative flex min-h-screen flex-col items-center justify-center bg-[#f5f5f5] px-4 pb-10 pt-24 sm:px-8">
+      <Link href="/" className="absolute left-4 top-4 inline-flex min-h-11 items-center rounded-full border border-[#141414]/10 bg-white px-4 text-sm font-semibold text-[#141414] hover:bg-[#f5f5f5] sm:left-8 sm:top-6">Back to home</Link>
       <Suspense fallback={null}>
         <RedirectIfSignedIn />
       </Suspense>
       <Suspense fallback={<div className="h-[420px] w-full max-w-[440px] rounded-[32px] bg-[#4040400F]" />}>
         <ClerkSignInCard />
       </Suspense>
-    </div>
+    </main>
   );
 }

@@ -9,7 +9,7 @@ import { getAuthUser } from '@/lib/auth/session';
 
 async function AuthAwareNavbar() {
   const user = await getAuthUser();
-  return <MobbinNavbar isAuthenticated={Boolean(user)} userEmail={user?.email ?? null} />;
+  return <MobbinNavbar isAuthenticated={Boolean(user)} />;
 }
 
 export default function Home() {
@@ -25,14 +25,11 @@ export default function Home() {
         <PricingFaqSection />
       </main>
 
-      <footer className="border-t border-[#141414]/[0.08] py-10">
-        <div className="mx-auto flex max-w-[1728px] flex-col items-start justify-between gap-6 px-5 sm:flex-row sm:items-center">
+      <footer className="border-t border-[#141414]/10 py-9">
+        <div className="mx-auto flex max-w-[1280px] flex-col items-start justify-between gap-6 px-5 sm:flex-row sm:items-center sm:px-8">
           <Link href="/" aria-label="TractionDiff home">
             <Logo />
           </Link>
-          <p className="type-caption text-[#707070]">
-            Built for technical SaaS founders stuck after shipping.
-          </p>
           <div className="flex flex-wrap gap-6 type-caption text-[#707070]">
             <Link href="/tools" className="hover:text-[#141414] transition duration-150">
               Tools Directory

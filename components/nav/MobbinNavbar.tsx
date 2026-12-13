@@ -1,77 +1,72 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { useRef } from 'react';
+import { Menu } from 'lucide-react';
 import { Logo } from '@/components/shared/logo';
 
-const NAV_LINKS = [
-  { href: '/#audits', label: 'Audits' },
-  { href: '/#audits', label: 'Competitors' },
-  { href: '/#audits', label: 'Live Radar' },
-  { href: '/tools', label: 'Tools Directory' },
-  { href: '/#pricing', label: 'Pricing' },
-] as const;
+const PUBLIC_LINKS = [
+  { href: '/#audits', label: 'Sample reports' },
+  { href: '/tools', label: 'Tools' },
+  { href: '/pricing', label: 'Pricing' },
+];
 
-export function MobbinNavbar({
-  isAuthenticated = false,
-  userEmail,
-}: {
-  isAuthenticated?: boolean;
-  userEmail?: string | null;
-}) {
-  const initial = userEmail?.trim().charAt(0).toUpperCase() || 'F';
+const WORKSPACE_LINKS = [
+  { href: '/app', label: 'Audits' },
+  { href: '/tools', label: 'Tools' },
+  { href: '/app/account', label: 'Account' },
+];
+
+export function MobbinNavbar({ isAuthenticated = false }: { isAuthenticated?: boolean }) {
+  const pathname = usePathname();
+  const workspace = pathname === '/app' || pathname.startsWith('/app/');
+  const links = workspace ? WORKSPACE_LINKS : PUBLIC_LINKS;
+  const menu = useRef<HTMLDetailsElement>(null);
+  const summary = useRef<HTMLElement>(null);
+  const action = isAuthenticated && !workspace
+    ? { href: '/app', label: 'Workspace' }
+    : { href: '/app/new', label: isAuthenticated ? 'New scan' : 'Scan free' };
+
+  function closeMenu() {
+    if (menu.current) menu.current.open = false;
+  }
 
   return (
-    <header className="fixed top-5 inset-x-5 z-50 pointer-events-none">
-      <div className="pointer-events-auto mx-auto flex h-[56px] max-w-[1120px] items-center justify-between rounded-full bg-[#FFFFFFE6] backdrop-blur-md px-3 pl-5 shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)] transition duration-150">
-        <Link href="/" aria-label="TractionDiff home">
-          <Logo />
+    <header className="sticky top-0 z-50 border-b border-[#141414]/10 bg-white/95 text-[#141414] backdrop-blur-md">
+      <div className="mx-auto grid h-[67px] max-w-[1280px] grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-4 sm:px-8 md:grid-cols-[1fr_auto_1fr]">
+        <Link href="/" aria-label="TractionDiff home" className="w-fit rounded-md">
+          <Logo size="sm" />
         </Link>
-
-        <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-1">
-          {NAV_LINKS.map((item) => (
-            <Link
-              key={item.label}
-              href={item.href}
-              className="flex h-9 items-center whitespace-nowrap rounded-full px-3 type-body-sm text-[#707070] hover:bg-[#4040400F] hover:text-[#141414] transition duration-150"
-            >
-              {item.label}
+        <nav aria-label="Main navigation" className="hidden items-center gap-1 md:flex">
+          {links.map(({ href, label }) => (
+            <Link key={href} href={href} aria-current={pathname === href ? 'page' : undefined}
+              className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-4 text-sm font-medium text-[#666] hover:bg-[#f5f5f5] hover:text-[#141414] aria-[current=page]:bg-[#f5f5f5] aria-[current=page]:text-[#141414]">
+              {label}
             </Link>
           ))}
         </nav>
-
-        <div className="flex items-center gap-2">
-          {isAuthenticated ? (
-            <>
-              <Link
-                href="/app/account"
-                aria-label="Account settings"
-                className="flex size-9 items-center justify-center rounded-full bg-[#4040400F] type-label-sm text-[#141414] hover:bg-[#141414]/10 transition duration-150"
-              >
-                {initial}
-              </Link>
-              <Link
-                href="/app"
-                className="inline-flex h-10 items-center justify-center whitespace-nowrap rounded-full bg-[#141414] px-4 type-label-sm text-[#FFFFFF] hover:opacity-90 active:scale-[0.98] transition-[transform,opacity] duration-150"
-              >
-                Open Workspace
-              </Link>
-            </>
-          ) : (
-            <>
-              <Link
-                href="/login"
-                className="inline-flex h-9 items-center justify-center whitespace-nowrap rounded-full px-3 type-label-sm text-[#141414] hover:bg-[#4040400F] transition duration-150"
-              >
-                Log in
-              </Link>
-              <Link
-                href="/app/new"
-                className="inline-flex h-10 items-center justify-center whitespace-nowrap rounded-full bg-[#141414] px-4 type-label-sm text-[#FFFFFF] hover:opacity-90 active:scale-[0.98] transition-[transform,opacity] duration-150"
-              >
-                Scan for free
-              </Link>
-            </>
-          )}
+        <div className="flex items-center justify-end gap-2">
+          {!isAuthenticated && <Link className="hidden min-h-11 items-center rounded-full px-3 text-sm font-medium text-[#666] hover:text-[#141414] md:inline-flex" href="/login">Log in</Link>}
+          <Link href={action.href} className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full bg-[#141414] px-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#292929] sm:px-5">
+            {action.label}
+          </Link>
+          <details ref={menu} className="relative md:hidden" onKeyDown={(event) => {
+            if (event.key === 'Escape' && menu.current?.open) {
+              closeMenu();
+              summary.current?.focus();
+            }
+          }}>
+            <summary ref={(element) => { summary.current = element; }} aria-label="Navigation menu" className="flex size-11 cursor-pointer list-none items-center justify-center rounded-full border border-[#141414]/10 hover:bg-[#f5f5f5] [&::-webkit-details-marker]:hidden">
+              <Menu className="size-[18px]" aria-hidden="true" />
+            </summary>
+            <nav aria-label="Mobile navigation" className="absolute right-0 top-full mt-2 w-52 rounded-[20px] border border-[#141414]/10 bg-white p-2">
+              {links.map(({ href, label }) => (
+                <Link key={href} href={href} onClick={closeMenu} aria-current={pathname === href ? 'page' : undefined} className="flex min-h-11 items-center rounded-xl px-3 text-sm font-medium hover:bg-[#f5f5f5] aria-[current=page]:bg-[#f5f5f5]">{label}</Link>
+              ))}
+              {!isAuthenticated && <Link href="/login" onClick={closeMenu} className="flex min-h-11 items-center rounded-xl px-3 text-sm font-medium hover:bg-[#f5f5f5]">Log in</Link>}
+            </nav>
+          </details>
         </div>
       </div>
     </header>
