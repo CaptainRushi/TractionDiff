@@ -2,8 +2,9 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { Check, Circle, Lock, ShieldCheck, X } from 'lucide-react';
+import { Lock, ShieldCheck, X } from 'lucide-react';
 import { z } from 'zod';
+import { ScanPipelineTree } from '@/components/scan/ScanBranchedTree';
 import { MOBBIN_EASE } from '@/lib/design/tokens';
 
 export type TelemetryAnimationType =
@@ -372,44 +373,21 @@ export function LiveScanTelemetryModal({
               </AnimatePresence>
             </div>
 
-            {/* 6-Stage Vertical Checklist */}
-            <ol className="space-y-2.5" aria-live="polite">
-              {PIPELINE_STAGES.map((label, idx) => {
-                const stageNumber = idx + 1;
-                const isDone =
-                  telemetry.status === 'ready' || telemetry.current_stage > stageNumber;
-                const isCurrent =
-                  telemetry.status === 'running' && telemetry.current_stage === stageNumber;
-                return (
-                  <li key={label} className="flex items-center gap-3 text-[13px]">
-                    {isDone ? (
-                      <span className="h-5 w-5 rounded-full bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857] flex items-center justify-center shrink-0">
-                        <Check className="h-3 w-3" />
-                      </span>
-                    ) : isCurrent ? (
-                      <span className="h-5 w-5 rounded-full bg-[#09090B] text-white flex items-center justify-center shrink-0">
-                        <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse" />
-                      </span>
-                    ) : (
-                      <span className="h-5 w-5 rounded-full border border-[#E4E4E7] text-[#A1A1AA] flex items-center justify-center shrink-0">
-                        <Circle className="h-2.5 w-2.5" />
-                      </span>
-                    )}
-                    <span
-                      className={
-                        isDone
-                          ? 'text-[#71717A]'
-                          : isCurrent
-                            ? 'font-medium text-[#09090B]'
-                            : 'text-[#A1A1AA]'
-                      }
-                    >
-                      {label}
-                    </span>
-                  </li>
-                );
-              })}
-            </ol>
+            {/* 6-Stage Branched Pipeline */}
+            <div aria-live="polite">
+              <ScanPipelineTree
+                stages={PIPELINE_STAGES.map((label, idx) => ({
+                  value: `stage-${idx + 1}`,
+                  label,
+                }))}
+                activeValue={`stage-${telemetry.status === 'ready' ? PIPELINE_STAGES.length : telemetry.current_stage}`}
+                color="#09090B"
+                accentColor="#047857"
+                lineColor="#E4E4E7"
+                width={620}
+                className="w-full"
+              />
+            </div>
 
             {/* Footer Status Pill */}
             <div className="mt-5 pt-4 border-t border-[#E4E4E7] flex items-center justify-between gap-3 flex-wrap">

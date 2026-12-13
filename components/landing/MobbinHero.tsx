@@ -3,22 +3,36 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { ArrowUpRight, GitBranch, Globe } from 'lucide-react';
+import { GitBranch, Globe } from 'lucide-react';
 import { ToolBrandIcon } from '@/components/shared/tool-icon';
+import { LiquidMetalButton } from '@/components/ui/liquid-metal-button';
 import { ECOSYSTEM_PLATFORMS, TOOLS_CATALOG } from '@/lib/design/tools-catalog';
 
-const FEATURED_TOOL_IDS = [
-  'sentry',
-  'posthog',
+const STRIP_LINE_ONE_EXTRA_IDS = [
   'cloudflare',
   'resend',
+  'plausible',
+  'lemonsqueezy',
+  'snyk',
+  'notion',
+] as const;
+
+const STRIP_LINE_TWO_IDS = [
   'meta-ad-library',
   'figma',
-  'ideogram',
-  'recraft',
-  'screen-studio',
+  'canva',
+  'foreplay',
   'typefully',
   'beehiiv',
+  'substack',
+  'ideogram',
+  'recraft',
+  'midjourney',
+  'screen-studio',
+  'loom',
+  'runway',
+  'kling-ai',
+  'hubspot',
   'calcom',
 ] as const;
 
@@ -33,8 +47,25 @@ export function MobbinHero() {
   const router = useRouter();
   const [sourceInput, setSourceInput] = useState('');
   const isRepo = looksLikeRepo(sourceInput);
-  const featuredTools = TOOLS_CATALOG.filter((tool) =>
-    FEATURED_TOOL_IDS.includes(tool.id as (typeof FEATURED_TOOL_IDS)[number]),
+  const stripLineOneExtras = TOOLS_CATALOG.filter((tool) =>
+    STRIP_LINE_ONE_EXTRA_IDS.includes(tool.id as (typeof STRIP_LINE_ONE_EXTRA_IDS)[number]),
+  );
+  const stripLineOneLogos = [
+    ...ECOSYSTEM_PLATFORMS.map((item) => ({
+      id: item.name.toLowerCase().replace(/\s+/g, '-'),
+      name: item.name,
+      primarySvgUrl: item.primarySvgUrl,
+      fallbackFaviconUrl: item.fallbackFaviconUrl,
+    })),
+    ...stripLineOneExtras.map((tool) => ({
+      id: tool.id,
+      name: tool.name,
+      primarySvgUrl: tool.icon.primarySvgUrl,
+      fallbackFaviconUrl: tool.icon.fallbackFaviconUrl,
+    })),
+  ];
+  const stripLineTwoTools = TOOLS_CATALOG.filter((tool) =>
+    STRIP_LINE_TWO_IDS.includes(tool.id as (typeof STRIP_LINE_TWO_IDS)[number]),
   );
 
   const handleSubmit = (event: React.FormEvent) => {
@@ -50,7 +81,7 @@ export function MobbinHero() {
 
   return (
     <section className="mx-auto max-w-[1120px] px-5 pt-[148px] pb-[80px] text-center">
-      <div className="mb-6 inline-flex h-8 items-center gap-2 rounded-full bg-[#4040400F] px-3.5 type-caption text-[#141414]">
+      <div className="mb-6 inline-flex h-8 items-center gap-2 rounded-full bg-[#F5F5F5]/95 px-3.5 type-caption text-[#141414] shadow-[inset_0_0_0_1px_rgba(20,20,20,0.06)]">
         <span>12-block GTM &amp; competitor audit for solo SaaS founders</span>
       </div>
 
@@ -67,7 +98,7 @@ export function MobbinHero() {
       </p>
 
       <form onSubmit={handleSubmit} className="mx-auto mt-10 max-w-[640px]">
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 rounded-[32px] sm:rounded-full bg-[#4040400F] p-1.5 shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)] focus-within:bg-[#FFFFFF] focus-within:shadow-[inset_0_0_0_1.5px_#141414] transition duration-150">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 rounded-[32px] sm:rounded-full bg-[#F5F5F5] p-1.5 shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)] focus-within:bg-[#FFFFFF] focus-within:shadow-[inset_0_0_0_1.5px_#141414] transition duration-150">
           <div className="flex flex-1 items-center pl-3.5">
             {isRepo ? (
               <GitBranch className="size-5 shrink-0 text-[#141414]" aria-hidden="true" />
@@ -86,12 +117,13 @@ export function MobbinHero() {
               className="h-[44px] w-full flex-1 bg-transparent px-3 type-body-md text-[#141414] placeholder:text-[#707070] focus:outline-none"
             />
           </div>
-          <button
+          <LiquidMetalButton
             type="submit"
-            className="button-primary px-5 whitespace-nowrap"
-          >
-            Start free scan →
-          </button>
+            label="Start free scan →"
+            width={168}
+            height={44}
+            className="mx-auto sm:mx-0"
+          />
         </div>
       </form>
 
@@ -107,69 +139,79 @@ export function MobbinHero() {
         Read-only scan · Zero auto-posting · Delete project data anytime
       </p>
 
-      {/* Mobbin-style Big Squircle Ecosystem Strip */}
+      {/* Mobbin-style 2-Line Running App Logos Strip */}
       <div className="mt-16 border-t border-[#141414]/[0.06] pt-10">
         <p className="type-caption mb-6 uppercase tracking-[0.06em] text-[#ADADAD]">
           Audits codebases, websites, and live buyer signals across
         </p>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-          {ECOSYSTEM_PLATFORMS.map((item) => (
-            <div
-              key={item.name}
-              className="flex items-center gap-3 rounded-[20px] bg-[#FFFFFF] p-2.5 text-left shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)] transition duration-150 hover:bg-[#4040400F]"
-            >
-              <ToolBrandIcon
-                name={item.name}
-                primarySvgUrl={item.primarySvgUrl}
-                fallbackFaviconUrl={item.fallbackFaviconUrl}
-                size={44}
-              />
-              <div className="min-w-0">
-                <p className="type-label-sm truncate text-[#141414]">{item.name}</p>
-                <p className="type-caption truncate text-[#707070]">{item.role}</p>
-              </div>
+
+        <div className="mobbin-marquee-mask relative overflow-hidden py-1">
+          <div className="space-y-4">
+            {/* Line 1: Codebase, Infra & Buyer Signal Logos */}
+            <div className="animate-mobbin-marquee flex w-max motion-reduce:w-full motion-reduce:flex-wrap motion-reduce:justify-center motion-reduce:gap-4">
+              {[0, 1].map((copyIdx) => (
+                <div
+                  key={`line-1-${copyIdx}`}
+                  aria-hidden={copyIdx === 1 ? true : undefined}
+                  className={
+                    copyIdx === 1
+                      ? 'flex shrink-0 items-center gap-4 pr-4 motion-reduce:hidden'
+                      : 'flex shrink-0 items-center gap-4 pr-4 motion-reduce:flex-wrap motion-reduce:justify-center motion-reduce:pr-0'
+                  }
+                >
+                  {stripLineOneLogos.map((item) => (
+                    <div
+                      key={`${copyIdx}-${item.id}`}
+                      title={item.name}
+                      className="shrink-0"
+                    >
+                      <ToolBrandIcon
+                        name={item.name}
+                        primarySvgUrl={item.primarySvgUrl}
+                        fallbackFaviconUrl={item.fallbackFaviconUrl}
+                        size={56}
+                        className="bg-[#FFFFFF] transition-colors duration-150 ease-out hover:bg-[#4040400F]"
+                      />
+                    </div>
+                  ))}
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
-      </div>
 
-      {/* Mobbin-style Featured Tools Wall */}
-      <div className="mt-10 rounded-[32px] bg-[#4040400F] p-6 sm:p-8 text-left">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p className="type-label-sm text-[#141414]">
-              Matched SaaS &amp; Creative Tools Stack (Block 10)
-            </p>
-            <p className="type-caption mt-0.5 text-[#707070]">
-              Every scan checks your package dependencies and recommends free-first tools with
-              official icons.
-            </p>
+            {/* Line 2: Matched SaaS & Creative App Logos */}
+            <div className="animate-mobbin-marquee-reverse flex w-max motion-reduce:w-full motion-reduce:flex-wrap motion-reduce:justify-center motion-reduce:gap-4">
+              {[0, 1].map((copyIdx) => (
+                <div
+                  key={`line-2-${copyIdx}`}
+                  aria-hidden={copyIdx === 1 ? true : undefined}
+                  className={
+                    copyIdx === 1
+                      ? 'flex shrink-0 items-center gap-4 pr-4 motion-reduce:hidden'
+                      : 'flex shrink-0 items-center gap-4 pr-4 motion-reduce:flex-wrap motion-reduce:justify-center motion-reduce:pr-0'
+                  }
+                >
+                  {stripLineTwoTools.map((tool) => (
+                    <Link
+                      key={`${copyIdx}-${tool.id}`}
+                      href="/tools"
+                      aria-label={tool.name}
+                      tabIndex={copyIdx === 1 ? -1 : undefined}
+                      title={tool.name}
+                      className="group shrink-0 rounded-[16px] transition-transform duration-150 ease-out active:scale-[0.96]"
+                    >
+                      <ToolBrandIcon
+                        name={tool.name}
+                        primarySvgUrl={tool.icon.primarySvgUrl}
+                        fallbackFaviconUrl={tool.icon.fallbackFaviconUrl}
+                        size={56}
+                        className="bg-[#FFFFFF] transition-colors duration-150 ease-out group-hover:bg-[#4040400F]"
+                      />
+                    </Link>
+                  ))}
+                </div>
+              ))}
+            </div>
           </div>
-          <Link href="/tools" className="button-ghost h-9 bg-[#FFFFFF] px-4 type-caption">
-            Browse all {TOOLS_CATALOG.length} tools
-            <ArrowUpRight className="size-3.5" aria-hidden="true" />
-          </Link>
-        </div>
-
-        <div className="mt-6 grid grid-cols-3 gap-3 sm:grid-cols-6 lg:grid-cols-12">
-          {featuredTools.map((tool) => (
-            <Link
-              key={tool.id}
-              href="/tools"
-              title={`${tool.name} — ${tool.pricingBadge}`}
-              className="group flex flex-col items-center gap-2 rounded-[20px] bg-[#FFFFFF] p-3 text-center shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)] transition duration-150 hover:bg-[#FFFFFFF5] hover:-translate-y-0.5"
-            >
-              <ToolBrandIcon
-                name={tool.name}
-                primarySvgUrl={tool.icon.primarySvgUrl}
-                fallbackFaviconUrl={tool.icon.fallbackFaviconUrl}
-                size={52}
-              />
-              <span className="w-full truncate text-[11px] font-semibold text-[#141414]">
-                {tool.name}
-              </span>
-            </Link>
-          ))}
         </div>
       </div>
     </section>
