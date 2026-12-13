@@ -1,19 +1,21 @@
 'use server';
 
 import { redirect } from 'next/navigation';
+import { getAuthUserId } from '@/lib/auth/session';
 import { captureServerEvent } from '@/lib/clients/posthog';
 import { IntakeSchema, type Intake } from '@/lib/intake/questions';
 import { createScan, CreateScanSchema } from '@/lib/scans/create';
 import { createClient } from '@/lib/supabase/server';
+import { normalizeGithubRepoInput, normalizeLiveUrlInput } from '@/lib/utils/source-input';
 
 function field(value: FormDataEntryValue | null) {
   return typeof value === 'string' && value.trim() ? value.trim() : undefined;
 }
 
 export async function createProject(formData: FormData) {
+  const userId = await getAuthUserId();
+  if (!userId) redirect('/login');
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect('/login');
   const intakeAnswers = {
     platform_elevator_pitch: field(formData.get('pitch')),
     target_users: field(formData.get('targetUsers')),
@@ -31,16 +33,23 @@ export async function createProject(formData: FormData) {
     intake = parsedIntake.data;
   }
   const input = CreateScanSchema.safeParse({
-    name: field(formData.get('name')), liveUrl: field(formData.get('liveUrl')),
-    githubRepo: field(formData.get('githubRepo')), pricePoint: field(formData.get('pricePoint')),
+    name: field(formData.get('name')),
+    liveUrl: normalizeLiveUrlInput(field(formData.get('liveUrl'))),
+    githubRepo: normalizeGithubRepoInput(field(formData.get('githubRepo'))),
+    pricePoint: field(formData.get('pricePoint')),
     intake,
   });
   if (!input.success) {
     const error = input.error.issues[0]?.message === 'INVALID_REPO' ? 'INVALID_REPO' : 'INVALID_INPUT';
     redirect(`/app/new?error=${error}`);
   }
-  const result = await createScan(supabase, user.id, input.data);
+  let result;
+  try {
+    result = await createScan(supabase, userId, input.data);
+  } catch {
+    redirect('/app/new?error=BACKEND_UNAVAILABLE');
+  }
   if ('error' in result) redirect(`/app/new?error=${result.error}`);
-  if (result.queued) await captureServerEvent(user.id, 'scan_started', { projectId: result.projectId });
+  if (result.queued) await captureServerEvent(userId, 'scan_started', { projectId: result.projectId });
   redirect(`/app/p/${result.projectId}`);
 }

@@ -113,6 +113,27 @@
 **Reason:** Shared-layout pill sliding, `AnimatePresence` modal transitions, and telemetry animation stages require interruptible spring and exit transitions that CSS alone cannot cleanly coordinate.
 **Trade-off:** Adds a client-side animation dependency; mitigated by confining motion primitives to `transform` and `opacity` and honoring `prefers-reduced-motion`.
 
+## ADR-017 — Clerk authentication with Supabase Third-Party Auth
+
+**Status:** Accepted  
+**Decision:** Replace Supabase Auth (`auth.users`, cookie sessions, Supabase GitHub OAuth) with `@clerk/nextjs` (`^7.15.0`) and `@clerk/ui` (`shadcn` theme) wired via Next.js 16 `proxy.ts` (`clerkMiddleware()`), `<ClerkProvider>`, `/login` & `/sign-up` catch-all routes, and Clerk's native Supabase Third-Party Auth integration (`auth.jwt()->>'sub'`). Migrate all `user_id` columns and RPC parameters from `uuid` to `text` in additive migration `0010_clerk_third_party_auth.sql`, and fetch GitHub OAuth tokens via `clerkClient().users.getUserOauthAccessToken(userId, 'github')`.  
+**Reason:** Requested by owner; unifies session management, social OAuth (GitHub/Google/Email), and user lifecycle under Clerk while keeping Supabase PostgreSQL RLS (`public.request_user_id()`) as the data security boundary.  
+**Trade-off:** Requires Clerk API keys (`NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`), configuring Clerk as a Third-Party Auth provider in Supabase Auth settings, and running migration `0010` before authenticated production writes. Existing `payments.user_id` / `projects.user_id` UUID strings remain valid `text` values if preserved or reset in dev.
+
+## ADR-018 — OpenRouter unified model routing (`@openrouter/ai-sdk-provider`)
+
+**Status:** Accepted  
+**Decision:** Install `@openrouter/ai-sdk-provider` and route all structured model generations (`AI_EXTRACT_MODEL`, `AI_COPY_MODEL`, `AI_CHEAP_MODEL`) and embeddings (`AI_EMBED_MODEL`) through OpenRouter with automatic per-tier fallback chains (`extraBody.models`) and real token + USD cost telemetry recorded in `scan_events`. Preserve backwards-compatible fallback if legacy `AI_PROVIDER_API_KEY` is configured.  
+**Reason:** Avoids upstream provider single points of failure, unlocks per-call OpenRouter cost tracking for gross-margin measurement (`docs/15-COST-MODEL.md`), and pairs frontier synthesis (`anthropic/claude-3.7-sonnet`) with low-cost batch scoring (`google/gemini-2.5-flash`).  
+**Trade-off:** Adds `@openrouter/ai-sdk-provider` to `package.json` and requires `OPENROUTER_API_KEY` in runtime environments.
+
+## ADR-019 — Agent Reach bridge sidecar with serverless Vercel fallback
+
+**Status:** Accepted  
+**Decision:** Build an optional read-only Python FastAPI bridge (`services/agent-reach-bridge/`) wrapping `Panniantong/Agent-Reach`, paired with `lib/clients/agent-reach.ts` (`server-only`) and automatic multi-tier fallbacks (`Firecrawl -> Agent Reach -> Jina Reader` for web pages; `Agent Reach + HN Algolia + Serper.dev + Reddit public JSON` for live pain radar).  
+**Reason:** Agent Reach requires a persistent Python CLI environment (`xreach`, `rdt-cli`, `agent-reach doctor`) unsuitable for Vercel Edge/Serverless functions. Separating it into an optional Bearer-authenticated sidecar unlocks richer X/Reddit/web scraping when hosted while guaranteeing zero errors when `AGENT_REACH_BRIDGE_URL` is unset on Vercel previews.  
+**Trade-off:** Self-hosted deployment of `services/agent-reach-bridge/` is required to unlock cookie-backed X search beyond serverless HN Algolia, Reddit public `.json`, Jina Reader, and optional Serper/Firecrawl APIs.
+
 ## Future decision backlog
 
 - Replace OAuth app with a GitHub App for short-lived installation tokens.

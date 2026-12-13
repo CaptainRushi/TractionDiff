@@ -4,23 +4,25 @@ import { ProjectWorkspaceClient } from '@/components/workspace/ProjectWorkspaceC
 import { readReport } from '@/lib/blocks/read';
 import { buildCheckoutUrl } from '@/lib/clients/payments';
 import { buildTwelveBlocksFromV01 } from '@/lib/design/v2-adapter';
-import { hasValidationPass } from '@/lib/entitlements/check';
+import { hasValidationPass, isPaymentBypassed } from '@/lib/entitlements/check';
+import { readUnlockedLegacyRows } from '@/lib/supabase/admin';
 import { redactCopy, redactGuardrails, redactRadar } from '@/lib/entitlements/redact';
 import { radarWindowStart } from '@/lib/radar/recency';
+import { getAuthUser } from '@/lib/auth/session';
 import { createClient } from '@/lib/supabase/server';
 import { ReportWorkspace } from './_components/report-workspace';
+
+// Authenticated report workspace reads params, Clerk session, and Supabase rows.
+export const instant = false;
 
 export default async function ProjectPage({
   params,
 }: {
   params: Promise<{ projectId: string }>;
 }) {
-  const { projectId } = await params;
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const [{ projectId }, user] = await Promise.all([params, getAuthUser()]);
   if (!user) redirect('/login');
+  const supabase = await createClient();
 
   // RLS scopes this query to the signed-in owner.
   const { data: project } = await supabase
@@ -73,29 +75,36 @@ export default async function ProjectPage({
   }
 
   const paid = await hasValidationPass(supabase, projectId);
+  const useBypass = paid && isPaymentBypassed() && Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY);
 
-  const [{ data: features }, { data: audits }, { data: guardrails }, { data: radarRows }] =
-    await Promise.all([
-      supabase
-        .from('project_features')
-        .select('*')
-        .eq('project_id', projectId)
-        .order('confidence', { ascending: false }),
-      supabase
-        .from('copy_audits')
-        .select('*')
-        .eq('project_id', projectId)
-        .order('created_at', { ascending: false })
-        .limit(1),
-      supabase.from('channel_guardrails').select('*').eq('project_id', projectId).maybeSingle(),
-      supabase
-        .from('radar_signals')
-        .select('*')
-        .eq('project_id', projectId)
-        .gte('published_at', radarWindowStart())
-        .order('pain_intent_score', { ascending: false })
-        .limit(50),
-    ]);
+  const [{ data: features }, unlockedLegacy] = await Promise.all([
+    supabase
+      .from('project_features')
+      .select('*')
+      .eq('project_id', projectId)
+      .order('confidence', { ascending: false }),
+    useBypass
+      ? readUnlockedLegacyRows(projectId, radarWindowStart())
+      : Promise.all([
+          supabase
+            .from('copy_audits')
+            .select('*')
+            .eq('project_id', projectId)
+            .order('created_at', { ascending: false })
+            .limit(1),
+          supabase.from('channel_guardrails').select('*').eq('project_id', projectId).maybeSingle(),
+          supabase
+            .from('radar_signals')
+            .select('*')
+            .eq('project_id', projectId)
+            .gte('published_at', radarWindowStart())
+            .order('pain_intent_score', { ascending: false })
+            .limit(50),
+        ]).then(([audits, guardrails, radarRows]) => ({ audits, guardrails, radarRows })),
+  ]);
+  const audits = unlockedLegacy.audits.data;
+  const guardrails = unlockedLegacy.guardrails.data;
+  const radarRows = unlockedLegacy.radarRows.data;
 
   const audit = audits?.[0] ?? null;
   const copyView = redactCopy(audit, paid);

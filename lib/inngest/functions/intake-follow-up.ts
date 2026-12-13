@@ -12,7 +12,7 @@ export const intakeFollowUp = inngest.createFunction({
   id: 'intake-follow-up', triggers: [{ event: 'tractiondiff/intake.follow-up' }],
   concurrency: [{ key: 'event.data.projectId', limit: 1 }], retries: 1,
 }, async ({ event, step }) => {
-  const { projectId, userId, revision } = z.object({ projectId: z.uuid(), userId: z.uuid(), revision: z.string() }).parse(event.data);
+  const { projectId, userId, revision } = z.object({ projectId: z.uuid(), userId: z.string().min(1), revision: z.string() }).parse(event.data);
   return step.run('generate-questions', async () => {
     const admin = createAdminClient();
     const { data, error } = await admin.from('project_intake_answers').select('*')

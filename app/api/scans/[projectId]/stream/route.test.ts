@@ -2,8 +2,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { GET } from './route';
 
 const mock = vi.hoisted(() => ({ user: true, project: true, status: 'ready', gt: vi.fn(), from: vi.fn() }));
+vi.mock('@/lib/auth/session', () => ({ getAuthUserId: async () => (mock.user ? 'user_owner' : null) }));
 vi.mock('@/lib/supabase/server', () => ({ createClient: async () => ({
-  auth: { getUser: async () => ({ data: { user: mock.user ? { id: 'owner' } : null } }) },
   from: (table: string) => {
     mock.from(table);
     const builder = {

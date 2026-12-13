@@ -123,6 +123,20 @@ describe('verifyWebhook (stripe)', () => {
     const timestamp = Math.floor(Date.now() / 1000) - 60 * 60;
     expect(verifyWebhook(stripeBody, sign(timestamp))).toBeNull();
   });
+
+  it('supports Clerk user IDs containing underscores in client_reference_id', () => {
+    vi.stubEnv('PAYMENT_PROVIDER', 'stripe');
+    vi.stubEnv('PAYMENT_WEBHOOK_SECRET', SECRET);
+    const clerkUserId = 'user_2abcXYZ123';
+    const body = stripeBody.replace(`${USER_ID}_${PROJECT_ID}`, `${clerkUserId}_${PROJECT_ID}`);
+    const timestamp = Math.floor(Date.now() / 1000);
+    const sig = `t=${timestamp},v1=${createHmac('sha256', SECRET).update(`${timestamp}.${body}`).digest('hex')}`;
+    expect(verifyWebhook(body, sig)).toMatchObject({
+      provider: 'stripe',
+      userId: clerkUserId,
+      projectId: PROJECT_ID,
+    });
+  });
 });
 
 describe('buildCheckoutUrl', () => {

@@ -1,12 +1,13 @@
 import { z } from 'zod';
+import { getAuthUserId } from '@/lib/auth/session';
 import { createClient } from '@/lib/supabase/server';
 
 export const maxDuration = 30;
 
 export async function GET(request: Request, { params }: { params: Promise<{ projectId: string }> }) {
+  const userId = await getAuthUserId();
+  if (!userId) return Response.json({ error: 'Sign in required' }, { status: 401 });
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return Response.json({ error: 'Sign in required' }, { status: 401 });
   const parsed = z.string().uuid().safeParse((await params).projectId);
   if (!parsed.success) return Response.json({ error: 'Invalid project' }, { status: 400 });
   const projectId = parsed.data;

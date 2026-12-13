@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { isAiConfigured } from '@/lib/ai/models';
 import { inngest } from '@/lib/inngest/client';
 import { IntakeSchema } from '@/lib/intake/questions';
 import type { Database } from '@/lib/supabase/types';
@@ -19,8 +20,7 @@ const ReservationError = z.enum(['ALREADY_HAVE_PROJECT', 'RATE_LIMITED', 'SOURCE
 export async function createScan(supabase: SupabaseClient<Database>, userId: string, input: z.infer<typeof CreateScanSchema>) {
   if (!input.projectId && !input.liveUrl && !input.githubRepo) return { error: 'SOURCE_REQUIRED' } as const;
   if (input.liveUrl && !(await isPublicHttpUrl(input.liveUrl))) return { error: 'INVALID_URL' } as const;
-  const canRunWorker = process.env.SUPABASE_SERVICE_ROLE_KEY && process.env.AI_PROVIDER_API_KEY
-    && process.env.AI_EXTRACT_MODEL && process.env.AI_COPY_MODEL && process.env.AI_CHEAP_MODEL
+  const canRunWorker = process.env.SUPABASE_SERVICE_ROLE_KEY && isAiConfigured()
     && (process.env.INNGEST_DEV === '1' || (process.env.INNGEST_EVENT_KEY && process.env.INNGEST_SIGNING_KEY));
   if (!canRunWorker) return { error: 'BACKEND_UNAVAILABLE' } as const;
   const { data: reservation, error } = await supabase.rpc('reserve_project_scan', {

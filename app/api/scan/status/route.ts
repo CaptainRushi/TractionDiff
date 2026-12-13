@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { getAuthUserId } from '@/lib/auth/session';
 import { createClient } from '@/lib/supabase/server';
 import type { NextRequest } from 'next/server';
 
@@ -11,11 +12,9 @@ export async function GET(request: NextRequest) {
     return Response.json({ error: 'INVALID_PROJECT' }, { status: 400 });
   }
 
+  const userId = await getAuthUserId();
+  if (!userId) return Response.json({ error: 'UNAUTHENTICATED' }, { status: 401 });
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return Response.json({ error: 'UNAUTHENTICATED' }, { status: 401 });
 
   // RLS scopes this to the signed-in user.
   const { data: project, error } = await supabase

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { ToolCategorySchema, ToolSchema } from '@/lib/ai/schemas';
+import { getAuthUserId } from '@/lib/auth/session';
 import { LIMITS } from '@/lib/config/limits';
 import { createClient } from '@/lib/supabase/server';
 import { resolveToolIcon } from '@/lib/config/icon-resolver';
@@ -13,9 +14,9 @@ const Input = z.object({
 });
 
 export async function GET(request: Request) {
+  const userId = await getAuthUserId();
+  if (!userId) return Response.json({ error: 'Sign in required' }, { status: 401 });
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return Response.json({ error: 'Sign in required' }, { status: 401 });
   const parsed = Input.safeParse(Object.fromEntries(new URL(request.url).searchParams));
   if (!parsed.success) return Response.json({ error: 'Invalid tool filters' }, { status: 400 });
   const input = parsed.data;

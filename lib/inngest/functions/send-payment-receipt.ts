@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { getUserEmailById } from '@/lib/auth/session';
 import { captureServerEvent } from '@/lib/clients/posthog';
 import { receiptEmail, sendEmail } from '@/lib/clients/resend';
 import { inngest } from '@/lib/inngest/client';
@@ -9,7 +10,7 @@ export const sendPaymentReceipt = inngest.createFunction({
   idempotency: 'event.data.providerEventId',
   retries: 2,
 }, async ({ event, step }) => {
-  const input = z.object({ projectId: z.uuid(), userId: z.uuid(), providerEventId: z.string().min(1) }).parse(event.data);
+  const input = z.object({ projectId: z.uuid(), userId: z.string().min(1), providerEventId: z.string().min(1) }).parse(event.data);
   return step.run('send-receipt', async () => {
     const admin = createAdminClient();
     const { data: payment, error } = await admin.from('payments').select('provider,amount_cents,currency')
@@ -17,8 +18,7 @@ export const sendPaymentReceipt = inngest.createFunction({
       .eq('user_id', input.userId).eq('product_key', 'validation_pass').maybeSingle();
     if (error) throw error;
     if (!payment) return { sent: false };
-    const { data } = await admin.auth.admin.getUserById(input.userId);
-    const email = data.user?.email;
+    const email = await getUserEmailById(input.userId);
     const sent = email ? await sendEmail({
       to: email, ...receiptEmail({
         projectUrl: new URL('/app/p/' + input.projectId, process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000').href,
