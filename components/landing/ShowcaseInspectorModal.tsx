@@ -56,7 +56,7 @@ export function ShowcaseInspectorModal({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={`${card.appName} 12-block sample audit inspector`}
+      aria-label={`${card.blockTitle} sample audit inspector`}
       className="fixed inset-0 z-50 flex items-center justify-center bg-[#141414]/35 backdrop-blur-xs p-3 sm:p-6"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
@@ -78,7 +78,7 @@ export function ShowcaseInspectorModal({
               <span className="rounded-full bg-[#4040400F] px-2.5 py-0.5 type-caption font-semibold text-[#707070]">
                 Sample
               </span>
-              <h3 className="type-h4 truncate text-[#141414]">{card.appName}</h3>
+              <h3 className="type-h4 truncate text-[#141414]">{card.blockTitle}</h3>
               <span className="hidden sm:inline type-caption text-[#707070]">
                 {card.category} · {card.score}/100
               </span>
@@ -175,7 +175,7 @@ export function ShowcaseInspectorModal({
                 <span className="type-caption uppercase tracking-[0.06em] text-[#ADADAD]">
                   Sample Metadata
                 </span>
-                <h4 className="type-h4 mt-1.5 text-[#141414]">{card.appName}</h4>
+                <h4 className="type-h4 mt-1.5 text-[#141414]">Sample findings</h4>
                 <p className="type-body-sm mt-1 text-[#707070]">{card.summary}</p>
               </div>
 

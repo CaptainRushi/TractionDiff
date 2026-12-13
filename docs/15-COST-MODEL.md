@@ -98,9 +98,9 @@ Do not advertise a 95%+ gross margin until at least 100 real audits establish th
 ## OpenRouter routing & telemetry (`@openrouter/ai-sdk-provider`)
 
 All LLM calls route through OpenRouter with automatic upstream fallback chains:
-- `AI_EXTRACT_MODEL` (default `anthropic/claude-3.7-sonnet`, fallback `openai/gpt-4o`) — architectural X-ray & 100-pt audit.
-- `AI_COPY_MODEL` (default `anthropic/claude-3.7-sonnet`, fallback `openai/gpt-4o`) — copy diff, competitor matrix, sample posts, peer replies.
-- `AI_CHEAP_MODEL` (default `google/gemini-2.5-flash`, fallback `openai/gpt-4o-mini`) — 40-hit radar intent scoring, competitor filtering, adaptive intake.
+- `AI_EXTRACT_MODEL` defaults to `openai/gpt-4.1-mini` for the X-ray, audit, competitor matrix, and strategy.
+- `AI_COPY_MODEL` defaults to `anthropic/claude-sonnet-4.6` for the copy blocks and buyer reply drafts.
+- `AI_CHEAP_MODEL` defaults to `openai/gpt-4o-mini` for radar research and scoring, tool recommendations, and calls downgraded by the scan's soft cost trigger.
 - `AI_EMBED_MODEL` (default `openai/text-embedding-3-small`) — `tools_catalog` vector matching.
 
 `lib/clients/ai.ts` records `input_tokens`, `output_tokens`, `total_tokens`, and OpenRouter-reported `cost_usd` (`providerMetadata.openrouter.usage.cost`) into `scan_events.detail` with zero prompt/source text logged.

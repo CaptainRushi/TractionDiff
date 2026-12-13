@@ -1,42 +1,24 @@
 'use client';
 
-import { motion, useReducedMotion } from 'framer-motion';
 import { Search } from 'lucide-react';
-import { MOBBIN_EASE } from '@/lib/design/tokens';
 import { cn } from '@/lib/utils';
 
 export const GALLERY_SEGMENTS = [
-  'All 12 Blocks',
-  '100-Pt Audit',
-  'Competitors',
-  'Copy Diff',
-  'Live Buyers',
-  'Tools & Posts',
+  'All 12 Blocks', '100-Pt Audit', 'Competitors', 'Copy Diff', 'Live Buyers', 'Tools & Posts',
 ] as const;
 
 export const GALLERY_CATEGORIES = [
-  'All SaaS',
-  'AI DevTools',
-  'Micro-SaaS',
-  'B2B SaaS',
-  'Creator Tools',
-  'Developer APIs',
-  'Marketplace',
+  'All SaaS', 'AI DevTools', 'Micro-SaaS', 'B2B SaaS', 'Creator Tools', 'Developer APIs', 'Marketplace',
 ] as const;
 
 export type GallerySegment = (typeof GALLERY_SEGMENTS)[number];
 export type GalleryCategory = (typeof GALLERY_CATEGORIES)[number];
 export type GallerySort = 'intent' | 'score';
 
+const field = 'h-11 w-full min-w-0 cursor-pointer rounded-full border border-[#141414]/10 bg-white px-3 text-sm text-[#141414]';
+
 export function GalleryToolbar({
-  segment,
-  onSegmentChange,
-  category,
-  onCategoryChange,
-  search,
-  onSearchChange,
-  sort,
-  onSortChange,
+  segment, onSegmentChange, category, onCategoryChange, search, onSearchChange, sort, onSortChange,
 }: {
   segment: GallerySegment;
   onSegmentChange: (value: GallerySegment) => void;
@@ -47,100 +29,37 @@ export function GalleryToolbar({
   sort: GallerySort;
   onSortChange: (value: GallerySort) => void;
 }) {
-  const shouldReduceMotion = useReducedMotion();
-
   return (
-    <div id="audits" className="scroll-mt-24">
-      {/* Tier 1: Centered Segmented Pill Control */}
-      <div className="mx-auto flex max-w-[1728px] justify-center px-5">
-        <div
-          role="tablist"
-          aria-label="Report block categories"
-          className="inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-full bg-[#4040400F] p-1"
-        >
-          {GALLERY_SEGMENTS.map((item) => {
-            const active = segment === item;
-            return (
-              <button
-                key={item}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => onSegmentChange(item)}
-                className={cn(
-                  'relative h-9 shrink-0 rounded-full px-4 type-caption font-semibold transition-colors duration-150 cursor-pointer',
-                  active ? 'text-[#FFFFFF]' : 'text-[#707070] hover:text-[#141414]',
-                )}
-              >
-                {active ? (
-                  <motion.span
-                    layoutId="mobbin-segment"
-                    transition={
-                      shouldReduceMotion
-                        ? { duration: 0.01 }
-                        : { duration: 0.25, ease: MOBBIN_EASE }
-                    }
-                    className="absolute inset-0 rounded-full bg-[#141414]"
-                  />
-                ) : null}
-                <span className="relative z-10">{item}</span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Tier 2: Sticky Horizontal Category Strip */}
-      <div className="sticky top-[80px] z-30 mt-5 bg-[#FFFFFFF5] backdrop-blur-md py-3 shadow-[inset_0_-1px_0_0_rgba(20,20,20,0.06)]">
-        <div className="mx-auto flex max-w-[1728px] flex-wrap items-center justify-between gap-3 px-5">
-          <div className="flex flex-1 items-center gap-2 overflow-x-auto py-0.5">
-            {GALLERY_CATEGORIES.map((item) => {
-              const active = category === item;
-              return (
-                <button
-                  key={item}
-                  type="button"
-                  onClick={() => onCategoryChange(item)}
-                  className={cn(
-                    'h-9 shrink-0 rounded-full px-3.5 type-caption font-semibold transition duration-150 cursor-pointer',
-                    active
-                      ? 'bg-[#141414] text-[#FFFFFF]'
-                      : 'bg-[#4040400F] text-[#141414] hover:bg-[#141414]/10',
-                  )}
-                >
-                  {item}
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="flex items-center gap-2 shrink-0">
-            <div className="relative flex items-center">
-              <Search
-                className="pointer-events-none absolute left-3 size-3.5 text-[#707070]"
-                aria-hidden="true"
-              />
-              <label htmlFor="gallery-search" className="sr-only">
-                Search sample audits
-              </label>
-              <input
-                id="gallery-search"
-                type="search"
-                value={search}
-                onChange={(e) => onSearchChange(e.target.value)}
-                placeholder="Search sample audits"
-                className="h-9 w-48 sm:w-56 rounded-full bg-[#4040400F] pl-8 pr-3 type-body-sm text-[#141414] placeholder:text-[#707070] focus:bg-[#FFFFFF] focus:shadow-[inset_0_0_0_1.5px_#141414] focus:outline-none transition duration-150"
-              />
-            </div>
-
-            <button
-              type="button"
-              onClick={() => onSortChange(sort === 'intent' ? 'score' : 'intent')}
-              className="h-9 rounded-full bg-[#4040400F] px-3.5 type-caption font-semibold text-[#141414] hover:bg-[#141414]/10 transition duration-150 cursor-pointer"
-            >
-              {sort === 'intent' ? 'Sort: Highest Intent' : 'Sort: Lowest Score'}
+    <div id="audits" className="mx-auto max-w-[1280px] scroll-mt-24 px-5 pt-10 sm:px-8 sm:pt-14">
+      <h2 className="type-h2 text-[#141414]">Explore sample reports</h2>
+      <div className="mt-6 grid gap-3 rounded-[24px] border border-[#141414]/10 bg-[#f5f5f5] p-3 sm:p-4">
+        <div role="group" aria-label="Report sections" className="flex gap-1 overflow-x-auto">
+          {GALLERY_SEGMENTS.map((item) => (
+            <button key={item} type="button" aria-pressed={segment === item} onClick={() => onSegmentChange(item)}
+              className={cn('min-h-11 shrink-0 cursor-pointer rounded-full px-3.5 text-sm font-medium transition-colors', segment === item ? 'bg-[#141414] text-white' : 'text-[#666] hover:bg-white hover:text-[#141414]')}>
+              {item}
             </button>
-          </div>
+          ))}
+        </div>
+        <div className="grid grid-cols-2 gap-2 md:grid-cols-[minmax(0,1fr)_12rem_12rem]">
+          <label className="relative col-span-2 flex items-center md:col-span-1">
+            <span className="sr-only">Search sample reports</span>
+            <Search className="pointer-events-none absolute left-3 size-4 text-[#666]" aria-hidden="true" />
+            <input type="search" value={search} onChange={(event) => onSearchChange(event.target.value)} placeholder="Search sample reports" className={cn(field, 'cursor-text pl-9')} />
+          </label>
+          <label className="min-w-0">
+            <span className="sr-only">SaaS category</span>
+            <select value={category} onChange={(event) => onCategoryChange(event.target.value as GalleryCategory)} className={field}>
+              {GALLERY_CATEGORIES.map((item) => <option key={item}>{item}</option>)}
+            </select>
+          </label>
+          <label className="min-w-0">
+            <span className="sr-only">Sort sample reports</span>
+            <select value={sort} onChange={(event) => onSortChange(event.target.value as GallerySort)} className={field}>
+              <option value="intent">Highest intent</option>
+              <option value="score">Lowest score</option>
+            </select>
+          </label>
         </div>
       </div>
     </div>

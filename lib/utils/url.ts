@@ -24,26 +24,18 @@ export function isPrivateAddress(address: string): boolean {
   }
   if (version === 6) {
     const lower = address.toLowerCase();
-    if (lower === '::' || lower === '::1') return true;
-    if (/^fe[89ab]/.test(lower)) return true; // link-local
-    if (/^f[cd]/.test(lower)) return true; // unique local
-    if (/^ff/.test(lower)) return true; // multicast
-    if (/^2001:db8:/.test(lower)) return true; // documentation
-
-    const embedded = lower.match(/(\d+\.\d+\.\d+\.\d+)$/);
-    if (embedded) return isPrivateAddress(embedded[1]);
-
+    // Global unicast only. 6to4 also has to carry a public IPv4 destination.
+    if (!/^[23][\da-f]{3}:/.test(lower) || lower.startsWith('3fff:')) return true;
     if (lower.startsWith('2002:')) {
-      // 6to4 embeds the IPv4 address in the next two hextets.
-      const [, first = '', second = ''] = lower.split(':');
-      if (/^[0-9a-f]{1,4}$/.test(first) && /^[0-9a-f]{1,4}$/.test(second)) {
-        const a = parseInt(first, 16);
-        const b = parseInt(second, 16);
-        return isPrivateAddress(`${a >> 8}.${a & 255}.${b >> 8}.${b & 255}`);
-      }
-      return true;
+      const [, first, second] = lower.split(':');
+      if (!first || !second) return true;
+      const a = Number.parseInt(first, 16);
+      const b = Number.parseInt(second, 16);
+      return isPrivateAddress(`${a >> 8}.${a & 255}.${b >> 8}.${b & 255}`);
     }
-    return false;
+    if (!lower.startsWith('2001:')) return false;
+    const second = Number.parseInt(lower.split(':')[1] || '0', 16);
+    return second <= 0x1ff || second === 0xdb8;
   }
   return true;
 }

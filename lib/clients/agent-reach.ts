@@ -84,6 +84,7 @@ async function callBridge<SCHEMA extends z.ZodType>(args: {
       method: args.method ?? 'POST',
       headers,
       body: args.body ? JSON.stringify(args.body) : undefined,
+      redirect: 'error',
       signal: AbortSignal.timeout(BRIDGE_TIMEOUT_MS),
     });
     if (!response.ok) return null;
@@ -186,6 +187,27 @@ export async function readWebPage(url: string): Promise<string | null> {
     schema: BridgeWebResponseSchema,
   });
   return data ? truncate(redactSecrets(data.markdown), LIMITS.MAX_WEB_PAGE_CHARS) : null;
+}
+
+const RedditListing = z.object({ data: z.object({ children: z.array(z.object({
+  data: z.object({ title: z.string().optional(), selftext: z.string().optional(), body: z.string().optional() }),
+})) }) });
+
+export async function readPublicRedditThread(raw: string) {
+  const url = new URL(raw);
+  const thread = url.pathname.match(/^\/r\/([A-Za-z0-9_]+)\/comments\/([a-z0-9]+)(?:\/|$)/i);
+  if (!['reddit.com', 'www.reddit.com'].includes(url.hostname) || !thread) throw new Error('Reddit thread required');
+  const canonical = `https://www.reddit.com/r/${thread[1]}/comments/${thread[2]}`;
+  const bridge = await readRedditThread(canonical);
+  if (bridge) return truncate([bridge.title, bridge.body, ...bridge.topComments].join('\n\n'), LIMITS.MAX_AGENT_PAGE_CHARS);
+  const response = await fetch(canonical + '.json?limit=5&sort=top&raw_json=1', {
+    redirect: 'error', signal: AbortSignal.timeout(8_000), headers: { 'User-Agent': 'TractionDiff/1.0 public thread reader' },
+  });
+  if (!response.ok) throw new Error('Public Reddit thread unavailable');
+  const body = z.tuple([RedditListing, RedditListing]).parse(await response.json());
+  const lines = [...body[0].data.children.slice(0, 1), ...body[1].data.children.slice(0, 5)]
+    .flatMap(({ data }) => [data.title, data.selftext, data.body].filter(Boolean));
+  return truncate(redactSecrets(lines.join('\n\n')), LIMITS.MAX_AGENT_PAGE_CHARS);
 }
 
 export async function checkHealth(): Promise<{ ok: boolean; channels: Record<string, string> }> {

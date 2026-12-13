@@ -3,7 +3,7 @@ import { MODELS } from '@/lib/ai/models';
 import { runStructured } from '@/lib/ai/run';
 import {
   BLOCK_SCHEMAS, Block01XRaySchema, Block04GapsDiffSchema, Block12CompetitorMatrixSchema,
-  type AnimationTypeSchema, type BlockKey,
+  type AgentName, type AnimationTypeSchema, type BlockKey,
 } from '@/lib/ai/schemas';
 import { BLOCKS } from '@/lib/blocks/catalog';
 import { BLOCK_SYSTEM, buildBlockPrompt } from '@/lib/blocks/prompts';
@@ -11,10 +11,11 @@ import { validateBlock } from '@/lib/blocks/validate';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { recommendTools } from '@/lib/tools/catalog-engine';
 
-export async function emitTelemetry(projectId: string, phase: string, animation: z.infer<typeof AnimationTypeSchema>, message: string, progress: number, artifact?: string, block?: BlockKey) {
+export async function emitTelemetry(projectId: string, phase: string, animation: z.infer<typeof AnimationTypeSchema>, message: string, progress: number, artifact?: string, block?: BlockKey, agent?: { name: AgentName; tool?: string }) {
   const { error } = await createAdminClient().from('scan_telemetry').insert({
     project_id: projectId, phase_code: phase, animation_type: animation, message,
     active_artifact: artifact ?? null, progress_pct: progress, unlocked_block_key: block ?? null,
+    agent_name: agent?.name ?? null, tool_name: agent?.tool ?? null,
   });
   if (error) throw error;
 }
@@ -30,6 +31,8 @@ export const SavedContextSchema = z.object({
   detected_stack: Block01XRaySchema.shape.detected_stack.default([]),
   competitors: z.array(z.object({ domain: z.string(), website_url: z.string(), evidence: z.array(z.object({ url: z.string() })) })).default([]),
   source_excerpts: z.string().default(''),
+  repo_artifacts: z.array(z.object({ path: z.string(), content: z.string() })).default([]),
+  repo_manifest: z.array(z.string()).default([]),
 });
 export type SavedContext = z.input<typeof SavedContextSchema>;
 

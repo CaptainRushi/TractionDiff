@@ -38,7 +38,7 @@ describe('OpenRouter model tiers and fallbacks', () => {
     expect(MODELS.cheap()).toBe('openai/gpt-4o-mini');
     expect(getFallbackModels('anthropic/claude-3.7-sonnet')).toEqual([
       'anthropic/claude-3.7-sonnet',
-      'openai/gpt-4o',
+      DEFAULT_COPY_MODEL,
     ]);
     expect(getFallbackModels('google/gemini-2.5-flash')).toEqual([
       'google/gemini-2.5-flash',
@@ -46,7 +46,7 @@ describe('OpenRouter model tiers and fallbacks', () => {
     ]);
     expect(getFallbackModels('openai/gpt-4o')).toEqual([
       'openai/gpt-4o',
-      'anthropic/claude-3.7-sonnet',
+      DEFAULT_EXTRACT_MODEL,
     ]);
     expect(getFallbackModels('openrouter/free')).toEqual(['openrouter/free']);
   });
@@ -66,7 +66,7 @@ describe('OpenRouter model tiers and fallbacks', () => {
     vi.stubEnv('OPENROUTER_API_KEY', '');
     vi.stubEnv('AI_PROVIDER_API_KEY', 'sk-ant-legacy');
 
-    expect(languageModel(DEFAULT_EXTRACT_MODEL).modelId).toBe('claude-3-7-sonnet-latest');
+    expect(languageModel(DEFAULT_EXTRACT_MODEL).modelId).toBe('claude-sonnet-4-6');
     expect(languageModel('anthropic/claude-3-5-haiku-latest').modelId).toBe(
       'claude-3-5-haiku-latest',
     );

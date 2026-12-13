@@ -149,3 +149,14 @@
 **Decision:** Adopt the measured Mobbin light monochrome design system (`#FFFFFF` canvas, `#141414` charcoal ink/actions, `#707070` secondary copy, `#ADADAD` metadata, `#4040400F` tonal surfaces, `1px` inset hairline rings, zero drop shadows) across all routes, install `framer-motion` for `0.15s–0.5s` `cubic-bezier(0, 0, 0.2, 1)` layout/state transitions with `useReducedMotion()`, and map a geometric sans fallback stack (`Plus Jakarta Sans`) to `--font-saans` until local `saans` `.woff2` files are supplied.  
 **Reason:** Replaces dark-mode-first v0.1 styling with the v2 Mobbin-measured light editorial UI specification across all 12 intelligence blocks and supporting pages.  
 **Trade-off:** Adds `framer-motion` as a runtime dependency and bridges v0.1 Supabase data through a typed adapter (`lib/design/v2-adapter.ts`) for v2 blocks whose API endpoints are not yet provisioned.
+## ADR-020 — Specialized agents run in durable Inngest waves
+
+**Status** Accepted on 2026-12-13.
+
+**Decision** Collect product evidence before starting six specialized agents. Inngest checkpoints each agent in dependency order. The evaluator saves the first two free blocks. The competitor and tools critic run in parallel, followed by the strategist and scraper. The copywriter uses their findings. The existing report RPC persists and normalizes approved blocks, and existing RLS governs access.
+
+**Providers** Reuse the existing `@openrouter/ai-sdk-provider` dependency and Agent Reach bridge. Split tool-driven discovery from tool-free structured synthesis. Verify evidence references before saving and permit one synthesis repair. Default to currently listed OpenRouter models with tool calling and structured output. [OpenRouter provider](https://github.com/OpenRouterTeam/ai-sdk-provider)
+
+**Limits** The collector reserves two repository reads for the evaluator and up to three site reads for competitor research, within the 15-file and five-page scan caps. Agents share the per-platform search allowances across waves. OpenRouter usage is measured per model step. Completed wave costs and the running agent's own costs inform the $0.45 downgrade trigger. Parallel calls already in flight may finish. Store sanitized execution metadata for owners and surface active agents through the existing report stream.
+
+**Migration** Apply `0012_ai_agents_orchestration.sql` after `0011_dev_regeneration_atomic.sql`. New RLS uses the existing Clerk-compatible JWT subject helper.

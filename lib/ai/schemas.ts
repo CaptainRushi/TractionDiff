@@ -304,9 +304,35 @@ export const BLOCK_SCHEMAS = {
 } as const;
 export const BlockKeySchema = z.enum(Object.keys(BLOCK_SCHEMAS) as [keyof typeof BLOCK_SCHEMAS, ...(keyof typeof BLOCK_SCHEMAS)[]]);
 export type BlockKey = z.infer<typeof BlockKeySchema>;
+export const AgentNameSchema = z.enum(['evaluator_agent', 'competitor_agent', 'strategist_agent', 'scraper_agent', 'copywriter_agent', 'tools_critic_agent']);
+export type AgentName = z.infer<typeof AgentNameSchema>;
+export const AgentToolTraceSchema = z.object({
+  tool: z.string(), target_summary: z.string(), status: z.enum(['ok', 'failed', 'limited']),
+  duration_ms: z.number().int().nonnegative(),
+});
+export const EvaluatorOutputSchema = z.object({
+  block_01_xray: Block01XRaySchema, block_02_audit_100: Block02Audit100Schema,
+  channel_guardrails: GuardrailSchema.nullable(),
+});
+export const CompetitorOutputSchema = z.object({ block_12_competitor_matrix: Block12CompetitorMatrixSchema });
+export const StrategistOutputSchema = z.object({
+  block_03_feature_triage: Block03FeatureTriageSchema, block_05_strategy: Block05StrategySchema,
+  block_06_growth_retention: Block06GrowthRetentionSchema, block_11_ai_playbook: Block11AiPlaybookSchema,
+});
+export const ScraperOutputSchema = z.object({
+  block_09_radar_communities: Block09RadarCommunitiesSchema, intent: IntentScoresSchema,
+});
+export const CopywriterOutputSchema = z.object({
+  block_04_gaps_diff: Block04GapsDiffSchema, block_07_ads_cold_dm: Block07AdsColdDmSchema,
+  block_08_sample_posts: Block08SamplePostsSchema,
+});
+export const ToolsCriticOutputSchema = z.object({
+  rankings: z.array(z.object({ slug: ToolSchema.shape.slug, reason: Text })).max(LIMITS.MAX_TOOL_MATCHES),
+});
 export const AnimationTypeSchema = z.enum(['intake_sync', 'radar_sweep', 'code_beam', 'shield_pulse', 'competitor_diff', 'diff_morph', 'tool_orbit', 'block_unlock', 'complete', 'warning']);
 export const TelemetrySchema = z.object({
   id: z.number().int(), phase_code: z.string(), animation_type: AnimationTypeSchema,
   message: z.string(), active_artifact: z.string().nullable(), progress_pct: z.number().min(0).max(100),
   unlocked_block_key: BlockKeySchema.nullable(),
+  agent_name: AgentNameSchema.nullish(), tool_name: z.string().nullish(),
 });
