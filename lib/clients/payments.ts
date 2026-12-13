@@ -28,7 +28,8 @@ function hmac(secret: string, payload: string): string {
   return createHmac('sha256', secret).update(payload).digest('hex');
 }
 
-const IdSchema = z.string().uuid();
+const ProjectIdSchema = z.string().uuid();
+const UserIdSchema = z.string().trim().min(1).max(128).refine((value) => !value.includes(' '), 'INVALID_USER_ID');
 
 const LemonSchema = z.object({
   meta: z.object({
@@ -71,8 +72,8 @@ function parseLemon(rawBody: string): PaymentEvent | null {
   if (data.attributes.status !== 'paid') return null;
   if (String(data.attributes.first_order_item.product_id) !== process.env.PAYMENT_PRODUCT_ID) return null;
 
-  const userId = IdSchema.safeParse(meta.custom_data?.user_id);
-  const projectId = IdSchema.safeParse(meta.custom_data?.project_id);
+  const userId = UserIdSchema.safeParse(meta.custom_data?.user_id);
+  const projectId = ProjectIdSchema.safeParse(meta.custom_data?.project_id);
   if (!userId.success || !projectId.success) return null;
 
   return {
@@ -93,10 +94,12 @@ function parseStripe(rawBody: string): PaymentEvent | null {
   if (!['checkout.session.completed', 'checkout.session.async_payment_succeeded'].includes(parsed.data.type)) return null;
   if (data.object.payment_link !== process.env.PAYMENT_PRODUCT_ID) return null;
 
-  const [account, project, extra] = data.object.client_reference_id.split('_');
-  if (extra !== undefined) return null;
-  const userId = IdSchema.safeParse(account);
-  const projectId = IdSchema.safeParse(project);
+  const separator = data.object.client_reference_id.lastIndexOf('_');
+  if (separator <= 0) return null;
+  const account = data.object.client_reference_id.slice(0, separator);
+  const project = data.object.client_reference_id.slice(separator + 1);
+  const userId = UserIdSchema.safeParse(account);
+  const projectId = ProjectIdSchema.safeParse(project);
   if (!userId.success || !projectId.success) return null;
 
   return {

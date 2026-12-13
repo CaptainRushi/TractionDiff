@@ -2,7 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { BLOCK_SCHEMAS } from '@/lib/ai/schemas';
 import { ReportSnapshotSchema, type BlockView } from './view';
 import { BLOCKS } from './catalog';
-import { hasValidationPass } from '@/lib/entitlements/check';
+import { hasValidationPass, isPaymentBypassed } from '@/lib/entitlements/check';
 import { redactRadar } from '@/lib/entitlements/redact';
 import { LIMITS } from '@/lib/config/limits';
 import type { Database, Json } from '@/lib/supabase/types';
@@ -38,12 +38,20 @@ export async function readReport(supabase: SupabaseClient<Database>, projectId: 
     .select('id,name,live_url,github_repo,scan_status,scan_error,scan_warnings,scan_completed_at').eq('id', projectId).maybeSingle();
   if (error) throw new Error(error.message);
   if (!project) return null;
-  const [paid, metadata, payloads, signals] = await Promise.all([
+  const bypassActive = isPaymentBypassed() && Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY);
+  const [paid, metadata, unlocked] = await Promise.all([
     hasValidationPass(supabase, projectId),
     supabase.from('project_blocks').select('*').eq('project_id', projectId),
-    supabase.from('project_block_payloads').select('block_key,payload').eq('project_id', projectId),
-    supabase.from('radar_signals').select('*').eq('project_id', projectId).order('pain_intent_score', { ascending: false }).limit(LIMITS.MAX_RADAR_SIGNALS_STORED),
+    bypassActive
+      ? import('@/lib/supabase/admin').then(({ readUnlockedReportRows }) =>
+          readUnlockedReportRows(projectId, LIMITS.MAX_RADAR_SIGNALS_STORED),
+        )
+      : Promise.all([
+          supabase.from('project_block_payloads').select('block_key,payload').eq('project_id', projectId),
+          supabase.from('radar_signals').select('*').eq('project_id', projectId).order('pain_intent_score', { ascending: false }).limit(LIMITS.MAX_RADAR_SIGNALS_STORED),
+        ]).then(([payloads, signals]) => ({ payloads, signals })),
   ]);
+  const { payloads, signals } = unlocked;
   for (const result of [metadata, payloads, signals]) if (result.error) throw new Error(result.error.message);
   const recent = (signals.data ?? []).filter((signal) => isWithinDays(signal.published_at, LIMITS.RADAR_WINDOW_DAYS));
   // RLS independently restricts free users to one full proof thread.

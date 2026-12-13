@@ -8,9 +8,40 @@ const HEADER_NAMES = ['strict-transport-security', 'content-security-policy', 'x
 const MAX_HTML_BYTES = 96_000;
 const HOSTED_SUBDOMAINS = ['vercel.app', 'netlify.app', 'pages.dev', 'onrender.com', 'github.io'];
 
+function cleanText(html: string): string {
+  return html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
 function pageEvidence(html: string, url: URL) {
   const title = html.match(/<title[^>]*>([^<]*)<\/title\s*>/i)?.[1]?.trim();
-  const heading = html.match(/<h1[^>]*>([\s\S]*?)<\/h1\s*>/i)?.[1]?.replace(/<[^>]*>/g, ' ').trim();
+  const heading = html.match(/<h1[^>]*>([\s\S]*?)<\/h1\s*>/i)?.[1];
+  const metaDescription =
+    html.match(/<meta[^>]+name=["']description["'][^>]+content=["']([^"']+)["']/i)?.[1]?.trim() ??
+    html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+name=["']description["']/i)?.[1]?.trim() ??
+    html.match(/<meta[^>]+property=["']og:description["'][^>]+content=["']([^"']+)["']/i)?.[1]?.trim();
+  const ogTitle =
+    html.match(/<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']+)["']/i)?.[1]?.trim() ??
+    html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:title["']/i)?.[1]?.trim();
+  const h2s = [...html.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2\s*>/gi)]
+    .map((match) => cleanText(match[1] ?? '').slice(0, 140))
+    .filter(Boolean)
+    .slice(0, 8);
+  const ctaLabels = [
+    ...html.matchAll(/<(?:button|a)\b[^>]*>([\s\S]*?)<\/(?:button|a)\s*>/gi),
+  ]
+    .map((match) => cleanText(match[1] ?? ''))
+    .filter((label) =>
+      label.length >= 2 &&
+      label.length <= 48 &&
+      /\b(start|try|get|book|pricing|sign|demo|free|scan|audit|create|launch)\b/i.test(label),
+    )
+    .slice(0, 8);
+  const pricingSnippets = [
+    ...cleanText(html).matchAll(/(?:^|\s)([^\s]{0,20}\$\d{1,5}(?:[.,]\d{1,2})?(?:\s*\/\s*(?:mo|month|yr|year|one[- ]time))?[^\s]{0,25})/gi),
+  ]
+    .map((match) => match[1].trim())
+    .slice(0, 8);
+
   const links = [...html.matchAll(/<a\s[^>]*?\bhref\s*=\s*["']([^"']+)["']/gi)].flatMap((match) => {
     try {
       const link = new URL(match[1], url);
@@ -18,7 +49,16 @@ function pageEvidence(html: string, url: URL) {
         ? [`${link.origin}${link.pathname}`] : [];
     } catch { return []; }
   });
-  return { title: title?.slice(0, 300) ?? null, heading: heading?.slice(0, 500) ?? null, linked_pages: [...new Set(links)].slice(0, 12) };
+  return {
+    title: title?.slice(0, 300) ?? null,
+    heading: heading ? cleanText(heading).slice(0, 500) : null,
+    metaDescription: metaDescription?.slice(0, 320) ?? null,
+    ogTitle: ogTitle?.slice(0, 240) ?? null,
+    h2s: [...new Set(h2s)],
+    ctaLabels: [...new Set(ctaLabels)],
+    pricingSnippets: [...new Set(pricingSnippets)],
+    linked_pages: [...new Set(links)].slice(0, 12),
+  };
 }
 
 // Pin the validated DNS answer to the connection. Validate every redirect independently.

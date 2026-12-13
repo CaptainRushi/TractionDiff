@@ -7,6 +7,7 @@ import { LIMITS } from '@/lib/config/limits';
 import { hasValidationPass } from '@/lib/entitlements/check';
 import { inngest } from '@/lib/inngest/client';
 import { canTransition, type SignalStatus } from '@/lib/radar/status';
+import { getAuthUserId } from '@/lib/auth/session';
 import { createClient } from '@/lib/supabase/server';
 
 const SetStatusSchema = z.object({
@@ -15,11 +16,9 @@ const SetStatusSchema = z.object({
 });
 
 export async function setSignalStatus(formData: FormData) {
+  const userId = await getAuthUserId();
+  if (!userId) redirect('/login');
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) redirect('/login');
 
   const parsed = SetStatusSchema.safeParse({
     signalId: formData.get('signalId'),
@@ -43,11 +42,9 @@ export async function setSignalStatus(formData: FormData) {
 const RetryRadarSchema = z.object({ projectId: z.string().uuid() });
 
 export async function retryRadar(formData: FormData) {
+  const userId = await getAuthUserId();
+  if (!userId) redirect('/login');
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) redirect('/login');
 
   const parsed = RetryRadarSchema.safeParse({ projectId: formData.get('projectId') });
   if (!parsed.success) return;
@@ -74,7 +71,7 @@ export async function retryRadar(formData: FormData) {
     await inngest.send({
       id: `radar:${project.id}:${Math.floor(Date.now() / (LIMITS.RADAR_REFRESH_HOURS * 3_600_000))}`,
       name: 'tractiondiff/radar.refresh',
-      data: { projectId: project.id, userId: user.id },
+      data: { projectId: project.id, userId },
     });
   } catch {
     redirect(`/app/p/${project.id}?radar=failed`);
@@ -83,9 +80,9 @@ export async function retryRadar(formData: FormData) {
 }
 
 export async function queueRadarRefresh(formData: FormData) {
+  const userId = await getAuthUserId();
+  if (!userId) return { error: 'Sign in again before refreshing.' };
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { error: 'Sign in again before refreshing.' };
   const parsed = RetryRadarSchema.safeParse({ projectId: formData.get('projectId') });
   if (!parsed.success) return { error: 'Invalid project.' };
   if (!(await hasValidationPass(supabase, parsed.data.projectId))) return { error: 'A Validation Pass is required.' };
@@ -94,7 +91,7 @@ export async function queueRadarRefresh(formData: FormData) {
   if (error) return { error: 'Could not check the last buyer search.' };
   if (recent?.length) return { error: `Buyer search already ran in the last ${LIMITS.RADAR_REFRESH_HOURS} hours.` };
   try {
-    await inngest.send({ name: 'tractiondiff/radar.refresh', data: { projectId: parsed.data.projectId, userId: user.id } });
+    await inngest.send({ name: 'tractiondiff/radar.refresh', data: { projectId: parsed.data.projectId, userId } });
     return { queued: true };
   } catch { return { error: 'Could not queue buyer search. Try again.' }; }
 }

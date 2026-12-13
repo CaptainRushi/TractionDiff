@@ -8,25 +8,20 @@ import {
   MicroICPSchema,
   ReplyDraftBatchSchema,
 } from '@/lib/ai/schemas';
-import { searchHN } from '@/lib/clients/hackernews';
-import { searchRecent } from '@/lib/clients/serper';
 import { LIMITS } from '@/lib/config/limits';
 import { inngest } from '@/lib/inngest/client';
 import { IntakeSchema } from '@/lib/intake/questions';
-import { radarWindowStart } from '@/lib/radar/recency';
-import { dedupeHits, buildRadarQueries } from '@/lib/radar/search';
+import { emitTelemetry } from '@/lib/inngest/functions/project-blocks';
 import { selectQualified } from '@/lib/radar/score';
+import { collectRadarCandidates } from '@/lib/scanners/radar';
 import { createAdminClient } from '@/lib/supabase/admin';
-import type { SearchHit } from '@/lib/radar/types';
 
 const RadarRequestedSchema = z.object({
   projectId: z.string().uuid(),
-  userId: z.string().uuid(),
+  userId: z.string().min(1),
   initial: z.boolean().optional(),
   scanRequestId: z.uuid().optional(),
 });
-
-const RADAR_WINDOW_DAYS = LIMITS.RADAR_WINDOW_DAYS;
 
 async function logEvent(
   projectId: string,
@@ -118,70 +113,36 @@ export const refreshRadar = inngest.createFunction(
       return { status: 'skipped' as const, warnings: ['Buyer search had no product keywords or founder pain to search.'] };
     }
 
-    const queries = buildRadarQueries(project.radar_keywords, project.competitorNames, project.intake?.core_problem_solved);
-
-    const webHits = await step.run(
-      'radar.search.web',
-      async (): Promise<{ hits: SearchHit[]; failures: number }> => {
-        const started = Date.now();
-        const results = await Promise.allSettled(
-          queries.serper.map((query) => searchRecent(query.query, query.site)),
-        );
-        const hits = results.flatMap((result) =>
-          result.status === 'fulfilled' ? result.value : [],
-        );
-        const failures = results.filter((result) => result.status === 'rejected').length;
-        await logEvent(
-          projectId,
-          'radar.search.web',
-          failures === queries.serper.length ? 'warn' : 'ok',
-          Date.now() - started,
-          `${hits.length} hits, ${failures}/${queries.serper.length} queries failed`,
-        );
-        return { hits, failures };
-      },
-    );
-
-    const hnHits = await step.run(
-      'radar.search.hn',
-      async (): Promise<{ hits: SearchHit[]; failures: number }> => {
-        const started = Date.now();
-        const results = await Promise.allSettled(
-          queries.hn.map((query) => searchHN(query, RADAR_WINDOW_DAYS)),
-        );
-        const hits = results.flatMap((result) =>
-          result.status === 'fulfilled' ? result.value : [],
-        );
-        const failures = results.filter((result) => result.status === 'rejected').length;
-        await logEvent(
-          projectId,
-          'radar.search.hn',
-          failures === queries.hn.length && queries.hn.length > 0 ? 'warn' : 'ok',
-          Date.now() - started,
-          `${hits.length} hits, ${failures}/${queries.hn.length} queries failed`,
-        );
-        return { hits, failures };
-      },
-    );
-
-    const candidates = await step.run('radar.prepare', async () => {
-      const cutoff = radarWindowStart();
-      const all = dedupeHits([...webHits.hits, ...hnHits.hits]).filter((hit) => hit.publishedAt && hit.publishedAt >= cutoff).slice(
-        0,
-        LIMITS.MAX_SEARCH_HITS_FOR_SCORING,
+    const collected = await step.run('radar.search', async () => {
+      const started = Date.now();
+      const result = await collectRadarCandidates({
+        keywords: project.radar_keywords,
+        competitorNames: project.competitorNames,
+        pain: project.intake?.core_problem_solved,
+      });
+      const backendLabel = result.backends.join(' + ');
+      await emitTelemetry(
+        projectId,
+        'radar.sweep',
+        'radar_sweep',
+        `Scraping live X & Reddit pain posts via ${backendLabel}...`,
+        92,
       );
       await logEvent(
         projectId,
-        'radar.prepare',
-        'ok',
-        undefined,
-        `${webHits.hits.length + hnHits.hits.length} raw, ${all.length} deduped and capped`,
+        'radar.search',
+        result.candidates.length === 0 && result.failures > 0 ? 'warn' : 'ok',
+        Date.now() - started,
+        `${result.rawCount} raw, ${result.candidates.length} deduped (${backendLabel})`,
       );
-      return all;
+      return result;
     });
 
-    const warnings: string[] = [];
-    if (webHits.failures || hnHits.failures) warnings.push('Some buyer search queries failed; results may be incomplete.');
+    const candidates = collected.candidates;
+    const warnings: string[] = [...collected.warnings];
+    if (collected.failures > 0) {
+      warnings.push('Some buyer search queries failed; results may be incomplete.');
+    }
     if (warnings.length) {
       await step.run('radar.persist-search-warnings', async () => {
         const existing = z.array(z.string()).safeParse(project.scan_warnings);
@@ -204,6 +165,8 @@ export const refreshRadar = inngest.createFunction(
       const output = await runStructured({
         modelId: MODELS.cheap(),
         schema: IntentScoresSchema,
+        projectId,
+        step: 'ai.radar_score',
         system: INTENT_SYSTEM,
         prompt: buildIntentPrompt({
           productSummary: [project.product_summary, project.intake?.core_problem_solved].filter(Boolean).join('\n'),
@@ -231,6 +194,8 @@ export const refreshRadar = inngest.createFunction(
         const output = await runStructured({
           modelId: MODELS.copy(),
           schema: ReplyDraftBatchSchema,
+          projectId,
+          step: 'ai.radar_draft',
           system: REPLY_SYSTEM,
           prompt: buildReplyPrompt({
             productName: project.name,
@@ -278,7 +243,11 @@ export const refreshRadar = inngest.createFunction(
           matched_pain: signal.matched_pain,
           signal_type: signal.signal_type ?? 'pain_point' as const,
           requested_feature: signal.requested_feature ?? null,
-          community_name: signal.hit.platform === 'reddit' ? signal.hit.url.match(/\/r\/([^/]+)/i)?.[1] ?? null : null,
+          community_name:
+            signal.hit.communityName ??
+            (signal.hit.platform === 'reddit'
+              ? signal.hit.url.match(/\/r\/([^/]+)/i)?.[1] ?? null
+              : null),
           community_rule_warning: draft?.safety_flags.join(' ').slice(0, 400) || 'Read the thread and current community rules before replying.',
           drafted_public_reply: draft?.public_reply ?? null,
           drafted_dm: draft?.dm ?? null,

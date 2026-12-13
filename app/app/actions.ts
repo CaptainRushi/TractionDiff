@@ -3,16 +3,16 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
+import { getAuthUserId } from '@/lib/auth/session';
+import { deleteAccount } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
 
 const DeleteProjectSchema = z.object({ projectId: z.string().uuid() });
 
 export async function deleteProject(formData: FormData) {
+  const userId = await getAuthUserId();
+  if (!userId) redirect('/login');
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) redirect('/login');
 
   const parsed = DeleteProjectSchema.safeParse({ projectId: formData.get('projectId') });
   if (!parsed.success) return;
@@ -27,14 +27,12 @@ export async function deleteProject(formData: FormData) {
 }
 
 export async function deleteAccountData() {
+  const userId = await getAuthUserId();
+  if (!userId) redirect('/login');
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) redirect('/login');
 
-  await supabase.from('projects').delete().eq('user_id', user.id);
-  await supabase.from('user_integrations').delete().eq('user_id', user.id);
-  await supabase.auth.signOut();
+  await supabase.from('projects').delete().eq('user_id', userId);
+  await supabase.from('user_integrations').delete().eq('user_id', userId);
+  await deleteAccount(userId);
   redirect('/');
 }

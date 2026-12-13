@@ -1,0 +1,113 @@
+import { describe, expect, it, vi } from 'vitest';
+
+vi.mock('server-only', () => ({}));
+
+import { collectRadarCandidates } from './radar';
+
+const recentIso = () => new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString();
+const staleIso = () => new Date(Date.now() - 14 * 24 * 60 * 60 * 1000).toISOString();
+
+describe('collectRadarCandidates', () => {
+  it('merges and deduplicates hits across Agent Reach X/Reddit, Serper, and HN Algolia', async () => {
+    const now = recentIso();
+    const result = await collectRadarCandidates(
+      { keywords: ['slow onboarding'], competitorNames: ['RivalApp'] },
+      {
+        hasAgentReach: () => true,
+        hasSerper: () => true,
+        searchX: async () => [
+          {
+            platform: 'x',
+            url: 'https://twitter.com/alice/status/10?utm_source=x',
+            title: null,
+            snippet: 'Slow onboarding killed my conversion',
+            publishedAt: now,
+          },
+        ],
+        searchRedditBridge: async () => [
+          {
+            platform: 'reddit',
+            communityName: 'SaaS',
+            url: 'https://www.reddit.com/r/SaaS/comments/123/help/?ref=share',
+            title: 'Need better onboarding',
+            snippet: 'Old thread text',
+            publishedAt: now,
+          },
+          {
+            platform: 'reddit',
+            url: 'https://reddit.com/r/SaaS/comments/old/thread',
+            title: 'Stale thread',
+            snippet: 'Too old',
+            publishedAt: staleIso(),
+          },
+        ],
+        searchSerper: async () => [
+          {
+            platform: 'reddit',
+            url: 'https://reddit.com/r/SaaS/comments/123/help',
+            title: 'Duplicate from serper',
+            snippet: 'Duplicate',
+            publishedAt: now,
+          },
+          {
+            platform: 'x',
+            url: 'https://x.com/alice/status/10',
+            title: null,
+            snippet: 'Duplicate X hit',
+            publishedAt: now,
+          },
+        ],
+        searchHn: async () => [
+          {
+            platform: 'hn',
+            url: 'https://news.ycombinator.com/item?id=999',
+            title: 'Ask HN: onboarding tool?',
+            snippet: 'Looking for lightweight analytics',
+            publishedAt: now,
+          },
+        ],
+        searchRedditFallback: vi.fn(async () => []),
+      },
+    );
+
+    expect(result.backends).toEqual(['Agent Reach (X & Reddit)', 'HN Algolia', 'Serper.dev']);
+    expect(result.candidates).toHaveLength(3);
+    expect(result.candidates.map((hit) => hit.url).sort()).toEqual([
+      'https://news.ycombinator.com/item?id=999',
+      'https://reddit.com/r/SaaS/comments/123/help',
+      'https://x.com/alice/status/10',
+    ]);
+  });
+
+  it('uses HN Algolia + Reddit Public JSON cleanly when neither Agent Reach nor Serper is configured', async () => {
+    const now = recentIso();
+    const fallbackSpy = vi.fn(async () => [
+      {
+        platform: 'reddit' as const,
+        communityName: 'microsaas',
+        url: 'https://reddit.com/r/microsaas/comments/555/pain',
+        title: 'Pricing page tears',
+        snippet: 'Need real copy audit',
+        publishedAt: now,
+      },
+    ]);
+
+    const result = await collectRadarCandidates(
+      { keywords: ['pricing audit'] },
+      {
+        hasAgentReach: () => false,
+        hasSerper: () => false,
+        searchX: vi.fn(async () => []),
+        searchRedditBridge: vi.fn(async () => []),
+        searchSerper: vi.fn(async () => []),
+        searchHn: async () => [],
+        searchRedditFallback: fallbackSpy,
+      },
+    );
+
+    expect(fallbackSpy).toHaveBeenCalledTimes(1);
+    expect(result.backends).toEqual(['HN Algolia', 'Reddit Public JSON']);
+    expect(result.candidates).toHaveLength(1);
+    expect(result.failures).toBe(0);
+  });
+});

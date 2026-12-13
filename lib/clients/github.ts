@@ -62,10 +62,23 @@ function client(token: string | null) {
   return new Octokit(token ? { auth: token } : {});
 }
 
+export interface RepoMetadata {
+  description: string | null;
+  topics: string[];
+  stargazersCount: number;
+  language: string | null;
+  homepage: string | null;
+}
+
 export async function listRepoTree(
   token: string | null,
   repo: string,
-): Promise<{ paths: string[]; defaultBranch: string; truncated: boolean }> {
+): Promise<{
+  paths: string[];
+  defaultBranch: string;
+  truncated: boolean;
+  repoMeta: RepoMetadata;
+}> {
   const { owner, name } = parseRepo(repo);
   const octokit = client(token);
   try {
@@ -91,6 +104,13 @@ export async function listRepoTree(
       paths,
       defaultBranch: meta.default_branch,
       truncated: Boolean(tree.truncated) || allPaths.length > paths.length,
+      repoMeta: {
+        description: meta.description ?? null,
+        topics: Array.isArray(meta.topics) ? meta.topics.slice(0, 12) : [],
+        stargazersCount: meta.stargazers_count ?? 0,
+        language: meta.language ?? null,
+        homepage: meta.homepage ?? null,
+      },
     };
   } catch (error) {
     if (isAuthError(error)) throw new GitHubAuthError('GitHub token expired');

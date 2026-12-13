@@ -1,1 +1,1 @@
-export { runStructured } from '@/lib/clients/ai';
+export { parseUsageMetrics, runStructured, type AiUsageMetrics } from '@/lib/clients/ai';

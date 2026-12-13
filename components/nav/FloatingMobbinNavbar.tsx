@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
 import { MOBBIN_EASE } from '@/lib/design/tokens';
-import { createClient } from '@/lib/supabase/client';
 
 export type ShowcaseSegmentId = 'all' | 'copy' | 'radar' | 'tools';
 
@@ -35,7 +34,6 @@ const NAV_ITEMS: Array<{
 export function FloatingMobbinNavbar({ user, onSelectSegment }: FloatingMobbinNavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [clientUser, setClientUser] = useState<FloatingNavbarUser | null>(null);
   const shouldReduceMotion = useReducedMotion();
 
   useEffect(() => {
@@ -47,43 +45,7 @@ export function FloatingMobbinNavbar({ user, onSelectSegment }: FloatingMobbinNa
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  useEffect(() => {
-    if (user !== undefined) return;
-    if (
-      !process.env.NEXT_PUBLIC_SUPABASE_URL ||
-      !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-    ) {
-      return;
-    }
-
-    let mounted = true;
-    const supabase = createClient();
-    supabase.auth
-      .getUser()
-      .then(({ data }) => {
-        if (!mounted || !data.user) return;
-        const meta = data.user.user_metadata as Record<string, unknown> | undefined;
-        setClientUser({
-          name:
-            typeof meta?.full_name === 'string'
-              ? meta.full_name
-              : typeof meta?.user_name === 'string'
-                ? meta.user_name
-                : null,
-          email: data.user.email ?? null,
-          avatarUrl: typeof meta?.avatar_url === 'string' ? meta.avatar_url : null,
-        });
-      })
-      .catch(() => {
-        // Unauthenticated or unconfigured client session.
-      });
-
-    return () => {
-      mounted = false;
-    };
-  }, [user]);
-
-  const activeUser = user !== undefined ? user : clientUser;
+  const activeUser = user ?? null;
 
   const handleNavClick = (segment?: ShowcaseSegmentId) => {
     if (segment && onSelectSegment) {

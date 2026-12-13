@@ -2,12 +2,14 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
+import { useFormStatus } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { GitBranch, Globe, X } from 'lucide-react';
 import { createProject } from '@/app/app/new/actions';
 import { Logo } from '@/components/shared/logo';
 import { MOBBIN_EASE } from '@/lib/design/tokens';
 import { cn } from '@/lib/utils';
+import { normalizeGithubRepoInput, normalizeLiveUrlInput } from '@/lib/utils/source-input';
 
 const CATEGORIES = [
   { value: 'b2b_saas', label: 'B2B SaaS' },
@@ -37,6 +39,19 @@ const CHANNELS = [
   'None yet',
 ] as const;
 
+function ScanSubmitButton() {
+  const { pending } = useFormStatus();
+  return (
+    <button
+      type="submit"
+      disabled={pending}
+      className={cn('button-primary px-6', pending && 'animate-pulse')}
+    >
+      {pending ? 'Starting 12-Block Scan…' : 'Save & Run 12-Block Scan →'}
+    </button>
+  );
+}
+
 interface AdaptiveQuestion {
   id: string;
   prompt: string;
@@ -55,7 +70,9 @@ export function SaasDiscoveryWizard({
   const shouldReduceMotion = useReducedMotion();
   const [step, setStep] = useState<1 | 2>(1);
   const [liveUrl, setLiveUrl] = useState(initialUrl ?? '');
-  const [githubRepo, setGithubRepo] = useState(initialRepo ?? '');
+  const [githubRepo, setGithubRepo] = useState(
+    normalizeGithubRepoInput(initialRepo) ?? initialRepo ?? '',
+  );
 
   // Step 1
   const [pitch, setPitch] = useState('');
@@ -155,17 +172,18 @@ export function SaasDiscoveryWizard({
     return 'enterprise';
   };
 
+  const normalizedRepo = normalizeGithubRepoInput(githubRepo);
+  const normalizedUrl = normalizeLiveUrlInput(liveUrl);
+
   const derivedName =
-    githubRepo.trim().split('/').pop() ||
+    normalizedRepo?.split('/').pop() ||
     (() => {
       try {
-        return liveUrl.trim() ? new URL(liveUrl.trim()).hostname.replace(/^www\./, '') : '';
+        return normalizedUrl ? new URL(normalizedUrl).hostname.replace(/^www\./, '') : '';
       } catch {
         return '';
       }
     })();
-
-  const [submitting, setSubmitting] = useState(false);
 
   const stepLabel =
     adaptiveQuestions.length > 0
@@ -214,7 +232,6 @@ export function SaasDiscoveryWizard({
         <form
           id="wizard-submit-form"
           action={createProject}
-          onSubmit={() => setSubmitting(true)}
           className="space-y-6"
         >
           <input type="hidden" name="name" value={derivedName} />
@@ -246,7 +263,8 @@ export function SaasDiscoveryWizard({
                   <input
                     id="liveUrl"
                     name="liveUrl"
-                    type="url"
+                    type="text"
+                    inputMode="url"
                     value={liveUrl}
                     onChange={(e) => setLiveUrl(e.target.value)}
                     placeholder="https://yourapp.com"
@@ -588,6 +606,14 @@ export function SaasDiscoveryWizard({
           </section>
 
           {/* Bottom Sticky Action Footer */}
+          {initialError ? (
+            <p
+              role="alert"
+              className="rounded-[20px] bg-[#4040400F] px-4 py-3 type-caption font-semibold text-[#141414]"
+            >
+              ! {initialError}
+            </p>
+          ) : null}
           <div className="sticky bottom-4 z-30 flex items-center justify-between gap-3 rounded-full bg-[#FFFFFFE6] backdrop-blur-md p-2.5 shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)]">
             {step === 2 ? (
               <button
@@ -607,16 +633,7 @@ export function SaasDiscoveryWizard({
               </button>
             )}
 
-            <button
-              type="submit"
-              disabled={submitting}
-              className={cn(
-                'button-primary px-6',
-                submitting && 'animate-pulse',
-              )}
-            >
-              {submitting ? 'Starting 12-Block Scan…' : 'Save & Run 12-Block Scan →'}
-            </button>
+            <ScanSubmitButton />
           </div>
         </form>
       </main>

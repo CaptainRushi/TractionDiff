@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import { ClerkProvider } from '@clerk/nextjs';
+import { shadcn } from '@clerk/ui/themes';
 import { Geist_Mono, Plus_Jakarta_Sans } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { ThemeProvider } from '@/components/shared/theme-provider';
@@ -28,23 +30,42 @@ export default function RootLayout({
 }: Readonly<{
   children: ReactNode;
 }>) {
+  const clerkConfigured = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY?.trim());
+  const content = (
+    <ThemeProvider>
+      <a
+        href="#main-content"
+        className="fixed left-4 top-4 z-[60] -translate-y-24 rounded-full bg-[#141414] px-4 py-2.5 text-sm font-semibold text-[#FFFFFF] focus:translate-y-0 outline-none"
+      >
+        Skip to content
+      </a>
+      {children}
+      <Toaster position="bottom-right" />
+    </ThemeProvider>
+  );
+
   return (
     <html
       lang="en"
       suppressHydrationWarning
       className={`${saansFallback.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-[#FFFFFF] text-[#141414]">
-        <ThemeProvider>
-          <a
-            href="#main-content"
-            className="fixed left-4 top-4 z-[60] -translate-y-24 rounded-full bg-[#141414] px-4 py-2.5 text-sm font-semibold text-[#FFFFFF] focus:translate-y-0 outline-none"
+      <body
+        suppressHydrationWarning
+        className="min-h-full flex flex-col bg-[#FFFFFF] text-[#141414]"
+      >
+        {clerkConfigured ? (
+          <ClerkProvider
+            signInUrl="/login"
+            signUpUrl="/sign-up"
+            afterSignOutUrl="/"
+            appearance={{ theme: shadcn }}
           >
-            Skip to content
-          </a>
-          {children}
-          <Toaster position="bottom-right" />
-        </ThemeProvider>
+            {content}
+          </ClerkProvider>
+        ) : (
+          content
+        )}
       </body>
     </html>
   );

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { getUserEmailById } from '@/lib/auth/session';
 import { MODELS } from '@/lib/ai/models';
 import { buildGuardrailsPrompt, GUARDRAILS_SYSTEM } from '@/lib/ai/prompts/guardrails';
 import { wrapUntrusted } from '@/lib/ai/prompts/extract-features';
@@ -19,7 +20,7 @@ import { emitTelemetry, generateAndSaveBlock, type SavedContext } from './projec
 import { readRepository, readWebsite } from './read-sources';
 import { refreshRadar } from './refresh-radar';
 
-const ScanInput = z.object({ projectId: z.uuid(), userId: z.uuid(), requestId: z.uuid().optional() });
+const ScanInput = z.object({ projectId: z.uuid(), userId: z.string().min(1), requestId: z.uuid().optional() });
 
 async function updateProject(input: z.infer<typeof ScanInput>, data: Database['public']['Tables']['projects']['Update']) {
   const query = createAdminClient().from('projects').update({ ...data, updated_at: new Date().toISOString() })
@@ -85,7 +86,13 @@ export const fullPlatformScan = inngest.createFunction({
     }
     const original = deriveHeroCopy(web.text, repo.text);
     const base = {
-      product_name: project.name, price_point: project.price_point, intake, website: web.probe, repo_observations: repo.facts, detected_stack: repo.stack,
+      product_name: project.name,
+      price_point: project.price_point,
+      intake,
+      website: web.probe,
+      repo_observations: repo.facts,
+      repo_manifest: repo.manifest,
+      detected_stack: repo.stack,
       original_hero: original.hero ?? web.probe?.heading ?? web.probe?.title ?? project.name,
     };
     const context: SavedContext = {
@@ -124,8 +131,13 @@ export const fullPlatformScan = inngest.createFunction({
     step.run('block_02_audit_100', () => generateAndSaveBlock(projectId, 'block_02_audit_100', sourceContext, 36, input.requestId)),
     step.run('discover-competitors', async () => {
       try {
-        return await discoverCompetitors({ summary: source.xray?.product_summary ?? intake?.platform_elevator_pitch ?? project.name,
-          ownUrl: project.live_url, intake, scrapeBudget: source.scrapeBudget });
+        return await discoverCompetitors({
+          summary: source.xray?.product_summary ?? intake?.platform_elevator_pitch ?? project.name,
+          ownUrl: project.live_url,
+          intake,
+          scrapeBudget: source.scrapeBudget,
+          projectId,
+        });
       } catch { return { candidates: [], refs: [], warning: 'Competitor discovery failed. Other report sections continue.' }; }
     }),
   ]);
@@ -186,6 +198,7 @@ export const fullPlatformScan = inngest.createFunction({
       try {
         valid = validateGuardrails(await runStructured({ modelId: MODELS.copy(), schema: GuardrailSchema,
           system: GUARDRAILS_SYSTEM, prompt: prompt + '\n\n' + wrapUntrusted('founder intake', redactSecrets(JSON.stringify(intake))),
+          projectId, step: 'ai.legacy_guardrails',
         }));
       } catch { return 'Channel guardrails could not be generated.'; }
       const { error } = await createAdminClient().from('channel_guardrails').upsert({ project_id: projectId, ...valid.valid }, { onConflict: 'project_id' });
@@ -205,8 +218,7 @@ export const fullPlatformScan = inngest.createFunction({
   if (ready) await step.run('report-notifications', async () => {
     try {
       await captureServerEvent(userId, 'scan_ready', { projectId });
-      const { data } = await createAdminClient().auth.admin.getUserById(userId);
-      const email = data.user?.email;
+      const email = await getUserEmailById(userId);
       if (email) await sendEmail({ to: email, ...auditReadyEmail({ projectName: project.name,
         projectUrl: new URL('/app/p/' + projectId, process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000').href,
       }), idempotencyKey: 'audit-ready-' + projectId });

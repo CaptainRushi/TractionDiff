@@ -1,15 +1,19 @@
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import { CreditCard, GitBranch, ShieldCheck } from 'lucide-react';
+import { AccountAuthControls } from '@/components/account/AccountAuthControls';
 import { DeleteConfirmationControls } from '@/components/account/DeleteConfirmationControls';
 import { MobbinNavbar } from '@/components/nav/MobbinNavbar';
-import { signInWithGitHub } from '@/app/login/actions';
+import { getAuthUser } from '@/lib/auth/session';
 import { createClient } from '@/lib/supabase/server';
 
+// Authenticated account page reads Clerk session and Supabase rows.
+export const instant = false;
+
 export default async function AccountPage() {
+  const user = await getAuthUser();
+  if (!user) redirect('/login');
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
 
   const [{ data: integration }, { data: project }, { data: entitlements }] = await Promise.all([
     supabase
@@ -28,11 +32,7 @@ export default async function AccountPage() {
       .order('granted_at', { ascending: false }),
   ]);
 
-  const githubHandle =
-    integration?.github_login ??
-    (typeof user?.user_metadata?.user_name === 'string'
-      ? user.user_metadata.user_name
-      : null);
+  const githubHandle = integration?.github_login ?? user.githubLogin ?? null;
 
   return (
     <div className="min-h-screen bg-[#FFFFFF]">
@@ -69,18 +69,7 @@ export default async function AccountPage() {
             Scopes: read:user, public_repo. TractionDiff never writes commits, branches, or issues.
           </p>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <form action={signInWithGitHub}>
-              <button type="submit" className="button-ghost h-[44px] px-5">
-                Reconnect GitHub
-              </button>
-            </form>
-            <form action="/auth/signout" method="post">
-              <button type="submit" className="button-tonal h-[44px] px-5">
-                Sign Out
-              </button>
-            </form>
-          </div>
+          <AccountAuthControls />
         </section>
 
         {/* 2. Purchases & Entitlements Card */}

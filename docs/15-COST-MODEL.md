@@ -95,6 +95,21 @@ gross_margin_before_payment_fees =
 
 Do not advertise a 95%+ gross margin until at least 100 real audits establish the mean and p95 cost.
 
+## OpenRouter routing & telemetry (`@openrouter/ai-sdk-provider`)
+
+All LLM calls route through OpenRouter with automatic upstream fallback chains:
+- `AI_EXTRACT_MODEL` (default `anthropic/claude-3.7-sonnet`, fallback `openai/gpt-4o`) — architectural X-ray & 100-pt audit.
+- `AI_COPY_MODEL` (default `anthropic/claude-3.7-sonnet`, fallback `openai/gpt-4o`) — copy diff, competitor matrix, sample posts, peer replies.
+- `AI_CHEAP_MODEL` (default `google/gemini-2.5-flash`, fallback `openai/gpt-4o-mini`) — 40-hit radar intent scoring, competitor filtering, adaptive intake.
+- `AI_EMBED_MODEL` (default `openai/text-embedding-3-small`) — `tools_catalog` vector matching.
+
+`lib/clients/ai.ts` records `input_tokens`, `output_tokens`, `total_tokens`, and OpenRouter-reported `cost_usd` (`providerMetadata.openrouter.usage.cost`) into `scan_events.detail` with zero prompt/source text logged.
+
+## Web & Radar 3-tier cost control
+
+- **Website reading (`lib/scanners/website.ts`):** `Firecrawl` (`LIMITS.MAX_WEB_PAGES`) -> `Agent Reach Bridge` (`$0` marginal API fee) -> direct `Jina Reader` HTTP (`$0`), so missing/rate-limited Firecrawl credits never stall URL-only scans.
+- **Live buyer radar (`lib/scanners/radar.ts`):** `Agent Reach (X + Reddit)` + `HN Algolia` + optional `Serper.dev` -> serverless `Reddit Public JSON` + `HN Algolia` fallback when both bridge and Serper are unset.
+
 ## Spend alarms
 
 - Warn internally when one scan exceeds $0.25 estimated cost.

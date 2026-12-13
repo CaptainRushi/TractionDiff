@@ -1,6 +1,9 @@
 import { SaasDiscoveryWizard } from '@/components/intake/SaasDiscoveryWizard';
 import { LIMITS } from '@/lib/config/limits';
 
+// Reads searchParams for form errors/prefill; allow a blocking dynamic route.
+export const instant = false;
+
 const ERRORS: Record<string, string> = {
   SOURCE_REQUIRED: 'Add a Live Website URL, a GitHub repo, or both to start scanning.',
   INVALID_URL: 'That URL is not a public http(s) address.',

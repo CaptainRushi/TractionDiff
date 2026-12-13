@@ -59,7 +59,14 @@ export async function generateAndSaveBlock(projectId: string, key: BlockKey, inp
     } else {
       if (key === 'block_12_competitor_matrix' && !context.competitors.length) throw new Error('No competitor evidence');
       modelId = key === 'block_01_xray' || key === 'block_02_audit_100' ? MODELS.extract() : MODELS.copy();
-      const generated = await runStructured({ modelId, schema: BLOCK_SCHEMAS[key], system: BLOCK_SYSTEM, prompt: buildBlockPrompt(key, context.evidence) });
+      const generated = await runStructured({
+        modelId,
+        schema: BLOCK_SCHEMAS[key],
+        system: BLOCK_SYSTEM,
+        prompt: buildBlockPrompt(key, context.evidence),
+        projectId,
+        step: `ai.${key}`,
+      });
       output = validateBlock(key, generated, context.source_refs, context.original_hero);
       if (key === 'block_01_xray') {
         const inventory = Block01XRaySchema.parse(output);

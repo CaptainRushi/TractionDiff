@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 import { PricingFaqSection } from '@/components/landing/PricingFaqSection';
 import { MobbinNavbar } from '@/components/nav/MobbinNavbar';
-import { createClient } from '@/lib/supabase/server';
+import { getAuthUser } from '@/lib/auth/session';
 
 // Reads searchParams for waitlist feedback; a blocking dynamic route is fine here.
 export const instant = false;
@@ -13,14 +13,7 @@ const WAITLIST_MSG: Record<string, string> = {
 };
 
 async function AuthAwareNavbar() {
-  const configured = Boolean(
-    process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
-  );
-  if (!configured) return <MobbinNavbar isAuthenticated={false} />;
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getAuthUser();
   return <MobbinNavbar isAuthenticated={Boolean(user)} userEmail={user?.email ?? null} />;
 }
 

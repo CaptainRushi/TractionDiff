@@ -1,10 +1,15 @@
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import { FolderKanban, Layers } from 'lucide-react';
 import { MobbinNavbar } from '@/components/nav/MobbinNavbar';
+import { getAuthUser } from '@/lib/auth/session';
 import { createClient } from '@/lib/supabase/server';
 import { DeleteAccountButton } from './_components/delete-account-button';
 import { DeleteProjectButton } from './_components/delete-project-button';
 import { deleteProject } from './actions';
+
+// Authenticated dashboard reads Clerk session, searchParams, and Supabase rows.
+export const instant = false;
 
 export default async function AppPage({
   searchParams,
@@ -12,10 +17,9 @@ export default async function AppPage({
   searchParams: Promise<{ warning?: string }>;
 }) {
   const { warning } = await searchParams;
+  const user = await getAuthUser();
+  if (!user) redirect('/login');
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
   const { data: projects, error } = await supabase
     .from('projects')
     .select(

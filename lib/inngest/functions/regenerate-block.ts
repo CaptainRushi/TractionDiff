@@ -4,7 +4,7 @@ import { inngest } from '@/lib/inngest/client';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { generateAndSaveBlock, SavedContextSchema } from './project-blocks';
 
-const Input = z.object({ requestId: z.string().uuid(), projectId: z.string().uuid(), userId: z.string().uuid(), blockKey: BlockKeySchema });
+const Input = z.object({ requestId: z.string().uuid(), projectId: z.string().uuid(), userId: z.string().min(1), blockKey: BlockKeySchema });
 
 export const regenerateBlock = inngest.createFunction({
   id: 'tractiondiff-regenerate-block', triggers: [{ event: 'tractiondiff/block.regenerate' }],
