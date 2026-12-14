@@ -229,6 +229,15 @@ export type Database = {
         },
         'user_id' | 'tier'
       >;
+      unlimited_accounts: TableDef<
+        {
+          user_id: string;
+          plan_tier: 'validation_pass' | 'radar_pro';
+          note: string | null;
+          granted_at: string;
+        },
+        'user_id'
+      >;
       waitlist: TableDef<
         {
           id: string;
@@ -250,6 +259,7 @@ export type Database = {
         id: string; platform: string; community_name: string | null; signal_type: string; pain_intent_score: number; hidden_count: number;
       }[] };
       has_project_pass: { Args: { p_project_id: string }; Returns: boolean };
+      is_unlimited_account: { Args: { p_user_id: string }; Returns: boolean };
       report_preview: { Args: { p_project_id: string }; Returns: {
         has_copy: boolean; original_hero: string | null; original_subheadline: string | null; has_guardrails: boolean;
         go: number; no_go: number; spend: number; traps: number; tools: number;
