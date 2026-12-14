@@ -224,18 +224,15 @@ function PreviewFrame({ card }: { card: ShowcaseSampleCard }) {
           {sampleTools.map((tool) => (
             <div
               key={tool.id}
-              className="flex flex-col items-center gap-1 rounded-[14px] bg-[#4040400F] p-2 text-center"
+              className="flex items-center justify-center"
             >
               <ToolBrandIcon
                 name={tool.name}
                 primarySvgUrl={tool.icon.primarySvgUrl}
                 fallbackFaviconUrl={tool.icon.fallbackFaviconUrl}
-                size={44}
-                className="bg-[#FFFFFF]"
+                decorative
+                size={52}
               />
-              <span className="w-full truncate text-[10px] font-semibold text-[#141414]">
-                {tool.name}
-              </span>
             </div>
           ))}
         </div>
@@ -378,11 +375,11 @@ export function ShowcaseGallery() {
         onSortChange={setSort}
       />
 
-      <section className="mx-auto max-w-[1728px] px-5 pt-8 pb-[160px]">
+      <section className="mx-auto max-w-[1280px] px-5 pb-14 pt-6 sm:px-8 sm:pb-20">
         {cards.length === 0 ? (
           <div className="rounded-[32px] bg-[#4040400F] p-12 text-center">
             <p className="type-body-md text-[#707070]">
-              No sample cards matched this filter. Reset filters to view all 8 sample blocks.
+              No sample reports match these filters.
             </p>
             <button
               type="button"
@@ -397,7 +394,7 @@ export function ShowcaseGallery() {
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid grid-cols-1 gap-x-5 gap-y-7 sm:grid-cols-2 lg:grid-cols-3">
             {cards.map((card) => (
               <div key={card.id} className="group flex flex-col">
                 <div
@@ -410,22 +407,13 @@ export function ShowcaseGallery() {
                       openCard(card);
                     }
                   }}
-                  aria-label={`Inspect ${card.appName} ${card.blockTitle} sample`}
+                  aria-label={`Inspect ${card.blockTitle} sample`}
                   className="relative cursor-pointer rounded-[24px] bg-[#4040400F] p-3 transition duration-150 hover:bg-[#141414]/[0.09]"
                 >
                   <div className="h-[260px] overflow-hidden rounded-[20px] bg-[#FFFFFF] p-5 shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)]">
                     <PreviewFrame card={card} />
                   </div>
 
-                  {/* Hover Quick-Inspect Overlay */}
-                  <div className="pointer-events-none absolute inset-x-6 bottom-6 flex items-center gap-2 opacity-0 transition duration-150 group-hover:opacity-100 group-focus-within:opacity-100">
-                    <span className="inline-flex h-10 flex-1 items-center justify-center rounded-full bg-[#141414] px-4 type-label-sm text-[#FFFFFF]">
-                      Inspect 12 Blocks
-                    </span>
-                    <span className="flex size-10 items-center justify-center rounded-full bg-[#FFFFFF] text-[#141414] shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)]">
-                      <ArrowUpRight className="size-4" aria-hidden="true" />
-                    </span>
-                  </div>
                 </div>
 
                 {/* Mobbin Card Footer with Squircle Icon */}
@@ -433,15 +421,13 @@ export function ShowcaseGallery() {
                   <div className="flex min-w-0 items-center gap-2.5">
                     <BlockCardGlyph blockKey={card.blockKey} />
                     <div className="min-w-0">
-                      <p className="type-label-sm truncate text-[#141414]">{card.appName}</p>
+                      <p className="type-label-sm truncate text-[#141414]">{card.blockTitle}</p>
                       <p className="type-caption truncate text-[#707070]">
                         {card.category} · {card.score}/100
                       </p>
                     </div>
                   </div>
-                  <span className="shrink-0 rounded-full bg-[#4040400F] px-2.5 py-0.5 type-caption text-[#707070]">
-                    Sample
-                  </span>
+                  <ArrowUpRight className="size-4 shrink-0 text-[#666]" aria-hidden="true" />
                 </div>
               </div>
             ))}

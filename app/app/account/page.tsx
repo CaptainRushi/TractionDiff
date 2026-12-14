@@ -3,7 +3,6 @@ import { redirect } from 'next/navigation';
 import { CreditCard, GitBranch, ShieldCheck } from 'lucide-react';
 import { AccountAuthControls } from '@/components/account/AccountAuthControls';
 import { DeleteConfirmationControls } from '@/components/account/DeleteConfirmationControls';
-import { MobbinNavbar } from '@/components/nav/MobbinNavbar';
 import { getAuthUser } from '@/lib/auth/session';
 import { createClient } from '@/lib/supabase/server';
 
@@ -41,18 +40,17 @@ export default async function AccountPage({
 
   return (
     <div className="min-h-screen bg-[#FFFFFF]">
-      <MobbinNavbar isAuthenticated userEmail={user?.email ?? null} />
 
-      <main id="main-content" className="mx-auto max-w-[760px] px-5 pt-[128px] pb-24 space-y-6">
-        <div className="flex items-center justify-between gap-3">
-          <h1 className="type-h2 text-[#141414]">Account &amp; Data Controls</h1>
-          <Link href="/app" className="button-ghost h-9 px-4 type-caption">
-            ← Your Audits
+      <main id="main-content" className="mx-auto max-w-[960px] space-y-5 px-4 py-8 sm:px-8 sm:py-12">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-4xl font-[650] tracking-[-0.045em] text-[#141414]">Account settings</h1>
+          <Link href="/app" className="button-ghost min-h-11 px-4">
+            Back to audits
           </Link>
         </div>
 
         {/* 1. GitHub Connection Card */}
-        <section className="rounded-[32px] bg-[#FFFFFF] p-8 shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)] space-y-5">
+        <section className="rounded-[24px] border border-[#141414]/10 bg-white p-4 sm:p-6 space-y-5">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="flex items-center gap-3.5">
               <span className="flex size-11 shrink-0 items-center justify-center rounded-[14px] bg-[#4040400F] shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)]">
@@ -78,16 +76,16 @@ export default async function AccountPage({
         </section>
 
         {/* 2. Purchases & Entitlements Card */}
-        <section className="rounded-[32px] bg-[#FFFFFF] p-8 shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)] space-y-5">
-          <div className="flex items-center justify-between gap-3">
+        <section className="rounded-[24px] border border-[#141414]/10 bg-white p-4 sm:p-6 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3.5">
               <span className="flex size-11 shrink-0 items-center justify-center rounded-[14px] bg-[#4040400F] shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)]">
                 <CreditCard className="size-5 text-[#141414]" aria-hidden="true" />
               </span>
               <h2 className="type-h4 text-[#141414]">Purchases &amp; Entitlements</h2>
             </div>
-            <Link href="/pricing" className="type-caption font-semibold text-[#141414] hover:underline">
-              View pricing →
+            <Link href="/pricing" className="inline-flex min-h-11 items-center rounded-full bg-[#f5f5f5] px-3 text-sm font-semibold hover:bg-[#eaeaea]">
+              View pricing
             </Link>
           </div>
 
@@ -123,7 +121,7 @@ export default async function AccountPage({
         </section>
 
         {/* 3. Data Privacy & Deletion Card */}
-        <section className="rounded-[32px] bg-[#FFFFFF] p-8 shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)] space-y-4">
+        <section className="rounded-[24px] border border-[#141414]/10 bg-white p-4 sm:p-6 space-y-4">
           <div className="flex items-center gap-3.5">
             <span className="flex size-11 shrink-0 items-center justify-center rounded-[14px] bg-[#4040400F] shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)]">
               <ShieldCheck className="size-5 text-[#141414]" aria-hidden="true" />
@@ -131,8 +129,7 @@ export default async function AccountPage({
             <h2 className="type-h4 text-[#141414]">Data Privacy &amp; Deletion</h2>
           </div>
           <p className="type-body-sm text-[#707070]">
-            Repository files are processed transiently during extraction and never stored as raw
-            source. Deleting your project removes all 12 blocks, buyer signals, and telemetry.
+            Scans save redacted excerpts for report refreshes. Deleting your project removes its report, buyer signals, and telemetry.
           </p>
 
           {deleteStatus === 'failed' ? (

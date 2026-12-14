@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { z } from 'zod';
 import { CircleCheck, Circle, Loader2, Lock, RefreshCw, Sparkles, TriangleAlert } from 'lucide-react';
-import { TelemetrySchema, type BlockKey } from '@/lib/ai/schemas';
+import { TelemetrySchema, type AgentName, type BlockKey } from '@/lib/ai/schemas';
 import { BLOCKS } from '@/lib/blocks/catalog';
 import { ReportSnapshotSchema, type ReportSnapshot } from '@/lib/blocks/view';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
@@ -13,6 +13,9 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { SourceChip } from '@/components/shared/source-chip';
+import { TwelveBlockStepsTree } from '@/components/scan/ScanBranchedTree';
+import type { AgentActivity } from '@/components/scan/active-agents';
+import { ScanActivity } from '@/components/scan/scan-activity';
 import { track } from '@/lib/analytics/client';
 import { BlockContent } from './block-content';
 import { Paywall } from './paywall';
@@ -22,6 +25,7 @@ import { ScanTelemetrySection } from './scan-telemetry-section';
 export function ReportWorkspace({ initial, checkoutUrl, sample = false }: { initial: ReportSnapshot; checkoutUrl: string | null; sample?: boolean }) {
   const [report, setReport] = useState(initial);
   const [telemetry, setTelemetry] = useState<z.infer<typeof TelemetrySchema> | null>(null);
+  const [agents, setAgents] = useState<Partial<Record<AgentName, AgentActivity>>>({});
   const [progress, setProgress] = useState(0);
   const [notice, setNotice] = useState('');
   const [selected, setSelected] = useState<BlockKey>('block_01_xray');
@@ -29,6 +33,7 @@ export function ReportWorkspace({ initial, checkoutUrl, sample = false }: { init
   const loading = useRef(false);
   const queued = useRef(false);
   const scanning = report.project.scan_status === 'pending' || report.project.scan_status === 'scanning';
+  const finished = report.blocks.filter((block) => ['ready', 'partial', 'failed'].includes(block.status)).length;
   const available = report.blocks.filter((block) => block.status === 'ready' || block.status === 'partial').length;
 
   const refresh = useCallback(async () => {
@@ -58,6 +63,14 @@ export function ReportWorkspace({ initial, checkoutUrl, sample = false }: { init
         const parsed = TelemetrySchema.safeParse(JSON.parse(event.data) as unknown);
         if (!parsed.success) return;
         setTelemetry(parsed.data);
+        const { agent_name, tool_name, active_artifact, phase_code } = parsed.data;
+        if (phase_code === 'intake') setAgents({});
+        if (agent_name) setAgents((previous) => {
+          const next = { ...previous };
+          if (phase_code.endsWith('.ended')) delete next[agent_name];
+          else next[agent_name] = { tool: tool_name ?? null, target: active_artifact, eventId: parsed.data.id };
+          return next;
+        });
         setProgress((previous) => Math.max(previous, parsed.data.progress_pct));
         setNotice('');
         if (parsed.data.animation_type === 'block_unlock' || parsed.data.animation_type === 'warning') void refresh();
@@ -100,6 +113,11 @@ export function ReportWorkspace({ initial, checkoutUrl, sample = false }: { init
     } catch (error) { setRegenerating(null); setNotice(error instanceof Error ? error.message : 'Could not queue regeneration'); }
   }
 
+  const blockStatuses = new Map(report.blocks.map((block) => [block.key, block.status]));
+  const runningBlock =
+    report.blocks.find((block) => block.status === 'running') ??
+    report.blocks.find((block) => block.status === 'pending') ??
+    report.blocks[report.blocks.length - 1];
   const source = report.project.live_url ?? (report.project.github_repo ? `https://github.com/${report.project.github_repo}` : null);
   const fullWidthBlocks = new Set<BlockKey>([
     'block_01_xray',
@@ -109,6 +127,17 @@ export function ReportWorkspace({ initial, checkoutUrl, sample = false }: { init
     'block_09_radar_communities',
     'block_10_tools_stack',
   ]);
+  const displayedAgents = sample
+    ? {
+        competitor_agent: { tool: 'scrape_web_page', target: 'example.com' },
+        tools_critic_agent: { tool: 'query_tools_catalog', target: null },
+      }
+    : agents;
+  const scanMessage = sample
+    ? 'Comparing features and checking tool matches.'
+    : telemetry?.tool_name
+      ? 'Agents are gathering evidence.'
+      : telemetry?.message ?? 'Waiting for the scan worker';
 
   return <div className="space-y-6">
     <header className="glass-card relative overflow-hidden rounded-[28px] p-6 sm:p-7">
@@ -173,15 +202,31 @@ export function ReportWorkspace({ initial, checkoutUrl, sample = false }: { init
       </div>
     </header>
     {scanning && (
-      <ScanTelemetrySection
-        project={report.project}
-        blocks={report.blocks}
-        telemetry={telemetry}
-        progress={progress}
-        paid={report.paid}
-        sample={sample}
-        onSelectBlock={setSelected}
-      />
+      <div className="space-y-4">
+        <ScanTelemetrySection
+          project={report.project}
+          blocks={report.blocks}
+          telemetry={telemetry}
+          progress={progress}
+          paid={report.paid}
+          sample={sample}
+          onSelectBlock={setSelected}
+        />
+        <ScanActivity message={scanMessage} progress={sample ? 38 : progress} finished={finished} total={BLOCKS.length} agents={displayedAgents} />
+        <div className="glass-card rounded-[28px] p-5">
+          <TwelveBlockStepsTree
+            activeBlockKey={runningBlock?.key ?? selected}
+            blockStatuses={blockStatuses}
+            onSelectBlock={(key) => {
+              const blockKey = key as BlockKey;
+              setSelected(blockKey);
+              document.getElementById(blockKey)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }}
+            width={420}
+            className="w-full"
+          />
+        </div>
+      </div>
     )}
     {(notice || report.project.scan_error) && (
       <Alert className="glass-card-subtle rounded-2xl border-amber-500/30 bg-amber-50/75 text-amber-950">

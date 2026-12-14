@@ -55,8 +55,15 @@ export type Database = {
       scan_telemetry: TableDef<{
         id: number; project_id: string; phase_code: string; animation_type: string;
         message: string; active_artifact: string | null; progress_pct: number;
-        unlocked_block_key: string | null; created_at: string;
+        unlocked_block_key: string | null; created_at: string; agent_name: string | null; tool_name: string | null;
       }, 'project_id' | 'phase_code' | 'animation_type' | 'message' | 'progress_pct'>;
+      agent_runs: TableDef<{
+        id: string; project_id: string; agent_name: string; model_id: string;
+        status: 'running' | 'completed' | 'partial' | 'failed';
+        tool_calls_count: number; tool_trace: Json; input_tokens: number | null; output_tokens: number | null;
+        estimated_cost_usd: number | null; blocks_produced: string[]; error_message: string | null;
+        started_at: string; completed_at: string | null;
+      }, 'project_id' | 'agent_name' | 'model_id' | 'status'>;
       tools_catalog: TableDef<{
         slug: string; name: string; domain: string; icon_slug: string; category: string;
         pricing_model: string; short_pitch: string; website_url: string;

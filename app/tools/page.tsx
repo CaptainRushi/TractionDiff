@@ -5,7 +5,7 @@ import { getAuthUser } from '@/lib/auth/session';
 
 async function AuthAwareNavbar() {
   const user = await getAuthUser();
-  return <MobbinNavbar isAuthenticated={Boolean(user)} userEmail={user?.email ?? null} />;
+  return <MobbinNavbar isAuthenticated={Boolean(user)} />;
 }
 
 export default function ToolsPage() {

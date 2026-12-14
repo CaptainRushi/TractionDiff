@@ -1,4 +1,5 @@
 import { isAgentReachConfigured, readWebPage } from '@/lib/clients/agent-reach';
+import { fetchJinaReader } from '@/lib/clients/agent-web';
 import { mapSite, scrapePages } from '@/lib/clients/firecrawl';
 import { probeWebsite } from '@/lib/clients/website-probe';
 import { LIMITS } from '@/lib/config/limits';
@@ -21,20 +22,7 @@ export interface WebReaderDeps {
   checkPublicUrl: (url: string) => Promise<boolean>;
 }
 
-export async function fetchJinaReader(url: string): Promise<string | null> {
-  if (!(await isPublicHttpUrl(url))) return null;
-  try {
-    const response = await fetch(`https://r.jina.ai/${url}`, {
-      headers: { Accept: 'text/plain' },
-      signal: AbortSignal.timeout(8_000),
-    });
-    if (!response.ok) return null;
-    const text = (await response.text()).trim();
-    return text ? truncate(redactSecrets(text), LIMITS.MAX_WEB_PAGE_CHARS) : null;
-  } catch {
-    return null;
-  }
-}
+export { fetchJinaReader } from '@/lib/clients/agent-web';
 
 const DEFAULT_READER_DEPS: WebReaderDeps = {
   hasFirecrawl: () => Boolean(process.env.FIRECRAWL_API_KEY?.trim()),

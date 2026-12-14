@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { Check, TriangleAlert } from 'lucide-react';
+import { TriangleAlert } from 'lucide-react';
+import { ScanPipelineTree } from '@/components/scan/ScanBranchedTree';
 import { ToolBrandIcon } from '@/components/shared/tool-icon';
 import { track } from '@/lib/analytics/client';
 import { TELEMETRY_SCRIPT, WORKSPACE_BLOCK_METAS } from '@/lib/design/sample-v2';
@@ -395,40 +396,20 @@ export function MobbinScanTelemetryHud({
 
         {/* Two-Column Pipeline + Live Unlocking Block Chips */}
         <div className="grid grid-cols-1 gap-5 md:grid-cols-12">
-          {/* Left 5 Cols — 7-Stage Pipeline Checklist */}
+          {/* Left 5 Cols — 7-Stage Pipeline Branched Tree */}
           <div className="rounded-[24px] bg-[#FFFFFF] p-6 shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)] md:col-span-5">
             <h2 className="type-label-sm mb-4 text-[#141414]">7-Stage Pipeline</h2>
-            <ol className="space-y-3" aria-live="polite">
-              {TELEMETRY_SCRIPT.map((item) => {
-                const isDone = status === 'ready' || item.stageIndex < mappedIndex;
-                const isCurrent = status !== 'failed' && status !== 'ready' && item.stageIndex === mappedIndex;
-                return (
-                  <li key={item.stageIndex} className="flex items-start gap-3">
-                    <span
-                      aria-hidden="true"
-                      className={cn(
-                        'mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full',
-                        isDone
-                          ? 'bg-[#141414] text-[#FFFFFF]'
-                          : isCurrent
-                            ? 'bg-[#141414] animate-pulse'
-                            : 'bg-[#4040400F]',
-                      )}
-                    >
-                      {isDone ? <Check className="size-3" /> : null}
-                    </span>
-                    <span
-                      className={cn(
-                        'type-body-sm',
-                        isDone || isCurrent ? 'text-[#141414] font-medium' : 'text-[#ADADAD]',
-                      )}
-                    >
-                      {item.stageLabel}
-                    </span>
-                  </li>
-                );
-              })}
-            </ol>
+            <div aria-live="polite">
+              <ScanPipelineTree
+                stages={TELEMETRY_SCRIPT.map((item) => ({
+                  value: `stage-${item.stageIndex}`,
+                  label: item.stageLabel,
+                }))}
+                activeValue={`stage-${mappedIndex}`}
+                width={380}
+                className="w-full"
+              />
+            </div>
           </div>
 
           {/* Right 7 Cols — Live Unlocking Block Chips */}

@@ -1,10 +1,8 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { FolderKanban, Layers } from 'lucide-react';
-import { MobbinNavbar } from '@/components/nav/MobbinNavbar';
 import { getAuthUser } from '@/lib/auth/session';
 import { createClient } from '@/lib/supabase/server';
-import { DeleteAccountButton } from './_components/delete-account-button';
 import { DeleteProjectButton } from './_components/delete-project-button';
 import { deleteProject } from './actions';
 
@@ -29,25 +27,12 @@ export default async function AppPage({
 
   return (
     <div className="min-h-screen bg-[#FFFFFF]">
-      <MobbinNavbar isAuthenticated userEmail={user?.email ?? null} />
 
-      <main id="main-content" className="mx-auto max-w-[1120px] px-5 pt-[128px] pb-24 space-y-8">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 className="type-h2 text-[#141414]">Your Audits</h1>
-            <p className="type-body-sm mt-2 text-[#707070]">
-              Private 12-block GTM audits scoped to your account.
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <Link href="/app/account" className="button-ghost h-[44px] px-4">
-              Account
-            </Link>
-            <Link href="/app/new" className="button-primary px-5">
-              New 12-Block Scan
-            </Link>
-          </div>
-        </div>
+      <main id="main-content" className="mx-auto max-w-[1280px] space-y-7 px-4 py-8 sm:px-8 sm:py-12">
+        <header className="border-b border-[#141414]/10 pb-6">
+          <h1 className="text-4xl font-[650] tracking-[-0.045em] text-[#141414]">Your audits</h1>
+          <p className="mt-2 text-sm text-[#666]">Open a report or check a scan in progress.</p>
+        </header>
 
         {warning === 'github_token_not_saved' ? (
           <p
@@ -68,21 +53,21 @@ export default async function AppPage({
         ) : null}
 
         {!projects?.length && !error ? (
-          <div className="rounded-[32px] bg-[#4040400F] p-12 text-center space-y-5">
-            <div className="mx-auto flex size-14 items-center justify-center rounded-[18px] bg-[#FFFFFF] shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)]">
+          <div className="space-y-4 rounded-[24px] border border-[#141414]/10 bg-[#f5f5f5] p-6 sm:p-8">
+            <div className="flex size-14 items-center justify-center rounded-[18px] bg-[#FFFFFF] shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)]">
               <FolderKanban className="size-6 text-[#141414]" aria-hidden="true" />
             </div>
             <h2 className="type-h3 text-[#141414]">Start your first 12-block SaaS audit</h2>
-            <p className="type-body-md mx-auto max-w-md text-[#707070]">
+            <p className="type-body-md max-w-md text-[#707070]">
               Paste a live URL, attach a GitHub repository, or start with 10 quick SaaS discovery
               questions.
             </p>
-            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <div className="flex flex-wrap items-center gap-2 pt-2">
               <Link href="/app/new" className="button-primary px-6">
-                Connect URL or GitHub →
+                Start free scan
               </Link>
               <Link href="/app/new?mode=questions" className="button-ghost h-[44px] px-5 bg-[#FFFFFF]">
-                Answer 10 Questions →
+                Start with discovery questions
               </Link>
             </div>
           </div>
@@ -93,25 +78,25 @@ export default async function AppPage({
                 [project.github_repo, project.live_url].filter(Boolean).join(' · ') ||
                 'Discovery intake';
               const readyCount =
-                project.scan_status === 'ready' ? '12/12 Blocks Ready' : project.scan_status;
+                project.scan_status === 'ready' ? 'Report ready' : project.scan_status;
               return (
                 <div
                   key={project.id}
-                  className="rounded-[32px] bg-[#FFFFFF] p-8 shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)] flex flex-col gap-6"
+                  className="flex min-w-0 flex-col gap-4 rounded-[24px] border border-[#141414]/10 bg-white p-4 sm:p-6"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-4">
-                    <div className="flex items-start gap-4">
+                    <div className="flex min-w-0 items-start gap-3">
                       <span className="flex size-12 shrink-0 items-center justify-center rounded-[16px] bg-[#4040400F] shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)]">
                         <Layers className="size-6 text-[#141414]" aria-hidden="true" />
                       </span>
-                      <div className="space-y-1.5">
+                      <div className="min-w-0 space-y-1.5">
                         <div className="flex flex-wrap items-center gap-2.5">
-                          <h2 className="type-h3 text-[#141414]">{project.name}</h2>
+                          <h2 className="type-h3 break-words text-[#141414]">{project.name}</h2>
                           <span className="rounded-full bg-[#4040400F] px-3 py-1 type-caption font-semibold text-[#141414]">
                             {readyCount}
                           </span>
                         </div>
-                        <p className="type-caption font-mono text-[#707070]">{source}</p>
+                        <p className="break-all font-mono text-xs text-[#666]">{source}</p>
                         <p className="type-caption text-[#ADADAD]">
                           Last scanned{' '}
                           {new Date(
@@ -123,7 +108,7 @@ export default async function AppPage({
 
                     {project.clarity_score !== null ? (
                       <div className="rounded-[24px] bg-[#4040400F] px-5 py-3 text-right">
-                        <span className="type-caption text-[#707070]">Overall Score</span>
+                        <span className="type-caption text-[#707070]">Clarity score</span>
                         <p className="type-h3 tabular-nums text-[#141414]">
                           {project.clarity_score}/100
                         </p>
@@ -134,10 +119,7 @@ export default async function AppPage({
                   <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#141414]/[0.06] pt-5">
                     <div className="flex flex-wrap items-center gap-2">
                       <Link href={`/app/p/${project.id}`} className="button-primary px-5">
-                        Open Workspace →
-                      </Link>
-                      <Link href="/app/new" className="button-ghost h-[44px] px-4">
-                        Edit Intake Answers
+                        Open report
                       </Link>
                     </div>
 
@@ -152,20 +134,6 @@ export default async function AppPage({
           </div>
         )}
 
-        <div className="rounded-[32px] bg-[#4040400F] p-8 flex flex-wrap items-center justify-between gap-4">
-          <div className="space-y-1">
-            <h2 className="type-h4 text-[#141414]">Account &amp; data controls</h2>
-            <p className="type-body-sm text-[#707070]">
-              Manage read-only GitHub scopes, receipts, or permanently delete your account data.
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <Link href="/app/account" className="button-ghost h-[44px] bg-[#FFFFFF] px-4">
-              Manage Account
-            </Link>
-            <DeleteAccountButton />
-          </div>
-        </div>
       </main>
     </div>
   );

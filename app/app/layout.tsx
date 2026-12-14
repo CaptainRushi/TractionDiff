@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation';
+import { MobbinNavbar } from '@/components/nav/MobbinNavbar';
 import { getAuthUserId, isClerkConfigured } from '@/lib/auth/session';
 
 // Authed shell is request-bound (session cookies + per-user data): allow a blocking route.
@@ -15,5 +16,5 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const userId = await getAuthUserId();
   if (!userId) redirect('/login');
 
-  return <div className="min-h-screen bg-[#FFFFFF] text-[#141414]">{children}</div>;
+  return <div className="min-h-screen bg-[#FFFFFF] text-[#141414]"><MobbinNavbar isAuthenticated />{children}</div>;
 }

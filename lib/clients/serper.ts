@@ -52,8 +52,8 @@ export async function searchRecent(query: string, site: string): Promise<SearchH
   return normalizeSerperResults(await requestSearch(`${query} site:${site}`, 'qdr:w'), site);
 }
 
-export async function searchWeb(query: string) {
-  const data = await requestSearch(query);
+export async function searchWeb(query: string, recency?: 'qdr:w' | 'qdr:m' | 'qdr:y') {
+  const data = await requestSearch(query, recency);
   return (data.organic ?? []).flatMap((item) => item.link ? [{ url: item.link, title: item.title ?? '', snippet: item.snippet ?? '' }] : []);
 }
 
