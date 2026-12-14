@@ -26,7 +26,11 @@ export function CopyButton({
         type="button"
         variant="secondary"
         size="sm"
-        className="transition-transform duration-200 active:scale-[0.97] motion-reduce:transform-none motion-reduce:transition-none"
+        className={
+          copied
+            ? 'h-9 rounded-full border border-emerald-200 bg-emerald-50/90 px-3.5 text-emerald-800 shadow-xs transition-all duration-200'
+            : 'glass-pill h-9 rounded-full px-3.5 text-slate-800 transition-all duration-200 hover:bg-white active:scale-[0.97] motion-reduce:transform-none motion-reduce:transition-none'
+        }
         onClick={async () => {
           try {
             await navigator.clipboard.writeText(text);
@@ -51,9 +55,9 @@ export function CopyButton({
         }}
       >
         {copied ? (
-          <Check className="size-3.5 text-success" aria-hidden="true" />
+          <Check className="size-3.5 text-emerald-600" aria-hidden="true" />
         ) : (
-          <Copy className="size-3.5" aria-hidden="true" />
+          <Copy className="size-3.5 text-slate-500" aria-hidden="true" />
         )}
         {copied ? 'Copied' : label}
       </Button>

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { ClerkProvider } from '@clerk/nextjs';
 import { shadcn } from '@clerk/ui/themes';
-import { Geist_Mono, Plus_Jakarta_Sans } from 'next/font/google';
+import { Bricolage_Grotesque, Geist_Mono, Newsreader, Plus_Jakarta_Sans } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { ThemeProvider } from '@/components/shared/theme-provider';
 import { Toaster } from '@/components/ui/sonner';
@@ -17,6 +17,19 @@ const saansFallback = Plus_Jakarta_Sans({
 const geistMono = Geist_Mono({
   variable: '--font-geist-mono',
   subsets: ['latin'],
+});
+
+const bricolageDisplay = Bricolage_Grotesque({
+  variable: '--font-bricolage',
+  subsets: ['latin'],
+  weight: ['500', '600', '700'],
+});
+
+const newsreaderSerif = Newsreader({
+  variable: '--font-newsreader',
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  style: ['normal', 'italic'],
 });
 
 export const metadata: Metadata = {
@@ -48,7 +61,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${saansFallback.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${saansFallback.variable} ${geistMono.variable} ${bricolageDisplay.variable} ${newsreaderSerif.variable} h-full antialiased`}
     >
       <body
         suppressHydrationWarning

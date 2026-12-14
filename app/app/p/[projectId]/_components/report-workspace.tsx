@@ -2,10 +2,12 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { z } from 'zod';
-import { CircleCheck, Circle, Loader2, Lock, Radio, RefreshCw, TriangleAlert } from 'lucide-react';
+import { CircleCheck, Circle, Loader2, Lock, RefreshCw, Sparkles, TriangleAlert } from 'lucide-react';
 import { TelemetrySchema, type BlockKey } from '@/lib/ai/schemas';
 import { BLOCKS } from '@/lib/blocks/catalog';
 import { ReportSnapshotSchema, type ReportSnapshot } from '@/lib/blocks/view';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -15,6 +17,7 @@ import { track } from '@/lib/analytics/client';
 import { BlockContent } from './block-content';
 import { Paywall } from './paywall';
 import { RadarFeed } from './radar-feed';
+import { ScanTelemetrySection } from './scan-telemetry-section';
 
 export function ReportWorkspace({ initial, checkoutUrl, sample = false }: { initial: ReportSnapshot; checkoutUrl: string | null; sample?: boolean }) {
   const [report, setReport] = useState(initial);
@@ -26,7 +29,6 @@ export function ReportWorkspace({ initial, checkoutUrl, sample = false }: { init
   const loading = useRef(false);
   const queued = useRef(false);
   const scanning = report.project.scan_status === 'pending' || report.project.scan_status === 'scanning';
-  const finished = report.blocks.filter((block) => ['ready', 'partial', 'failed'].includes(block.status)).length;
   const available = report.blocks.filter((block) => block.status === 'ready' || block.status === 'partial').length;
 
   const refresh = useCallback(async () => {
@@ -99,28 +101,277 @@ export function ReportWorkspace({ initial, checkoutUrl, sample = false }: { init
   }
 
   const source = report.project.live_url ?? (report.project.github_repo ? `https://github.com/${report.project.github_repo}` : null);
+  const fullWidthBlocks = new Set<BlockKey>([
+    'block_01_xray',
+    'block_04_gaps_diff',
+    'block_07_ads_cold_dm',
+    'block_08_sample_posts',
+    'block_09_radar_communities',
+    'block_10_tools_stack',
+  ]);
+
   return <div className="space-y-6">
-    <header className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-6">
-      <div className="min-w-0"><div className="mb-3 flex flex-wrap items-center gap-2"><Badge variant="secondary">{sample ? 'SAMPLE REPORT' : scanning ? 'Scan in progress' : report.project.scan_status === 'failed' ? 'Scan stopped' : `${available}/${BLOCKS.length} sections ready`}</Badge><span className="font-mono text-[10px] text-muted-foreground">PRODUCT EVIDENCE / GTM REPORT</span></div><h1 className="break-words text-2xl font-semibold tracking-tight sm:text-3xl">{report.project.name}</h1><div className="mt-3 flex flex-wrap gap-2">{source && <SourceChip source={source} />}{report.project.github_repo && report.project.live_url && <SourceChip source={`https://github.com/${report.project.github_repo}`} />}</div></div>
-      <div className="flex items-center gap-2"><Button variant="outline" onClick={() => void refresh()} disabled={sample}><RefreshCw className="size-3.5" />Refresh report</Button>{!report.paid && checkoutUrl && <Button asChild variant="outline"><a href={checkoutUrl}>Unlock report — $29</a></Button>}</div>
+    <header className="glass-card relative overflow-hidden rounded-[28px] p-6 sm:p-7">
+      <div className="flex flex-wrap items-start justify-between gap-5">
+        <div className="min-w-0 space-y-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge
+              variant="secondary"
+              className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${
+                scanning
+                  ? 'border-blue-500/25 bg-blue-500/10 text-blue-700'
+                  : report.project.scan_status === 'failed'
+                    ? 'border-amber-500/25 bg-amber-500/10 text-amber-800'
+                    : 'border-emerald-500/25 bg-emerald-500/10 text-emerald-700'
+              }`}
+            >
+              <span
+                className={`mr-1.5 inline-block size-1.5 rounded-full ${
+                  scanning
+                    ? 'bg-blue-600 motion-safe:animate-pulse'
+                    : report.project.scan_status === 'failed'
+                      ? 'bg-amber-600'
+                      : 'bg-emerald-600'
+                }`}
+              />
+              {sample ? 'SAMPLE REPORT' : scanning ? 'Scan in progress' : report.project.scan_status === 'failed' ? 'Scan stopped' : `${available}/${BLOCKS.length} sections ready`}
+            </Badge>
+            <span className="rounded-full border border-black/8 bg-white/70 px-2.5 py-0.5 font-mono text-[10px] tracking-[0.12em] text-muted-foreground uppercase">
+              Product Evidence · GTM Dossier
+            </span>
+          </div>
+          <h1 className="font-display break-words text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+            {report.project.name}
+          </h1>
+          <div className="flex flex-wrap items-center gap-2">
+            {source && <SourceChip source={source} />}
+            {report.project.github_repo && report.project.live_url && <SourceChip source={`https://github.com/${report.project.github_repo}`} />}
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Button
+            variant="outline"
+            onClick={() => void refresh()}
+            disabled={sample}
+            className="glass-pill h-10 cursor-pointer rounded-full px-4 text-xs font-medium"
+          >
+            <RefreshCw className="size-3.5" />
+            Refresh report
+          </Button>
+          {!report.paid && checkoutUrl && (
+            <Button
+              asChild
+              className="h-10 cursor-pointer rounded-full bg-gradient-to-r from-[#0F172A] via-[#1E293B] to-[#006EFF] px-5 text-xs font-semibold text-white shadow-[0_8px_24px_rgba(0,110,255,0.22)] transition-all hover:opacity-95"
+            >
+              <a href={checkoutUrl}>
+                <Sparkles className="size-3.5" />
+                Get full report — $29
+              </a>
+            </Button>
+          )}
+        </div>
+      </div>
     </header>
-    {scanning && <div className="overflow-hidden rounded-lg border border-border bg-card"><div className="flex flex-wrap items-center justify-between gap-4 p-4"><div className="flex min-w-0 items-center gap-3"><span className="relative flex size-10 shrink-0 items-center justify-center rounded-full border border-info/30 bg-info-tint"><Radio className={`size-4 text-info-text ${telemetry?.animation_type === 'radar_sweep' ? 'motion-safe:animate-spin' : 'motion-safe:animate-pulse'}`} /></span><div className="min-w-0"><p aria-live="polite" className="text-sm font-medium">{telemetry?.message ?? 'Waiting for the scan worker'}</p><p className="mt-1 truncate font-mono text-[10px] text-muted-foreground"><span aria-hidden="true">{telemetry?.active_artifact ?? 'Completed sections appear here while the scan continues.'}</span></p></div></div><span className="font-mono text-xs text-muted-foreground tabular-nums">{finished}/{BLOCKS.length} processed · {progress}%</span></div><div role="progressbar" aria-label="Scan milestones completed" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} className="h-1 bg-muted"><div className="h-full bg-success transition-[width] duration-300 motion-reduce:transition-none" style={{ width: `${progress}%` }} /></div></div>}
-    {(notice || report.project.scan_error) && <p role="status" className="flex items-start gap-2 rounded-lg border border-warning/25 bg-warning-tint p-3 text-sm text-warning-text"><TriangleAlert className="mt-0.5 size-4 shrink-0" />{notice || report.project.scan_error}</p>}
-    {report.project.scan_warnings.length > 0 && <details className="rounded-lg border border-warning/25 p-3"><summary className="min-h-11 cursor-pointer text-xs text-warning-text">{report.project.scan_warnings.length} scan warnings</summary><ul className="mt-2 space-y-2 text-xs text-muted-foreground">{report.project.scan_warnings.map((warning) => <li key={warning}>{warning}</li>)}</ul></details>}
-    <div className="grid items-start gap-6 lg:grid-cols-[172px_minmax(0,1fr)]">
-      <nav aria-label="Report blocks" className="flex gap-1 overflow-x-auto border-b border-border pb-3 lg:sticky lg:top-5 lg:flex-col lg:border-b-0 lg:border-r lg:pr-4">{BLOCKS.map((definition, index) => {
-        const row = report.blocks.find((block) => block.key === definition.key);
-        return <a key={definition.key} href={`#${definition.key}`} onClick={() => setSelected(definition.key)} aria-current={selected === definition.key ? 'location' : undefined} className={`flex min-h-11 shrink-0 items-center gap-2 rounded-md px-2 py-2 text-xs transition-colors ${selected === definition.key ? 'bg-muted font-medium text-foreground' : 'text-muted-foreground hover:bg-muted/40 hover:text-foreground'}`}><span className="font-mono tabular-nums">{String(index + 1).padStart(2, '0')}</span><span>{definition.short}</span><span className="ml-auto pl-1" aria-label={row?.status}>{row?.status === 'ready' ? <CircleCheck className="size-3 text-success" /> : row?.status === 'failed' ? <TriangleAlert className="size-3 text-warning-text" /> : row?.status === 'running' ? <Loader2 className="size-3 motion-safe:animate-spin" /> : <Circle className="size-3" />}</span></a>;
-      })}</nav>
-      <div className="grid min-w-0 gap-5 xl:grid-cols-2">{report.blocks.map((block, index) => <Card id={block.key} key={block.key} className={`min-w-0 scroll-mt-6 overflow-hidden py-0 ${['block_01_xray', 'block_04_gaps_diff', 'block_07_ads_cold_dm', 'block_08_sample_posts', 'block_09_radar_communities', 'block_10_tools_stack'].includes(block.key) ? 'xl:col-span-2' : ''} ${block.payload ? 'motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 motion-safe:duration-300' : ''}`}>
-        <CardHeader className="gap-0 border-b border-border bg-muted/30 px-5 py-4"><div className="flex flex-wrap items-start justify-between gap-2"><CardTitle className="flex items-start gap-3 text-sm leading-relaxed"><span className="shrink-0 font-mono text-[11px] text-muted-foreground">{String(index + 1).padStart(2, '0')}</span>{block.title}</CardTitle>{block.locked && <Lock className="mt-1 size-3.5 text-muted-foreground" />}{!block.locked && !scanning && !sample && <Button size="sm" variant="ghost" disabled={!!regenerating} onClick={() => void regenerate(block.key)} aria-label={`Regenerate ${block.title}`} className="min-h-11 shrink-0 px-2 text-xs">{regenerating?.key === block.key ? <Loader2 className="size-3.5 motion-safe:animate-spin" /> : <RefreshCw className="size-3" />}Refresh section</Button>}</div></CardHeader>
-        <CardContent className="p-5">
-          {block.locked ? <div className="flex min-h-48 flex-col items-center justify-center gap-4 rounded-lg border border-dashed border-border bg-muted/20 px-5 text-center"><Lock className="size-5 text-muted-foreground" /><p className="text-sm font-medium">Included in the Validation Pass</p><p className="max-w-xs text-xs leading-relaxed text-muted-foreground">{block.status === 'failed' ? 'This section needs another generation attempt.' : 'Your private recommendations are held on the server.'}</p>{checkoutUrl && <Button asChild variant="outline"><a href={checkoutUrl}>Unlock this report — $29</a></Button>}</div> : block.payload ? <><BlockContent blockKey={block.key} payload={block.payload} />{block.status === 'partial' && <p className="mt-4 text-xs text-warning-text">Refresh failed. Showing the previous saved section.</p>}</> : block.status === 'failed' || report.project.scan_status === 'failed' ? <div className="space-y-3 py-6"><TriangleAlert className="size-5 text-warning-text" /><h3 className="text-sm font-medium">Section unavailable</h3><p className="text-xs leading-relaxed text-muted-foreground">Other sections are saved. Refresh this section after checking the scan warnings.</p></div> : <div className="space-y-4 py-3" aria-label={block.status === 'pending' && !scanning ? 'No saved section' : 'Section pending'}><p className="text-xs text-muted-foreground">{scanning ? block.status === 'running' ? 'Reading evidence for this section…' : 'Waiting for its scan step.' : 'No saved content for this section.'}</p><Skeleton className={`h-5 w-3/4 ${!scanning ? 'animate-none' : ''}`} /><Skeleton className={`h-3 w-full ${!scanning ? 'animate-none' : ''}`} /><Skeleton className={`h-3 w-5/6 ${!scanning ? 'animate-none' : ''}`} /></div>}
-          {block.key === 'block_09_radar_communities' && <div className="mt-6 border-t border-border pt-5"><RadarFeed cards={report.radar} paid={report.paid} projectId={report.project.id} sample={sample} refresh={refresh} />{!report.paid && <p className="mt-3 text-xs text-muted-foreground">One real buyer thread is available as a free preview, when search finds a qualifying result.</p>}</div>}
-        </CardContent>
-      </Card>)}</div>
+    {scanning && (
+      <ScanTelemetrySection
+        project={report.project}
+        blocks={report.blocks}
+        telemetry={telemetry}
+        progress={progress}
+        paid={report.paid}
+        sample={sample}
+        onSelectBlock={setSelected}
+      />
+    )}
+    {(notice || report.project.scan_error) && (
+      <Alert className="glass-card-subtle rounded-2xl border-amber-500/30 bg-amber-50/75 text-amber-950">
+        <TriangleAlert className="size-4 text-amber-600" />
+        <AlertTitle className="text-xs font-semibold uppercase tracking-wide text-amber-900">Scan status notice</AlertTitle>
+        <AlertDescription className="text-xs text-amber-900/90">{notice || report.project.scan_error}</AlertDescription>
+      </Alert>
+    )}
+    {report.project.scan_warnings.length > 0 && (
+      <Accordion type="single" collapsible className="glass-card-subtle rounded-2xl border border-amber-500/25 px-4">
+        <AccordionItem value="warnings" className="border-b-0">
+          <AccordionTrigger className="py-3 text-xs font-medium text-amber-900 hover:no-underline">
+            <span className="flex items-center gap-2">
+              <TriangleAlert className="size-3.5 text-amber-600" />
+              {report.project.scan_warnings.length} scan warnings
+            </span>
+          </AccordionTrigger>
+          <AccordionContent>
+            <ul className="space-y-1.5 pb-2 text-xs text-muted-foreground">
+              {report.project.scan_warnings.map((warning) => (
+                <li key={warning} className="rounded-lg bg-white/60 px-3 py-1.5 font-mono text-[11px]">{warning}</li>
+              ))}
+            </ul>
+          </AccordionContent>
+        </AccordionItem>
+      </Accordion>
+    )}
+    <div className="grid items-start gap-6 lg:grid-cols-[200px_minmax(0,1fr)]">
+      <nav aria-label="Report blocks" className="glass-nav flex gap-1.5 overflow-x-auto rounded-[24px] p-2 lg:sticky lg:top-20 lg:flex-col lg:p-2.5">
+        <div className="hidden items-center justify-between px-2.5 pb-1.5 pt-1 lg:flex">
+          <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">12 Blocks</span>
+          <span className="font-mono text-[10px] tabular-nums text-muted-foreground">{available}/{BLOCKS.length}</span>
+        </div>
+        {BLOCKS.map((definition, index) => {
+          const row = report.blocks.find((block) => block.key === definition.key);
+          const isActive = selected === definition.key;
+          return (
+            <a
+              key={definition.key}
+              href={`#${definition.key}`}
+              onClick={() => setSelected(definition.key)}
+              aria-current={isActive ? 'location' : undefined}
+              className={`flex min-h-10 shrink-0 items-center gap-2 rounded-xl px-2.5 py-2 text-xs transition-all ${
+                isActive
+                  ? 'border border-black/10 bg-white/95 font-semibold text-foreground shadow-[0_2px_10px_rgba(15,23,42,0.06)]'
+                  : 'border border-transparent text-muted-foreground hover:bg-white/60 hover:text-foreground'
+              }`}
+            >
+              <span className={`rounded-md px-1.5 py-0.5 font-mono text-[10px] tabular-nums ${isActive ? 'bg-blue-600/10 text-blue-700' : 'bg-black/[0.04] text-muted-foreground'}`}>
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <span className="truncate">{definition.short}</span>
+              <span className="ml-auto pl-1" aria-label={row?.status}>
+                {row?.status === 'ready' ? (
+                  <CircleCheck className="size-3.5 text-emerald-600" />
+                ) : row?.status === 'failed' ? (
+                  <TriangleAlert className="size-3.5 text-amber-600" />
+                ) : row?.status === 'running' ? (
+                  <Loader2 className="size-3.5 text-blue-600 motion-safe:animate-spin" />
+                ) : (
+                  <Circle className="size-3.5 text-slate-400" />
+                )}
+              </span>
+            </a>
+          );
+        })}
+      </nav>
+      <div className="grid min-w-0 gap-5 xl:grid-cols-2">
+        {report.blocks.map((block, index) => (
+          <Card
+            id={block.key}
+            key={block.key}
+            className={`glass-card min-w-0 scroll-mt-24 overflow-hidden rounded-[28px] py-0 transition-shadow duration-200 hover:shadow-[0_16px_44px_rgba(15,23,42,0.08)] ${
+              fullWidthBlocks.has(block.key) ? 'xl:col-span-2' : ''
+            } ${block.payload ? 'motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 motion-safe:duration-300' : ''}`}
+          >
+            <CardHeader className="glass-header gap-0 px-5 py-4 sm:px-6">
+              <div className="flex flex-wrap items-center justify-between gap-2.5">
+                <CardTitle className="flex min-w-0 items-center gap-3 text-base leading-snug">
+                  <span className="shrink-0 rounded-lg border border-black/8 bg-white/80 px-2 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-foreground/80 shadow-2xs">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
+                  <span className="font-display font-bold tracking-tight text-foreground">{block.title}</span>
+                </CardTitle>
+                <div className="flex items-center gap-2">
+                  {block.locked ? (
+                    <Badge variant="outline" className="rounded-full border-black/10 bg-white/75 px-2.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+                      <Lock className="mr-1 size-3" />
+                      Validation Pass
+                    </Badge>
+                  ) : !scanning && !sample ? (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      disabled={!!regenerating}
+                      onClick={() => void regenerate(block.key)}
+                      aria-label={`Regenerate ${block.title}`}
+                      className="glass-pill h-8 cursor-pointer rounded-full px-3 text-xs font-medium text-foreground/80 hover:text-foreground"
+                    >
+                      {regenerating?.key === block.key ? <Loader2 className="size-3.5 motion-safe:animate-spin" /> : <RefreshCw className="size-3" />}
+                      Refresh section
+                    </Button>
+                  ) : block.status === 'ready' ? (
+                    <Badge variant="secondary" className="rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[10px] text-emerald-700">
+                      Ready
+                    </Badge>
+                  ) : block.status === 'running' ? (
+                    <Badge variant="secondary" className="rounded-full border border-blue-500/20 bg-blue-500/10 px-2.5 py-0.5 font-mono text-[10px] text-blue-700">
+                      Scanning
+                    </Badge>
+                  ) : null}
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent className="p-5 sm:p-6">
+              {block.locked ? (
+                <div className="glass-card-subtle flex min-h-48 flex-col items-center justify-center gap-4 rounded-2xl border border-dashed border-black/15 px-5 py-7 text-center">
+                  <div className="flex size-10 items-center justify-center rounded-full border border-black/10 bg-white/85 shadow-xs">
+                    <Lock className="size-4 text-muted-foreground" />
+                  </div>
+                  <div className="space-y-1">
+                    <p className="font-display text-base font-bold text-foreground">Included in the Validation Pass</p>
+                    <p className="max-w-xs text-xs leading-relaxed text-muted-foreground">
+                      {block.status === 'failed' ? 'This section needs another generation attempt.' : 'Your private recommendations are held on the server.'}
+                    </p>
+                  </div>
+                  {checkoutUrl && (
+                    <Button
+                      asChild
+                      className="h-9 cursor-pointer rounded-full bg-gradient-to-r from-[#0F172A] to-[#006EFF] px-4 text-xs font-semibold text-white shadow-sm hover:opacity-95"
+                    >
+                      <a href={checkoutUrl}>Get full report — $29</a>
+                    </Button>
+                  )}
+                </div>
+              ) : block.payload ? (
+                <>
+                  <BlockContent blockKey={block.key} payload={block.payload} />
+                  {block.status === 'partial' && (
+                    <Alert className="mt-4 rounded-xl border-amber-500/25 bg-amber-50/70">
+                      <TriangleAlert className="size-4 text-amber-600" />
+                      <AlertDescription className="text-xs text-amber-900">
+                        Refresh failed. Showing the previous saved section.
+                      </AlertDescription>
+                    </Alert>
+                  )}
+                </>
+              ) : block.status === 'failed' || report.project.scan_status === 'failed' ? (
+                <div className="glass-card-subtle space-y-2.5 rounded-2xl border border-amber-500/25 p-5">
+                  <div className="flex items-center gap-2 text-amber-700">
+                    <TriangleAlert className="size-4" />
+                    <h3 className="font-display text-sm font-bold">Section unavailable</h3>
+                  </div>
+                  <p className="text-xs leading-relaxed text-muted-foreground">
+                    Other sections are saved. Refresh this section after checking the scan warnings.
+                  </p>
+                </div>
+              ) : (
+                <div className="glass-card-subtle space-y-3.5 rounded-2xl p-5" aria-label={block.status === 'pending' && !scanning ? 'No saved section' : 'Section pending'}>
+                  <div className="flex items-center gap-2">
+                    <span className={`size-2 rounded-full ${scanning && block.status === 'running' ? 'bg-blue-600 motion-safe:animate-pulse' : 'bg-slate-400'}`} />
+                    <p className="text-xs font-medium text-muted-foreground">
+                      {scanning ? block.status === 'running' ? 'Reading evidence for this section…' : 'Waiting for its scan step.' : 'No saved content for this section.'}
+                    </p>
+                  </div>
+                  <Skeleton className={`h-5 w-3/4 bg-black/[0.06] ${!scanning ? 'animate-none' : ''}`} />
+                  <Skeleton className={`h-3.5 w-full bg-black/[0.05] ${!scanning ? 'animate-none' : ''}`} />
+                  <Skeleton className={`h-3.5 w-5/6 bg-black/[0.05] ${!scanning ? 'animate-none' : ''}`} />
+                </div>
+              )}
+              {block.key === 'block_09_radar_communities' && (
+                <div className="mt-6 border-t border-black/8 pt-6">
+                  <RadarFeed cards={report.radar} paid={report.paid} projectId={report.project.id} sample={sample} refresh={refresh} />
+                  {!report.paid && (
+                    <p className="mt-3 text-xs text-muted-foreground">
+                      One real buyer thread is available as a free preview, when search finds a qualifying result.
+                    </p>
+                  )}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        ))}
+      </div>
     </div>
-    {!report.paid && <div className="mx-auto max-w-lg"><Paywall checkoutUrl={checkoutUrl} projectId={report.project.id} /></div>}
-    <footer className="border-t border-border py-5 text-center font-mono text-[10px] text-muted-foreground">{sample ? 'SAMPLE DATA · ' : ''}{BLOCKS.length} report sections · Evidence, suggestions, and drafts · Human review before posting</footer>
+    {!report.paid && <div className="mx-auto max-w-2xl"><Paywall checkoutUrl={checkoutUrl} projectId={report.project.id} /></div>}
+    <footer className="flex justify-center py-4">
+      <div className="glass-pill rounded-full px-4 py-2 text-center font-mono text-[10px] tracking-wide text-muted-foreground">
+        {sample ? 'SAMPLE DATA · ' : ''}{BLOCKS.length} report sections · Evidence, suggestions, and drafts · Human review before posting
+      </div>
+    </footer>
   </div>;
 }

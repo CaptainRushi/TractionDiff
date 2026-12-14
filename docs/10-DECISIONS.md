@@ -149,3 +149,10 @@
 **Decision:** Adopt the measured Mobbin light monochrome design system (`#FFFFFF` canvas, `#141414` charcoal ink/actions, `#707070` secondary copy, `#ADADAD` metadata, `#4040400F` tonal surfaces, `1px` inset hairline rings, zero drop shadows) across all routes, install `framer-motion` for `0.15s–0.5s` `cubic-bezier(0, 0, 0.2, 1)` layout/state transitions with `useReducedMotion()`, and map a geometric sans fallback stack (`Plus Jakarta Sans`) to `--font-saans` until local `saans` `.woff2` files are supplied.  
 **Reason:** Replaces dark-mode-first v0.1 styling with the v2 Mobbin-measured light editorial UI specification across all 12 intelligence blocks and supporting pages.  
 **Trade-off:** Adds `framer-motion` as a runtime dependency and bridges v0.1 Supabase data through a typed adapter (`lib/design/v2-adapter.ts`) for v2 blocks whose API endpoints are not yet provisioned.
+
+## ADR-020 — Astryx UI primitives and Hairline isometric scanning figure
+
+**Status:** Accepted  
+**Decision:** Install `@astryxdesign/core@0.7.24`, `@astryxdesign/theme-neutral@0.7.24`, `@astryxdesign/cli@0.7.24`, and `@stylexjs/stylex`, wire the Tailwind v4 cascade-layer order (`@layer reset, theme, base, astryx-base, astryx-theme, components, utilities`) in `app/globals.css`, and build the live scanning section (`ScanTelemetrySection`) with Astryx components (`Theme`, `Card`, `ClickableCard`, `Badge`, `StatusDot`, `Timer`, `ProgressBar`, `Grid`, `HStack`, `VStack`, `Heading`, `Text`, `Divider`) paired with a verified isometric Hairline scanner figure (`scanbed`) mounted on the fixed `@lucasmarkes/hairline` kernel (`lib/hairline/kernel.ts`).  
+**Reason:** Owner requested Astryx components and a Hairline scanning animation for the scanning section while keeping existing Tailwind v4 / shadcn routes unaffected.  
+**Trade-off:** Adds `@astryxdesign/*` and `@stylexjs/stylex` dependencies plus a self-contained Hairline SVG engine in `lib/hairline/`.
