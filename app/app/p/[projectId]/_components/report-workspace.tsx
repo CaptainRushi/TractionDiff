@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { SourceChip } from '@/components/shared/source-chip';
+import { TwelveBlockStepsTree } from '@/components/scan/ScanBranchedTree';
 import type { AgentActivity } from '@/components/scan/active-agents';
 import { ScanActivity } from '@/components/scan/scan-activity';
 import { track } from '@/lib/analytics/client';
@@ -109,6 +110,11 @@ export function ReportWorkspace({ initial, checkoutUrl, sample = false }: { init
     } catch (error) { setRegenerating(null); setNotice(error instanceof Error ? error.message : 'Could not queue regeneration'); }
   }
 
+  const blockStatuses = new Map(report.blocks.map((block) => [block.key, block.status]));
+  const runningBlock =
+    report.blocks.find((block) => block.status === 'running') ??
+    report.blocks.find((block) => block.status === 'pending') ??
+    report.blocks[report.blocks.length - 1];
   const source = report.project.live_url ?? (report.project.github_repo ? `https://github.com/${report.project.github_repo}` : null);
   const displayedAgents = sample ? {
     competitor_agent: { tool: 'scrape_web_page', target: 'example.com' },
@@ -139,7 +145,24 @@ export function ReportWorkspace({ initial, checkoutUrl, sample = false }: { init
         )}
       </header>
 
-      {scanning && <ScanActivity message={scanMessage} progress={sample ? 38 : progress} finished={finished} total={BLOCKS.length} agents={displayedAgents} />}
+      {scanning && (
+        <div className="space-y-4">
+          <ScanActivity message={scanMessage} progress={sample ? 38 : progress} finished={finished} total={BLOCKS.length} agents={displayedAgents} />
+          <div className="rounded-[24px] border border-border bg-white p-5">
+            <TwelveBlockStepsTree
+              activeBlockKey={runningBlock?.key ?? selected}
+              blockStatuses={blockStatuses}
+              onSelectBlock={(key) => {
+                const blockKey = key as BlockKey;
+                setSelected(blockKey);
+                document.getElementById(blockKey)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }}
+              width={420}
+              className="w-full"
+            />
+          </div>
+        </div>
+      )}
       {(notice || report.project.scan_error) && (
         <p role="status" className="flex items-start gap-2 rounded-xl border border-warning/25 bg-warning-tint p-3 text-sm text-warning-text">
           <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />{notice || report.project.scan_error}

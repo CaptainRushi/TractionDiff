@@ -160,3 +160,17 @@
 **Limits** The collector reserves two repository reads for the evaluator and up to three site reads for competitor research, within the 15-file and five-page scan caps. Agents share the per-platform search allowances across waves. OpenRouter usage is measured per model step. Completed wave costs and the running agent's own costs inform the $0.45 downgrade trigger. Parallel calls already in flight may finish. Store sanitized execution metadata for owners and surface active agents through the existing report stream.
 
 **Migration** Apply `0012_ai_agents_orchestration.sql` after `0011_dev_regeneration_atomic.sql`. New RLS uses the existing Clerk-compatible JWT subject helper.
+
+## ADR-021 — Paper Shaders (`@paper-design/shaders`) for LiquidMetalButton
+
+**Status:** Accepted  
+**Decision:** Install `@paper-design/shaders` to power `components/ui/liquid-metal-button.tsx` (`ShaderMount` + `liquidMetalFragmentShader`) for the hero primary scan CTA.  
+**Reason:** Requested by owner; provides hardware-accelerated WebGL2 liquid-metal border shading with strict TypeScript types (`ShaderMount`).  
+**Trade-off:** Adds `@paper-design/shaders` as a client runtime dependency with a dark pill fallback when WebGL2 is unavailable.
+
+## ADR-022 — Hugeicons (`@hugeicons/react`, `@hugeicons/core-free-icons`) for BranchedMenu
+
+**Status:** Accepted  
+**Decision:** Install `@hugeicons/react` and `@hugeicons/core-free-icons` to support React Bits `<BranchedMenu />` (`components/ui/BranchedMenu.jsx`) across live scan/scrape and 12-block execution states.  
+**Reason:** Requested by owner; `BranchedMenu` renders animated SVG branch paths alongside Hugeicons step icons.  
+**Trade-off:** Adds Hugeicons client dependencies scoped to scan telemetry and branched step trees.

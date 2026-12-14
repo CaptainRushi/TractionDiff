@@ -2,72 +2,102 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useRef } from 'react';
-import { Menu } from 'lucide-react';
 import { Logo } from '@/components/shared/logo';
+import GlassSurface from '@/components/ui/GlassSurface';
 
 const PUBLIC_LINKS = [
-  { href: '/#audits', label: 'Sample reports' },
-  { href: '/tools', label: 'Tools' },
+  { href: '/#audits', label: 'Audits' },
+  { href: '/#audits', label: 'Competitors' },
+  { href: '/#audits', label: 'Live Radar' },
+  { href: '/tools', label: 'Tools Directory' },
   { href: '/pricing', label: 'Pricing' },
-];
+] as const;
 
 const WORKSPACE_LINKS = [
   { href: '/app', label: 'Audits' },
   { href: '/tools', label: 'Tools' },
   { href: '/app/account', label: 'Account' },
-];
+] as const;
 
 export function MobbinNavbar({ isAuthenticated = false }: { isAuthenticated?: boolean }) {
   const pathname = usePathname();
   const workspace = pathname === '/app' || pathname.startsWith('/app/');
   const links = workspace ? WORKSPACE_LINKS : PUBLIC_LINKS;
-  const menu = useRef<HTMLDetailsElement>(null);
-  const summary = useRef<HTMLElement>(null);
-  const action = isAuthenticated && !workspace
-    ? { href: '/app', label: 'Workspace' }
-    : { href: '/app/new', label: isAuthenticated ? 'New scan' : 'Scan free' };
-
-  function closeMenu() {
-    if (menu.current) menu.current.open = false;
-  }
+  const action =
+    isAuthenticated && !workspace
+      ? { href: '/app', label: 'Open Workspace', mobileLabel: 'Workspace' }
+      : {
+          href: '/app/new',
+          label: isAuthenticated ? 'New scan' : 'Scan for free',
+          mobileLabel: isAuthenticated ? 'New scan' : 'Scan free',
+        };
 
   return (
-    <header className="sticky top-0 z-50 border-b border-[#141414]/10 bg-white/95 text-[#141414] backdrop-blur-md">
-      <div className="mx-auto grid h-[67px] max-w-[1280px] grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-4 sm:px-8 md:grid-cols-[1fr_auto_1fr]">
-        <Link href="/" aria-label="TractionDiff home" className="w-fit rounded-md">
-          <Logo size="sm" />
-        </Link>
-        <nav aria-label="Main navigation" className="hidden items-center gap-1 md:flex">
-          {links.map(({ href, label }) => (
-            <Link key={href} href={href} aria-current={pathname === href ? 'page' : undefined}
-              className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-4 text-sm font-medium text-[#666] hover:bg-[#f5f5f5] hover:text-[#141414] aria-[current=page]:bg-[#f5f5f5] aria-[current=page]:text-[#141414]">
-              {label}
+    <header className="fixed top-5 inset-x-3 sm:inset-x-5 z-50 pointer-events-none">
+      <div className="pointer-events-auto mx-auto max-w-[1120px]">
+        <GlassSurface
+          width="100%"
+          height={56}
+          borderRadius={28}
+          distortionScale={-140}
+          displace={1.1}
+          blur={11}
+          borderWidth={0.07}
+          brightness={50}
+          opacity={0.93}
+          backgroundOpacity={0.84}
+          saturation={1.15}
+          redOffset={0}
+          greenOffset={8}
+          blueOffset={16}
+          className="transition duration-150"
+        >
+          <div className="flex h-full w-full items-center justify-between gap-2 px-0.5 pl-2 sm:px-1 sm:pl-3">
+            <Link href="/" aria-label="TractionDiff home" className="shrink-0">
+              <Logo />
             </Link>
-          ))}
-        </nav>
-        <div className="flex items-center justify-end gap-2">
-          {!isAuthenticated && <Link className="hidden min-h-11 items-center rounded-full px-3 text-sm font-medium text-[#666] hover:text-[#141414] md:inline-flex" href="/login">Log in</Link>}
-          <Link href={action.href} className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full bg-[#141414] px-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#292929] sm:px-5">
-            {action.label}
-          </Link>
-          <details ref={menu} className="relative md:hidden" onKeyDown={(event) => {
-            if (event.key === 'Escape' && menu.current?.open) {
-              closeMenu();
-              summary.current?.focus();
-            }
-          }}>
-            <summary ref={(element) => { summary.current = element; }} aria-label="Navigation menu" className="flex size-11 cursor-pointer list-none items-center justify-center rounded-full border border-[#141414]/10 hover:bg-[#f5f5f5] [&::-webkit-details-marker]:hidden">
-              <Menu className="size-[18px]" aria-hidden="true" />
-            </summary>
-            <nav aria-label="Mobile navigation" className="absolute right-0 top-full mt-2 w-52 rounded-[20px] border border-[#141414]/10 bg-white p-2">
-              {links.map(({ href, label }) => (
-                <Link key={href} href={href} onClick={closeMenu} aria-current={pathname === href ? 'page' : undefined} className="flex min-h-11 items-center rounded-xl px-3 text-sm font-medium hover:bg-[#f5f5f5] aria-[current=page]:bg-[#f5f5f5]">{label}</Link>
+
+            <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-1">
+              {links.map((item) => (
+                <Link
+                  key={item.label}
+                  href={item.href}
+                  aria-current={pathname === item.href ? 'page' : undefined}
+                  className="flex h-9 items-center whitespace-nowrap rounded-full px-3 type-body-sm font-medium text-[#3F3F46] hover:bg-[#4040400F] hover:text-[#141414] aria-[current=page]:bg-[#4040400F] aria-[current=page]:text-[#141414] transition duration-150"
+                >
+                  {item.label}
+                </Link>
               ))}
-              {!isAuthenticated && <Link href="/login" onClick={closeMenu} className="flex min-h-11 items-center rounded-xl px-3 text-sm font-medium hover:bg-[#f5f5f5]">Log in</Link>}
             </nav>
-          </details>
-        </div>
+
+            <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+              {!isAuthenticated && (
+                <Link
+                  href="/login"
+                  className="inline-flex h-9 items-center justify-center whitespace-nowrap rounded-full px-2.5 sm:px-3 type-label-sm text-[#141414] hover:bg-[#4040400F] transition duration-150"
+                >
+                  Log in
+                </Link>
+              )}
+              {isAuthenticated && !workspace && (
+                <Link
+                  href="/app/account"
+                  aria-label="Account settings"
+                  className="flex size-9 items-center justify-center rounded-full bg-[#4040400F] type-label-sm text-[#141414] hover:bg-[#141414]/10 transition duration-150"
+                >
+                  A
+                </Link>
+              )}
+              <Link
+                href={action.href}
+                className="inline-flex h-10 items-center justify-center whitespace-nowrap rounded-full bg-[#141414] px-3.5 sm:px-4 type-label-sm text-[#FFFFFF] hover:opacity-90 active:scale-[0.98] transition-[transform,opacity] duration-150"
+              >
+                <span className="sm:hidden">{action.mobileLabel}</span>
+                <span className="hidden sm:inline">{action.label}</span>
+              </Link>
+            </div>
+          </div>
+        </GlassSurface>
       </div>
     </header>
   );

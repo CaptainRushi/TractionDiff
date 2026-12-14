@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { CheckCircle2, Circle, Loader2 } from 'lucide-react';
+import { ScanPipelineTree } from '@/components/scan/ScanBranchedTree';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -174,47 +174,17 @@ export function ScanProgress({ project }: { project: ProjectProgress }) {
           </ul>
         ) : null}
 
-        <ol className="divide-y divide-border rounded-[20px] bg-muted/40 px-4" aria-live="polite">
-          {STAGES.map((stage, index) => {
-            const state =
-              status === 'failed'
-                ? index < current
-                  ? 'done'
-                  : 'upcoming'
-                : index < current
-                  ? 'done'
-                  : index === current
-                    ? status === 'ready'
-                      ? 'done'
-                      : 'current'
-                    : 'upcoming';
-            return (
-              <li
-                key={stage}
-                className={
-                  state === 'upcoming'
-                    ? 'flex items-center gap-3 py-3.5 text-sm text-muted-foreground'
-                    : 'flex items-center gap-3 py-3.5 text-sm font-medium text-foreground'
-                }
-              >
-                {state === 'done' ? (
-                  <CheckCircle2 className="size-4 shrink-0 text-success" aria-hidden="true" />
-                ) : state === 'current' ? (
-                  <Loader2
-                    className="size-4 shrink-0 animate-spin text-foreground"
-                    aria-hidden="true"
-                  />
-                ) : (
-                  <Circle className="size-4 shrink-0 text-muted-foreground/60" aria-hidden="true" />
-                )}
-                <span>
-                  {stage}
-                  {state === 'current' ? <span className="sr-only"> (current step)</span> : null}
-                </span>
-              </li>
-            );
-          })}
-        </ol>
+        <div className="rounded-[20px] bg-muted/40 p-4" aria-live="polite">
+          <ScanPipelineTree
+            stages={STAGES.map((label, index) => ({
+              value: `stage-${index}`,
+              label,
+            }))}
+            activeValue={`stage-${status === 'ready' ? STAGES.length - 1 : current}`}
+            width={500}
+            className="w-full"
+          />
+        </div>
 
         {status === 'failed' ? (
           <div className="space-y-3">
