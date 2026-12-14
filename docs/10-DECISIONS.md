@@ -174,3 +174,10 @@
 **Decision:** Install `@hugeicons/react` and `@hugeicons/core-free-icons` to support React Bits `<BranchedMenu />` (`components/ui/BranchedMenu.jsx`) across live scan/scrape and 12-block execution states.  
 **Reason:** Requested by owner; `BranchedMenu` renders animated SVG branch paths alongside Hugeicons step icons.  
 **Trade-off:** Adds Hugeicons client dependencies scoped to scan telemetry and branched step trees.
+
+## ADR-023 — Astryx UI primitives and Hairline isometric scanning figure
+
+**Status:** Accepted  
+**Decision:** Install `@astryxdesign/core@0.7.24`, `@astryxdesign/theme-neutral@0.7.24`, `@astryxdesign/cli@0.7.24`, and `@stylexjs/stylex`, wire the Tailwind v4 cascade-layer order (`@layer reset, theme, base, astryx-base, astryx-theme, components, utilities`) in `app/globals.css`, and build the live scanning section (`ScanTelemetrySection`) with Astryx components (`Theme`, `Card`, `ClickableCard`, `Badge`, `StatusDot`, `Timer`, `ProgressBar`, `Grid`, `HStack`, `VStack`, `Heading`, `Text`, `Divider`) paired with a verified isometric Hairline scanner figure (`scanbed`) mounted on the `@lucasmarkes/hairline` kernel (`public/hairline/kernel.js` + `lib/hairline/scanbed.ts`).  
+**Reason:** Owner requested Astryx components and a Hairline scanning animation for the scanning section while keeping existing Tailwind v4 / shadcn routes unaffected.  
+**Trade-off:** Adds `@astryxdesign/*` and `@stylexjs/stylex` dependencies plus a self-contained Hairline SVG engine in `lib/hairline/` and `public/hairline/`.

@@ -50,9 +50,11 @@ export default async function ProjectPage({
         ? null
         : buildCheckoutUrl({ userId: user.id, projectId, email: user.email ?? '' });
       return (
-        <main id="main-content" className="mx-auto max-w-[1280px] px-4 py-6 sm:px-8 sm:py-9">
-          <ReportWorkspace initial={report} checkoutUrl={checkoutUrl} />
-        </main>
+        <div className="glass-platform-bg min-h-screen">
+          <main id="main-content" className="mx-auto max-w-[1440px] px-4 py-6 sm:px-8 sm:py-9">
+            <ReportWorkspace initial={report} checkoutUrl={checkoutUrl} />
+          </main>
+        </div>
       );
     }
   }
