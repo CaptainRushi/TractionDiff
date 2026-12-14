@@ -12,7 +12,7 @@ export async function critiqueTools(job: AgentJob, inventory: z.infer<typeof Blo
   const catalog = await recommendTools(job.db, inventory, job.context.tool_gaps ?? [], job.context.monthly_budget ?? null)
     .catch(() => null);
   return runSpecializedAgent({
-    job, name: 'tools_critic_agent', model: MODELS.cheap, progress: 48, blocks: [key], schema: ToolsCriticOutputSchema,
+    job, name: 'tools_critic_agent', model: MODELS.cheap, progress: 60, blocks: [key], schema: ToolsCriticOutputSchema,
     tools: ['query_tools_catalog'],
     researchTask: 'Inspect catalog records for tools that close observed gaps and fit the budget. Consider monitoring, analytics, edge security, email, CRM and legal needs, then the four creative shelves.',
     prepareStep: () => ({ stepNumber }) => stepNumber === 0 ? { toolChoice: { type: 'tool', toolName: 'query_tools_catalog' } } : undefined,

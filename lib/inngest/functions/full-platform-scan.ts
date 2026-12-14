@@ -144,12 +144,10 @@ export const fullPlatformScan = inngest.createFunction({
     source_refs: [...new Set([...context.source_refs, ...evaluator.data?.artifactRefs ?? []])],
     evidence: [context.evidence, truncate(JSON.stringify({ inventory, audit: evaluator.data?.audit }), 12_000)].join('\n\n'),
   };
-  const [rivals, toolMatches] = await Promise.all([
-    step.run('agent-competitor', () => compareCompetitors(job(evaluated, evaluator.cost), {
-      ownUrl: project.live_url, known: intake?.known_competitors ?? [], scrapeBudget: source.scrapeBudget,
-    })),
-    step.run('agent-tools-critic', () => critiqueTools(job(evaluated, evaluator.cost), inventory)),
-  ]);
+  const rivals = await step.run('agent-competitor', () => compareCompetitors(job(evaluated, evaluator.cost), {
+    ownUrl: project.live_url, known: intake?.known_competitors ?? [], scrapeBudget: source.scrapeBudget,
+  }));
+  const toolMatches = await step.run('agent-tools-critic', () => critiqueTools(job(evaluated, evaluator.cost + rivals.cost), inventory));
   warnings.push(...rivals.warnings, ...toolMatches.warnings);
   const market: SavedContext = {
     ...evaluated,
@@ -158,15 +156,13 @@ export const fullPlatformScan = inngest.createFunction({
     evidence: [evaluated.evidence, truncate(JSON.stringify(rivals.data?.matrix ?? null), LIMITS.MAX_COMPETITOR_EVIDENCE_CHARS)].join('\n\n'),
   };
   const waveThreeCost = evaluator.cost + rivals.cost + toolMatches.cost;
-  const [strategy, buyerPain] = await Promise.all([
-    step.run('agent-strategist', () => planStrategy(job(market, waveThreeCost))),
-    step.run('agent-scraper', () => findBuyerPain(job(market, waveThreeCost), {
-      name: project.name, url: project.live_url ?? (project.github_repo ? 'https://github.com/' + project.github_repo : 'Unavailable'),
-      inventory, pain: intake?.core_problem_solved,
-      rivals: rivals.data?.candidates.map(({ name }) => name) ?? [],
-      searchBudget: rivals.data?.searchBudget,
-    })),
-  ]);
+  const strategy = await step.run('agent-strategist', () => planStrategy(job(market, waveThreeCost)));
+  const buyerPain = await step.run('agent-scraper', () => findBuyerPain(job(market, waveThreeCost + strategy.cost), {
+    name: project.name, url: project.live_url ?? (project.github_repo ? 'https://github.com/' + project.github_repo : 'Unavailable'),
+    inventory, pain: intake?.core_problem_solved,
+    rivals: rivals.data?.candidates.map(({ name }) => name) ?? [],
+    searchBudget: rivals.data?.searchBudget,
+  }));
   warnings.push(...strategy.warnings, ...buyerPain.warnings);
   const copyContext: SavedContext = {
     ...market,

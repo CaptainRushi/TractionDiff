@@ -1,7 +1,7 @@
 import { isAgentReachConfigured, readWebPage } from '@/lib/clients/agent-reach';
 import { fetchJinaReader } from '@/lib/clients/agent-web';
 import { mapSite, scrapePages } from '@/lib/clients/firecrawl';
-import { probeWebsite } from '@/lib/clients/website-probe';
+import { probeUrlExists, probeWebsite } from '@/lib/clients/website-probe';
 import { LIMITS } from '@/lib/config/limits';
 import { redactSecrets, truncate } from '@/lib/utils/text';
 import { isPublicHttpUrl, rankPages } from '@/lib/utils/url';
@@ -121,6 +121,25 @@ export async function readWebsiteMultiTier(
   };
 }
 
+function extractMarkdownLinks(markdown: string, baseUrl: string): string[] {
+  let origin: string;
+  try {
+    origin = new URL(baseUrl).origin;
+  } catch {
+    return [];
+  }
+  const found: string[] = [];
+  for (const match of markdown.matchAll(/\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g)) {
+    try {
+      const target = new URL(match[1], baseUrl);
+      if (target.origin === origin) found.push(`${target.origin}${target.pathname}`);
+    } catch {
+      // Ignore malformed markdown link targets.
+    }
+  }
+  return [...new Set(found)];
+}
+
 export async function scanWebsite(
   url: string | null,
   pageBudget: number = LIMITS.MAX_WEB_PAGES,
@@ -182,7 +201,10 @@ export async function scanWebsite(
       : [];
   // Only assert missing legal pages when the site actually produced evidence.
   if (usable || scraped.pages.length > 0) {
-    const legal = [...refs, ...(usable?.linked_pages ?? [])];
+    const markdownLinks = scraped.pages.flatMap(({ url: pageUrl, markdown }) =>
+      extractMarkdownLinks(markdown, pageUrl),
+    );
+    const legal = [...refs, ...(usable?.linked_pages ?? []), ...markdownLinks];
     const legalPath = (link: string) => {
       try {
         return new URL(link).pathname;
@@ -190,13 +212,30 @@ export async function scanWebsite(
         return '';
       }
     };
-    if (!legal.some((link) => /terms/i.test(legalPath(link)))) gaps.push('terms_missing');
-    if (!legal.some((link) => /privacy/i.test(legalPath(link)))) gaps.push('privacy_missing');
+    const origin = new URL(usable?.url ?? url).origin;
+    const probeFirst = async (paths: string[]) => {
+      for (const path of paths) {
+        const candidate = `${origin}${path}`;
+        if (await probeUrlExists(candidate)) {
+          refs.push(candidate);
+          return true;
+        }
+      }
+      return false;
+    };
+    const hasTerms =
+      legal.some((link) => /terms/i.test(legalPath(link))) ||
+      (await probeFirst(['/terms', '/terms-of-service']));
+    const hasPrivacy =
+      legal.some((link) => /privacy/i.test(legalPath(link))) ||
+      (await probeFirst(['/privacy', '/privacy-policy']));
+    if (!hasTerms) gaps.push('terms_missing');
+    if (!hasPrivacy) gaps.push('privacy_missing');
   }
 
   return {
     text,
-    refs,
+    refs: [...new Set(refs)],
     warnings: [...new Set(warnings)],
     gaps,
     probe,
