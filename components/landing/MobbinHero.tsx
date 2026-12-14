@@ -76,29 +76,29 @@ export function MobbinHero() {
 
   return (
     <section className="mx-auto max-w-[1120px] px-5 pt-[148px] pb-[80px] text-center">
-      <div className="mb-6 inline-flex h-8 items-center gap-2 rounded-full bg-[#F5F5F5]/95 px-3.5 type-caption text-[#141414] shadow-[inset_0_0_0_1px_rgba(20,20,20,0.06)]">
+      <div className="mb-6 inline-flex h-8 items-center gap-2 rounded-full bg-muted/95 px-3.5 type-caption text-foreground shadow-[inset_0_0_0_1px_rgba(20,20,20,0.06)]">
         <span>12-block GTM &amp; competitor audit for solo SaaS founders</span>
       </div>
 
-      <h1 className="type-display mx-auto max-w-[920px] text-[#141414]">
+      <h1 className="type-display mx-auto max-w-[920px] text-foreground">
         Your code is done.
         <br />
         Your distribution is not.
       </h1>
 
-      <p className="type-body-md mx-auto mt-6 max-w-[580px] text-[#707070]">
+      <p className="type-body-md mx-auto mt-6 max-w-[580px] text-muted-foreground">
         Paste your GitHub repo or live SaaS URL—or answer 10 quick product questions. Get a
         100-point audit, side-by-side competitor matrix, matched SaaS &amp; creative tools, and live
         complaining buyers.
       </p>
 
       <form onSubmit={handleSubmit} className="mx-auto mt-10 max-w-[640px]">
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 rounded-[32px] sm:rounded-full bg-[#F5F5F5] p-1.5 shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)] focus-within:bg-[#FFFFFF] focus-within:shadow-[inset_0_0_0_1.5px_#141414] transition duration-150">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 rounded-[32px] sm:rounded-full bg-muted p-1.5 shadow-[inset_0_0_0_1px_var(--border)] focus-within:bg-card focus-within:shadow-[inset_0_0_0_1.5px_var(--foreground)] transition duration-150">
           <div className="flex flex-1 items-center pl-3.5">
             {isRepo ? (
-              <GitBranch className="size-5 shrink-0 text-[#141414]" aria-hidden="true" />
+              <GitBranch className="size-5 shrink-0 text-foreground" aria-hidden="true" />
             ) : (
-              <Globe className="size-5 shrink-0 text-[#707070]" aria-hidden="true" />
+              <Globe className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
             )}
             <label htmlFor="hero-source-input" className="sr-only">
               Website URL or GitHub repository
@@ -109,7 +109,7 @@ export function MobbinHero() {
               value={sourceInput}
               onChange={(e) => setSourceInput(e.target.value)}
               placeholder="https://yourapp.com or github.com/owner/repo"
-              className="h-[44px] w-full flex-1 bg-transparent px-3 type-body-md text-[#141414] placeholder:text-[#707070] focus:outline-none"
+              className="h-[44px] w-full flex-1 bg-transparent px-3 type-body-md text-foreground placeholder:text-muted-foreground focus:outline-none"
             />
           </div>
           <LiquidMetalButton
@@ -125,18 +125,18 @@ export function MobbinHero() {
       <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
         <Link
           href="/app/new?mode=questions"
-          className="type-body-sm text-[#707070] hover:text-[#141414] transition duration-150"
+          className="type-body-sm text-muted-foreground hover:text-foreground transition duration-150"
         >
           Or start with 10 SaaS discovery questions →
         </Link>
       </div>
-      <p className="type-caption mt-3 text-[#707070]">
+      <p className="type-caption mt-3 text-muted-foreground">
         Read-only scan · Zero auto-posting · Delete project data anytime
       </p>
 
       {/* Mobbin-style 2-Line Running App Logos Strip */}
-      <div className="mt-16 border-t border-[#141414]/[0.06] pt-10">
-        <p className="type-caption mb-6 uppercase tracking-[0.06em] text-[#ADADAD]">
+      <div className="mt-16 border-t border-foreground/[0.06] pt-10">
+        <p className="type-caption mb-6 uppercase tracking-[0.06em] text-ink-muted">
           Audits codebases, websites, and live buyer signals across
         </p>
 
@@ -165,7 +165,7 @@ export function MobbinHero() {
                         primarySvgUrl={item.primarySvgUrl}
                         fallbackFaviconUrl={item.fallbackFaviconUrl}
                         size={56}
-                        className="bg-[#FFFFFF] transition-colors duration-150 ease-out hover:bg-[#4040400F]"
+                        className="bg-card transition-colors duration-150 ease-out hover:bg-muted"
                       />
                     </div>
                   ))}
@@ -199,7 +199,7 @@ export function MobbinHero() {
                         primarySvgUrl={tool.icon.primarySvgUrl}
                         fallbackFaviconUrl={tool.icon.fallbackFaviconUrl}
                         size={56}
-                        className="bg-[#FFFFFF] transition-colors duration-150 ease-out group-hover:bg-[#4040400F]"
+                        className="bg-card transition-colors duration-150 ease-out group-hover:bg-muted"
                       />
                     </Link>
                   ))}

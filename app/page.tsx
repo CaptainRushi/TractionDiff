@@ -1,11 +1,11 @@
 import Link from 'next/link';
 import { Suspense } from 'react';
-import { MobbinHero } from '@/components/landing/MobbinHero';
+import { TactileHeroSection } from '@/components/landing/tactile-hero-section';
+import { MeetTractionDiffBanner } from '@/components/landing/meet-traction-diff-banner';
+import { TactilePlatformShowcase } from '@/components/landing/tactile-platform-showcase';
 import { PricingFaqSection } from '@/components/landing/PricingFaqSection';
-import { ShowcaseGallery } from '@/components/landing/ShowcaseGrid';
 import { MobbinNavbar } from '@/components/nav/MobbinNavbar';
 import { Logo } from '@/components/shared/logo';
-import Lightfall from '@/components/ui/Lightfall';
 import { getAuthUser } from '@/lib/auth/session';
 
 async function AuthAwareNavbar() {
@@ -15,57 +15,21 @@ async function AuthAwareNavbar() {
 
 export default function Home() {
   return (
-    <div className="relative min-h-screen bg-[#FFFFFF]">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[760px] overflow-hidden"
-      >
-        <Lightfall
-          colors={['#FFFFFF', '#93C5FD', '#CBD5E1']}
-          backgroundColor="#94a3b8"
-          speed={0.3}
-          streakCount={2}
-          streakWidth={0.8}
-          twinkle={0.3}
-          backgroundGlow={0.1}
-          headGlow={0.6}
-          bloom={0.35}
-          fade={0.45}
-          opacity={0.5}
-          lightMode
-          mouseInteraction
-          holdToWarp
-          intro
-        />
-        {/* Soft center white halo keeps hero headline, copy, and links unobstructed */}
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_56%_at_50%_46%,rgba(255,255,255,0.94)_0%,rgba(255,255,255,0.68)_54%,rgba(255,255,255,0)_100%)]" />
-      </div>
-
-      <Suspense fallback={<MobbinNavbar isAuthenticated={false} />}>
-        <AuthAwareNavbar />
-      </Suspense>
-
-      <main id="main-content" className="relative z-10">
-        <MobbinHero />
-        <ShowcaseGallery />
+    <div className="min-h-screen bg-background">
+      <Suspense fallback={<MobbinNavbar />}><AuthAwareNavbar /></Suspense>
+      <main id="main-content">
+        <TactileHeroSection />
+        <MeetTractionDiffBanner />
+        <TactilePlatformShowcase />
         <PricingFaqSection />
       </main>
-
-      <footer className="relative z-10 border-t border-[#141414]/10 py-9">
-        <div className="mx-auto flex max-w-[1280px] flex-col items-start justify-between gap-6 px-5 sm:flex-row sm:items-center sm:px-8">
-          <Link href="/" aria-label="TractionDiff home">
-            <Logo />
-          </Link>
-          <div className="flex flex-wrap gap-6 type-caption text-[#707070]">
-            <Link href="/tools" className="hover:text-[#141414] transition duration-150">
-              Tools Directory
-            </Link>
-            <Link href="/pricing" className="hover:text-[#141414] transition duration-150">
-              Pricing
-            </Link>
-            <Link href="/app" className="hover:text-[#141414] transition duration-150">
-              Workspace
-            </Link>
+      <footer className="border-t border-border py-9">
+        <div className="mx-auto flex max-w-[1120px] flex-col items-start justify-between gap-6 px-5 sm:flex-row sm:items-center sm:px-8">
+          <Link href="/" aria-label="TractionDiff home"><Logo /></Link>
+          <div className="flex flex-wrap gap-6 text-xs text-muted-foreground">
+            <Link href="/tools" className="hover:text-foreground">Tools Directory</Link>
+            <Link href="/pricing" className="hover:text-foreground">Pricing</Link>
+            <Link href="/app" className="hover:text-foreground">Workspace</Link>
           </div>
         </div>
       </footer>

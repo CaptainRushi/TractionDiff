@@ -67,7 +67,7 @@ export function MobbinLandingClient({ user }: MobbinLandingClientProps) {
   };
 
   return (
-    <div className="min-h-screen bg-[#FFFFFF] text-[#09090B] selection:bg-[#ECFDF5] selection:text-[#047857]">
+    <div className="min-h-screen bg-background text-[#09090B] selection:bg-[#ECFDF5] selection:text-[#047857]">
       <FloatingMobbinNavbar user={user} onSelectSegment={setActiveSegment} />
 
       <main id="main-content">
@@ -93,7 +93,7 @@ export function MobbinLandingClient({ user }: MobbinLandingClientProps) {
         <MobbinPricingAndFaq />
       </main>
 
-      <footer className="border-t border-[#E4E4E7] bg-[#FFFFFF]">
+      <footer className="border-t border-border bg-card">
         <div className="max-w-[1280px] mx-auto px-4 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[13px] text-[#71717A]">
           <div className="flex items-center gap-2.5">
             <span className="h-6 w-6 rounded-md bg-[#09090B] text-white font-mono text-[10px] font-semibold flex items-center justify-center">

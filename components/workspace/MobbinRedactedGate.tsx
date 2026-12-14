@@ -18,13 +18,13 @@ export function MobbinRedactedGate({
   return (
     <div
       aria-label={`Locked block: ${blockTitle}. Included in the Validation Pass.`}
-      className="rounded-[24px] bg-[#4040400F] p-8 sm:p-10 text-center"
+      className="rounded-[24px] bg-muted p-8 sm:p-10 text-center"
     >
-      <div className="mx-auto flex size-12 items-center justify-center rounded-[16px] bg-[#FFFFFF] shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)]">
-        <Lock className="size-5 text-[#141414]" aria-hidden="true" />
+      <div className="mx-auto flex size-12 items-center justify-center rounded-[16px] bg-card shadow-[inset_0_0_0_1px_var(--border)]">
+        <Lock className="size-5 text-foreground" aria-hidden="true" />
       </div>
-      <h4 className="type-h4 mt-4 text-[#141414]">{blockTitle}</h4>
-      <p className="type-body-sm mx-auto mt-2 max-w-[440px] text-[#707070]">
+      <h4 className="type-h4 mt-4 text-foreground">{blockTitle}</h4>
+      <p className="type-body-sm mx-auto mt-2 max-w-[440px] text-muted-foreground">
         Included in the Validation Pass. Pay once to inspect the complete output for this project.
       </p>
 
@@ -32,7 +32,7 @@ export function MobbinRedactedGate({
         {deliverables.map((item) => (
           <li
             key={item}
-            className="rounded-full bg-[#FFFFFF] px-3 py-1.5 type-caption text-[#141414] shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)]"
+            className="rounded-full bg-card px-3 py-1.5 type-caption text-foreground shadow-[inset_0_0_0_1px_var(--border)]"
           >
             + {item}
           </li>
@@ -44,16 +44,16 @@ export function MobbinRedactedGate({
           <a
             href={checkoutUrl}
             onClick={() => track('checkout_started', { projectId })}
-            className="button-primary px-6"
+            className="inline-flex min-h-11 items-center justify-center rounded-full bg-info px-6 py-3 text-sm font-semibold text-white hover:bg-info/90"
           >
-            Unlock All 12 Blocks + Live Buyers — $29 One-Time
+            Get All 12 Blocks + Live Buyers — $29 One-Time
           </a>
         ) : (
-          <Link href="/pricing" className="button-primary px-6">
-            Unlock All 12 Blocks + Live Buyers — $29 One-Time
+          <Link href="/pricing" className="inline-flex min-h-11 items-center justify-center rounded-full bg-info px-6 py-3 text-sm font-semibold text-white hover:bg-info/90">
+            Get All 12 Blocks + Live Buyers — $29 One-Time
           </Link>
         )}
-        <p className="type-caption text-[#707070]">
+        <p className="type-caption rounded-full bg-success-tint px-3 py-2 text-success-text">
           10 Live Buyers or Full Refund · Zero subscription
         </p>
       </div>

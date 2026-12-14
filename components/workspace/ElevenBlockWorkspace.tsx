@@ -210,13 +210,13 @@ export function ElevenBlockWorkspace({
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-white text-[#09090B] p-8 max-w-[1360px] mx-auto space-y-6">
-        <div className="h-12 w-64 rounded-xl bg-[#F4F4F5] animate-pulse" />
+      <div className="min-h-screen bg-white text-foreground p-8 max-w-[1360px] mx-auto space-y-6">
+        <div className="h-12 w-64 rounded-xl bg-muted animate-pulse" />
         <div className="grid grid-cols-1 lg:grid-cols-[240px_1fr] gap-8">
-          <div className="h-96 rounded-2xl bg-[#F4F4F5] animate-pulse" />
+          <div className="h-96 rounded-2xl bg-muted animate-pulse" />
           <div className="space-y-6">
-            <div className="h-64 rounded-2xl bg-[#F4F4F5] animate-pulse" />
-            <div className="h-64 rounded-2xl bg-[#F4F4F5] animate-pulse" />
+            <div className="h-64 rounded-2xl bg-muted animate-pulse" />
+            <div className="h-64 rounded-2xl bg-muted animate-pulse" />
           </div>
         </div>
       </div>
@@ -225,15 +225,15 @@ export function ElevenBlockWorkspace({
 
   if (error || !data) {
     return (
-      <div className="min-h-screen bg-white text-[#09090B] flex items-center justify-center p-6">
-        <div className="rounded-2xl border border-[#E4E4E7] bg-[#FAFAFA] p-8 max-w-md text-center space-y-3">
+      <div className="min-h-screen bg-white text-foreground flex items-center justify-center p-6">
+        <div className="rounded-2xl border border-border bg-background p-8 max-w-md text-center space-y-3">
           <h2 className="text-[16px] font-semibold">Could not load 11-block workspace</h2>
-          <p className="text-[13px] text-[#52525B]">
+          <p className="text-[13px] text-muted-foreground">
             {error ?? 'Your scan data is saved. Try refreshing this page.'}
           </p>
           <Link
             href="/app"
-            className="inline-block rounded-full bg-[#09090B] text-white text-[13px] font-medium px-5 py-2"
+            className="inline-block rounded-full bg-foreground text-white text-[13px] font-medium px-5 py-2"
           >
             Back to Workspace
           </Link>
@@ -246,36 +246,36 @@ export function ElevenBlockWorkspace({
   const sourceLabel = [project.github_repo, project.live_url].filter(Boolean).join(' · ');
 
   return (
-    <div className="min-h-screen bg-[#FFFFFF] text-[#09090B]">
+    <div className="min-h-screen bg-background text-foreground">
       {/* Sticky Top Bar */}
-      <header className="sticky top-0 z-30 h-14 border-b border-[#E4E4E7] bg-white/90 backdrop-blur-md px-4 sm:px-6 flex items-center justify-between gap-4">
+      <header className="sticky top-0 z-30 h-14 border-b border-border bg-white/90 backdrop-blur-md px-4 sm:px-6 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3 min-w-0">
-          <span className="h-7 w-7 rounded-lg bg-[#09090B] text-white font-mono text-[11px] font-semibold flex items-center justify-center shrink-0">
+          <span className="h-7 w-7 rounded-lg bg-foreground text-white font-mono text-[11px] font-semibold flex items-center justify-center shrink-0">
             +/-
           </span>
           <span className="text-[14px] font-semibold truncate">{project.name}</span>
-          <span className="hidden sm:inline-flex rounded-full border border-[#A7F3D0] bg-[#ECFDF5] px-2.5 py-0.5 text-[11px] font-mono font-medium text-[#047857] shrink-0">
+          <span className="hidden sm:inline-flex rounded-full border border-[#B8DDD7] bg-success-tint px-2.5 py-0.5 text-[11px] font-mono font-medium text-success-text shrink-0">
             Scan Complete · {blocks.length}/11 Blocks
           </span>
         </div>
 
         {sourceLabel ? (
-          <span className="hidden md:inline-flex rounded-full border border-[#E4E4E7] bg-[#FAFAFA] px-3 py-1 text-[12px] font-mono text-[#52525B] truncate max-w-sm">
+          <span className="hidden md:inline-flex rounded-full border border-border bg-background px-3 py-1 text-[12px] font-mono text-muted-foreground truncate max-w-sm">
             {sourceLabel}
           </span>
         ) : null}
 
         <div className="flex items-center gap-2.5 shrink-0">
-          <span className="rounded-full border border-[#E4E4E7] bg-[#F4F4F5] px-3 py-1 text-[12px] font-mono font-medium text-[#09090B] tabular-nums">
+          <span className="rounded-full border border-border bg-muted px-3 py-1 text-[12px] font-mono font-medium text-foreground tabular-nums">
             {project.overall_score}/100
           </span>
           {project.plan_tier === 'free' ? (
             <button
               type="button"
               onClick={onUnlockClick}
-              className="rounded-full bg-[#09090B] text-white text-[12.5px] font-medium px-4 py-1.5 hover:bg-[#27272A] active:scale-[0.98] transition-[background-color,transform] cursor-pointer"
+              className="rounded-full bg-foreground text-white text-[12.5px] font-medium px-4 py-1.5 hover:bg-foreground/90 active:scale-[0.98] transition-[background-color,transform] cursor-pointer"
             >
-              Unlock All 11 Blocks — $29
+              Get All 11 Blocks — $29
             </button>
           ) : null}
         </div>
@@ -294,12 +294,12 @@ export function ElevenBlockWorkspace({
                 onClick={() => setActiveBlockId(block.id)}
                 className={`flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-[13px] transition-colors ${
                   active
-                    ? 'bg-[#F4F4F5] text-[#09090B] font-medium'
-                    : 'text-[#52525B] hover:text-[#09090B] hover:bg-[#FAFAFA]'
+                    ? 'bg-muted text-foreground font-medium'
+                    : 'text-muted-foreground hover:text-foreground hover:bg-background'
                 }`}
               >
                 <span className="truncate">
-                  <span className="font-mono text-[11px] text-[#71717A] mr-2">
+                  <span className="font-mono text-[11px] text-ink-muted mr-2">
                     {block.number}
                   </span>
                   {block.title}
@@ -322,14 +322,14 @@ export function ElevenBlockWorkspace({
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.1 }}
               transition={{ duration: 0.22, ease: MOBBIN_EASE }}
-              className="rounded-2xl bg-white border border-[#E4E4E7] p-6 scroll-mt-20 space-y-5"
+              className="rounded-2xl bg-white border border-border p-6 scroll-mt-20 space-y-5"
             >
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5">
-                  <span className="rounded-full bg-[#F4F4F5] px-2.5 py-0.5 text-[11px] font-mono text-[#52525B]">
+                  <span className="rounded-full bg-muted px-2.5 py-0.5 text-[11px] font-mono text-muted-foreground">
                     BLOCK {block.number}
                   </span>
-                  <h2 className="text-[17px] font-semibold text-[#09090B]">{block.title}</h2>
+                  <h2 className="text-[17px] font-semibold text-foreground">{block.title}</h2>
                 </div>
               </div>
 
@@ -389,12 +389,12 @@ function BlockContent({
     const data = parsed.data;
     return (
       <div className="space-y-5">
-        <p className="text-[14px] text-[#52525B] leading-relaxed">{data.summary}</p>
+        <p className="text-[14px] text-muted-foreground leading-relaxed">{data.summary}</p>
         <div className="flex flex-wrap gap-1.5">
           {data.stack.map((tech) => (
             <span
               key={tech}
-              className="rounded-full border border-[#E4E4E7] bg-[#F4F4F5] px-2.5 py-0.5 text-[12px] font-mono text-[#09090B]"
+              className="rounded-full border border-border bg-muted px-2.5 py-0.5 text-[12px] font-mono text-foreground"
             >
               {tech}
             </span>
@@ -404,14 +404,14 @@ function BlockContent({
           {data.features.map((feat) => (
             <div
               key={`${feat.name}-${feat.source_ref}`}
-              className="rounded-xl border border-[#E4E4E7] bg-[#FAFAFA] p-4 space-y-1"
+              className="rounded-xl border border-border bg-background p-4 space-y-1"
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[13.5px] font-semibold">{feat.name}</span>
-                <span className="text-[10.5px] font-mono text-[#71717A]">{feat.category}</span>
+                <span className="text-[10.5px] font-mono text-ink-muted">{feat.category}</span>
               </div>
-              <p className="text-[12.5px] text-[#52525B]">{feat.outcome}</p>
-              <p className="text-[11px] font-mono text-[#71717A]">{feat.source_ref}</p>
+              <p className="text-[12.5px] text-muted-foreground">{feat.outcome}</p>
+              <p className="text-[11px] font-mono text-ink-muted">{feat.source_ref}</p>
             </div>
           ))}
         </div>
@@ -419,11 +419,11 @@ function BlockContent({
           {data.micro_icps.map((icp) => (
             <div
               key={icp.job_title}
-              className="rounded-xl border border-[#E4E4E7] bg-white p-4 space-y-1.5"
+              className="rounded-xl border border-border bg-white p-4 space-y-1.5"
             >
               <p className="text-[13.5px] font-semibold">{icp.job_title}</p>
-              <p className="text-[12.5px] text-[#52525B]">{icp.trigger}</p>
-              <p className="text-[11px] font-mono text-[#71717A]">{icp.budget}</p>
+              <p className="text-[12.5px] text-muted-foreground">{icp.trigger}</p>
+              <p className="text-[11px] font-mono text-ink-muted">{icp.budget}</p>
             </div>
           ))}
         </div>
@@ -446,16 +446,16 @@ function BlockContent({
                   <span className="font-medium">{pillar.label}</span>
                   <span
                     className={`font-mono tabular-nums ${
-                      pillar.critical ? 'text-[#B91C1C]' : 'text-[#52525B]'
+                      pillar.critical ? 'text-danger-text' : 'text-muted-foreground'
                     }`}
                   >
                     {pillar.score}/{pillar.max}
                   </span>
                 </div>
-                <div className="h-2 rounded-full bg-[#F4F4F5] overflow-hidden">
+                <div className="h-2 rounded-full bg-muted overflow-hidden">
                   <div
                     className={`h-full rounded-full ${
-                      pillar.critical ? 'bg-[#B91C1C]' : 'bg-[#09090B]'
+                      pillar.critical ? 'bg-danger-text' : 'bg-foreground'
                     }`}
                     style={{ width: `${pct}%` }}
                   />
@@ -468,10 +468,10 @@ function BlockContent({
           {data.root_causes.map((cause) => (
             <div
               key={cause}
-              className="rounded-xl border border-[#FECACA] bg-[#FEF2F2] p-3.5 flex items-start gap-2"
+              className="rounded-xl border border-[#F5C6BC] bg-danger-tint p-3.5 flex items-start gap-2"
             >
-              <AlertTriangle className="h-4 w-4 text-[#B91C1C] shrink-0 mt-0.5" />
-              <p className="text-[12.5px] text-[#7F1D1D]">{cause}</p>
+              <AlertTriangle className="h-4 w-4 text-danger-text shrink-0 mt-0.5" />
+              <p className="text-[12.5px] text-danger-text">{cause}</p>
             </div>
           ))}
         </div>
@@ -485,30 +485,30 @@ function BlockContent({
     const data = parsed.data;
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="rounded-xl border border-[#A7F3D0] bg-[#ECFDF5]/50 p-4 space-y-2.5">
-          <span className="inline-block rounded-full bg-[#ECFDF5] border border-[#A7F3D0] px-2.5 py-0.5 text-[11px] font-mono text-[#047857]">
+        <div className="rounded-xl border border-[#B8DDD7] bg-success-tint/50 p-4 space-y-2.5">
+          <span className="inline-block rounded-full bg-success-tint border border-[#B8DDD7] px-2.5 py-0.5 text-[11px] font-mono text-success-text">
             + REQUIRED TO WIN
           </span>
           {data.required.map((item) => (
-            <div key={item.title} className="rounded-lg border border-[#E4E4E7] bg-white p-3">
+            <div key={item.title} className="rounded-lg border border-border bg-white p-3">
               <p className="text-[13px] font-medium">{item.title}</p>
-              <p className="text-[11.5px] font-mono text-[#047857] mt-1">{item.impact}</p>
+              <p className="text-[11.5px] font-mono text-success-text mt-1">{item.impact}</p>
             </div>
           ))}
         </div>
-        <div className="rounded-xl border border-[#FECACA] bg-[#FEF2F2]/50 p-4 space-y-2.5">
-          <span className="inline-block rounded-full bg-[#FEF2F2] border border-[#FECACA] px-2.5 py-0.5 text-[11px] font-mono text-[#B91C1C]">
+        <div className="rounded-xl border border-[#F5C6BC] bg-danger-tint/50 p-4 space-y-2.5">
+          <span className="inline-block rounded-full bg-danger-tint border border-[#F5C6BC] px-2.5 py-0.5 text-[11px] font-mono text-danger-text">
             - WASTE TO BUILD NOW
           </span>
           {data.waste.map((item) => (
-            <div key={item.title} className="rounded-lg border border-[#E4E4E7] bg-white p-3 space-y-1">
+            <div key={item.title} className="rounded-lg border border-border bg-white p-3 space-y-1">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-[13px] font-medium">{item.title}</p>
-                <span className="rounded-full bg-[#FEF2F2] border border-[#FECACA] px-2 py-0.5 text-[10.5px] font-mono text-[#B91C1C]">
+                <span className="rounded-full bg-danger-tint border border-[#F5C6BC] px-2 py-0.5 text-[10.5px] font-mono text-danger-text">
                   {item.hours_saved}
                 </span>
               </div>
-              <p className="text-[12px] text-[#52525B]">{item.reason}</p>
+              <p className="text-[12px] text-muted-foreground">{item.reason}</p>
             </div>
           ))}
         </div>
@@ -526,21 +526,21 @@ function BlockContent({
           <button
             type="button"
             onClick={() => onCopy('ws-jsx', data.jsx_snippet, 'JSX Hero')}
-            className="rounded-full bg-[#09090B] text-white text-[12.5px] font-medium px-4 py-1.5 inline-flex items-center gap-1.5 hover:bg-[#27272A] cursor-pointer"
+            className="rounded-full bg-foreground text-white text-[12.5px] font-medium px-4 py-1.5 inline-flex items-center gap-1.5 hover:bg-foreground/90 cursor-pointer"
           >
             {copiedKey === 'ws-jsx' ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
             <span>{copiedKey === 'ws-jsx' ? 'Copied ✓' : 'Copy JSX Hero'}</span>
           </button>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="rounded-xl border border-[#FECACA] bg-[#FEF2F2] p-4 space-y-1.5">
-            <span className="text-[11px] font-mono font-semibold text-[#B91C1C]">- BEFORE</span>
-            <p className="text-[14px] text-[#7F1D1D] line-through">{data.before_hero}</p>
+          <div className="rounded-xl border border-[#F5C6BC] bg-danger-tint p-4 space-y-1.5">
+            <span className="text-[11px] font-mono font-semibold text-danger-text">- BEFORE</span>
+            <p className="text-[14px] text-danger-text line-through">{data.before_hero}</p>
           </div>
-          <div className="rounded-xl border border-[#A7F3D0] bg-[#ECFDF5] p-4 space-y-2">
-            <span className="text-[11px] font-mono font-semibold text-[#047857]">+ AFTER</span>
-            <p className="text-[15px] font-semibold text-[#064E3B]">{data.after_hero}</p>
-            <ul className="space-y-1 text-[12.5px] text-[#047857]">
+          <div className="rounded-xl border border-[#B8DDD7] bg-success-tint p-4 space-y-2">
+            <span className="text-[11px] font-mono font-semibold text-success-text">+ AFTER</span>
+            <p className="text-[15px] font-semibold text-success-text">{data.after_hero}</p>
+            <ul className="space-y-1 text-[12.5px] text-success-text">
               {data.bullets.map((bullet) => (
                 <li key={bullet}>• {bullet}</li>
               ))}
@@ -566,24 +566,24 @@ function BlockContent({
               onClick={() => onPostTabChange(tab.key)}
               className={`rounded-full px-3.5 py-1.5 text-[12.5px] font-medium cursor-pointer ${
                 activePostTab === tab.key
-                  ? 'bg-[#09090B] text-white'
-                  : 'bg-[#F4F4F5] text-[#52525B] hover:text-[#09090B]'
+                  ? 'bg-foreground text-white'
+                  : 'bg-muted text-muted-foreground hover:text-foreground'
               }`}
             >
               {tab.label}
             </button>
           ))}
         </div>
-        <div className="rounded-xl border border-[#E4E4E7] bg-[#FAFAFA] p-4 space-y-3">
+        <div className="rounded-xl border border-border bg-background p-4 space-y-3">
           <p className="text-[13.5px] whitespace-pre-line">{activeCopy}</p>
-          <div className="flex items-center justify-between pt-2 border-t border-[#E4E4E7]">
-            <span className="text-[11.5px] font-mono text-[#71717A] tabular-nums">
+          <div className="flex items-center justify-between pt-2 border-t border-border">
+            <span className="text-[11.5px] font-mono text-ink-muted tabular-nums">
               {activeCopy.length} chars
             </span>
             <button
               type="button"
               onClick={() => onCopy(`ws-post-${activePostTab}`, activeCopy, 'Launch post')}
-              className="rounded-full bg-[#09090B] text-white text-[12.5px] font-medium px-3.5 py-1.5 inline-flex items-center gap-1.5 cursor-pointer"
+              className="rounded-full bg-foreground text-white text-[12.5px] font-medium px-3.5 py-1.5 inline-flex items-center gap-1.5 cursor-pointer"
             >
               {copiedKey === `ws-post-${activePostTab}` ? (
                 <Check className="h-3.5 w-3.5" />
@@ -607,28 +607,28 @@ function BlockContent({
         {signals.map((sig) => (
           <div
             key={sig.id}
-            className="rounded-xl border border-[#E4E4E7] bg-[#FAFAFA] p-4 flex flex-col justify-between gap-3"
+            className="rounded-xl border border-border bg-background p-4 flex flex-col justify-between gap-3"
           >
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
                 <span className="rounded-full bg-[#FFF7ED] border border-[#FED7AA] px-2.5 py-0.5 text-[11px] font-mono text-[#C2410C]">
                   {sig.community}
                 </span>
-                <span className="rounded-full bg-[#ECFDF5] border border-[#A7F3D0] px-2.5 py-0.5 text-[11px] font-mono text-[#047857] tabular-nums">
+                <span className="rounded-full bg-success-tint border border-[#B8DDD7] px-2.5 py-0.5 text-[11px] font-mono text-success-text tabular-nums">
                   {sig.intent_score}/100
                 </span>
               </div>
-              <p className="text-[12.5px] text-[#09090B] leading-relaxed">
+              <p className="text-[12.5px] text-foreground leading-relaxed">
                 &ldquo;{sig.quote}&rdquo;
               </p>
               {sig.rule_warning ? (
-                <p className="text-[11px] text-[#B45309] bg-[#FFFBEB] border border-[#FDE68A] rounded-lg px-2.5 py-1.5">
+                <p className="text-[11px] text-warning-text bg-[#FFFBEB] border border-[#FDE68A] rounded-lg px-2.5 py-1.5">
                   {sig.rule_warning}
                 </p>
               ) : null}
             </div>
             {sig.locked ? (
-              <div className="rounded-lg border border-dashed border-[#D4D4D8] bg-white px-3 py-2 text-[11.5px] font-mono text-[#71717A] flex items-center gap-1.5">
+              <div className="rounded-lg border border-dashed border-border bg-white px-3 py-2 text-[11.5px] font-mono text-ink-muted flex items-center gap-1.5">
                 <Lock className="h-3 w-3" />
                 Reply & DM included in Pass
               </div>
@@ -638,7 +638,7 @@ function BlockContent({
                   <button
                     type="button"
                     onClick={() => onCopy(`sig-r-${sig.id}`, sig.peer_reply ?? '', 'Peer reply')}
-                    className="flex-1 rounded-full bg-[#09090B] text-white text-[11.5px] font-medium py-1.5 px-3 cursor-pointer"
+                    className="flex-1 rounded-full bg-foreground text-white text-[11.5px] font-medium py-1.5 px-3 cursor-pointer"
                   >
                     {copiedKey === `sig-r-${sig.id}` ? 'Copied ✓' : 'Copy Peer Reply'}
                   </button>
@@ -647,7 +647,7 @@ function BlockContent({
                   <button
                     type="button"
                     onClick={() => onCopy(`sig-dm-${sig.id}`, sig.cold_dm ?? '', 'Cold DM')}
-                    className="rounded-full border border-[#E4E4E7] bg-white text-[#09090B] text-[11.5px] font-medium py-1.5 px-3 cursor-pointer"
+                    className="rounded-full border border-border bg-white text-foreground text-[11.5px] font-medium py-1.5 px-3 cursor-pointer"
                   >
                     {copiedKey === `sig-dm-${sig.id}` ? 'Copied ✓' : 'Copy Cold DM'}
                   </button>
@@ -678,8 +678,8 @@ function BlockContent({
               onClick={() => onToolCategoryChange(cat)}
               className={`rounded-full px-3 py-1 text-[12px] font-medium cursor-pointer ${
                 toolCategory === cat
-                  ? 'bg-[#09090B] text-white'
-                  : 'bg-[#F4F4F5] text-[#52525B] hover:text-[#09090B]'
+                  ? 'bg-foreground text-white'
+                  : 'bg-muted text-muted-foreground hover:text-foreground'
               }`}
             >
               {cat}
@@ -700,9 +700,9 @@ function BlockContent({
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         {genericParsed.data.items.map((item) => (
-          <div key={item.title} className="rounded-xl border border-[#E4E4E7] bg-[#FAFAFA] p-4 space-y-1">
-            <h3 className="text-[13.5px] font-semibold text-[#09090B]">{item.title}</h3>
-            <p className="text-[12.5px] text-[#52525B]">{item.detail}</p>
+          <div key={item.title} className="rounded-xl border border-border bg-background p-4 space-y-1">
+            <h3 className="text-[13.5px] font-semibold text-foreground">{item.title}</h3>
+            <p className="text-[12.5px] text-muted-foreground">{item.detail}</p>
           </div>
         ))}
       </div>
@@ -720,7 +720,7 @@ function ToolMiniCard({
   const [imgSrc, setImgSrc] = useState(tool.icon.primarySvgUrl);
 
   return (
-    <div className="rounded-xl border border-[#E4E4E7] bg-[#FAFAFA] p-4 space-y-2">
+    <div className="rounded-xl border border-border bg-background p-4 space-y-2">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -734,17 +734,17 @@ function ToolMiniCard({
                 setImgSrc(tool.icon.fallbackFaviconUrl);
               }
             }}
-            className="h-5 w-5 rounded object-contain shrink-0 bg-white border border-[#E4E4E7] p-0.5"
+            className="h-5 w-5 rounded object-contain shrink-0 bg-white border border-border p-0.5"
           />
-          <span className="text-[13.5px] font-semibold text-[#09090B] truncate">
+          <span className="text-[13.5px] font-semibold text-foreground truncate">
             {tool.name}
           </span>
         </div>
-        <span className="rounded-full border border-[#E4E4E7] bg-white px-2 py-0.5 text-[10px] font-mono text-[#52525B] shrink-0">
+        <span className="rounded-full border border-border bg-white px-2 py-0.5 text-[10px] font-mono text-muted-foreground shrink-0">
           {tool.tier}
         </span>
       </div>
-      <p className="text-[12px] leading-relaxed text-[#52525B]">{tool.reason}</p>
+      <p className="text-[12px] leading-relaxed text-muted-foreground">{tool.reason}</p>
     </div>
   );
 }

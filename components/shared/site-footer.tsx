@@ -4,7 +4,7 @@ import { FooterStage } from './footer-stage';
 
 export function SiteFooter() {
   return (
-    <footer className="dark mt-auto bg-[#141414] text-white">
+    <footer className="dark mt-auto bg-foreground text-white">
       <div className="mx-auto max-w-[1440px] px-5 pt-20 pb-12 sm:px-6 sm:pt-28 lg:px-8">
         <div className="grid gap-12 lg:grid-cols-12">
           <div className="space-y-4 lg:col-span-5">

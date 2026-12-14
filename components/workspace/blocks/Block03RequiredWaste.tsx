@@ -4,10 +4,10 @@ export function Block03RequiredWaste({ data }: { data: Block03Payload }) {
   return (
     <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
       {/* + REQUIRED TO WIN */}
-      <div className="rounded-[24px] bg-[#FFFFFF] p-6 shadow-[inset_0_0_0_1.5px_#141414]">
+      <div className="rounded-[24px] border border-[#B8DDD7] bg-success-tint p-6">
         <div className="mb-5 flex items-center justify-between gap-2">
-          <h4 className="type-label-sm text-[#141414]">+ REQUIRED TO WIN</h4>
-          <span className="rounded-full bg-[#141414] px-2.5 py-0.5 type-caption font-semibold text-[#FFFFFF] tabular-nums">
+          <h4 className="type-label-sm text-success-text">+ REQUIRED TO WIN</h4>
+          <span className="rounded-full bg-foreground px-2.5 py-0.5 type-caption font-semibold text-card tabular-nums">
             {data.required.length} items
           </span>
         </div>
@@ -15,31 +15,31 @@ export function Block03RequiredWaste({ data }: { data: Block03Payload }) {
           {data.required.map((item) => (
             <li
               key={item.title}
-              className="border-t border-[#141414]/[0.06] pt-4 first:border-t-0 first:pt-0"
+              className="border-t border-foreground/[0.06] pt-4 first:border-t-0 first:pt-0"
             >
               <div className="flex items-start justify-between gap-3">
-                <p className="type-label-sm text-[#141414]">+ {item.title}</p>
+                <p className="type-label-sm text-foreground">+ {item.title}</p>
                 <span
                   className={
                     item.priority === 'Critical'
-                      ? 'shrink-0 rounded-full bg-[#141414] px-2.5 py-0.5 type-caption font-semibold text-[#FFFFFF]'
-                      : 'shrink-0 rounded-full bg-[#4040400F] px-2.5 py-0.5 type-caption font-semibold text-[#141414]'
+                      ? 'shrink-0 rounded-full bg-foreground px-2.5 py-0.5 type-caption font-semibold text-card'
+                      : 'shrink-0 rounded-full bg-muted px-2.5 py-0.5 type-caption font-semibold text-foreground'
                   }
                 >
                   {item.priority}
                 </span>
               </div>
-              <p className="type-body-sm mt-1.5 text-[#707070]">{item.reason}</p>
+              <p className="type-body-sm mt-1.5 text-muted-foreground">{item.reason}</p>
             </li>
           ))}
         </ul>
       </div>
 
       {/* - WASTE TO IMPLEMENT NOW */}
-      <div className="rounded-[24px] bg-[#4040400F] p-6">
+      <div className="rounded-[24px] border border-[#F5C6BC] bg-danger-tint p-6">
         <div className="mb-5 flex items-center justify-between gap-2">
-          <h4 className="type-label-sm text-[#707070]">- WASTE TO IMPLEMENT NOW</h4>
-          <span className="rounded-full bg-[#FFFFFF] px-2.5 py-0.5 type-caption font-semibold text-[#141414] tabular-nums shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)]">
+          <h4 className="type-label-sm text-danger-text">- WASTE TO IMPLEMENT NOW</h4>
+          <span className="rounded-full bg-card px-2.5 py-0.5 type-caption font-semibold text-foreground tabular-nums shadow-[inset_0_0_0_1px_var(--border)]">
             -{data.waste.reduce((sum, item) => sum + item.hoursSaved, 0)}h saved
           </span>
         </div>
@@ -47,15 +47,15 @@ export function Block03RequiredWaste({ data }: { data: Block03Payload }) {
           {data.waste.map((item) => (
             <li
               key={item.title}
-              className="border-t border-[#141414]/[0.06] pt-4 first:border-t-0 first:pt-0"
+              className="border-t border-foreground/[0.06] pt-4 first:border-t-0 first:pt-0"
             >
               <div className="flex items-start justify-between gap-3">
-                <p className="type-label-sm line-through text-[#707070]">{item.title}</p>
-                <span className="shrink-0 rounded-full bg-[#FFFFFF] px-2.5 py-0.5 type-caption font-semibold tabular-nums text-[#141414] shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)]">
+                <p className="type-label-sm line-through text-muted-foreground">{item.title}</p>
+                <span className="shrink-0 rounded-full bg-card px-2.5 py-0.5 type-caption font-semibold tabular-nums text-foreground shadow-[inset_0_0_0_1px_var(--border)]">
                   -{item.hoursSaved}h saved
                 </span>
               </div>
-              <p className="type-body-sm mt-1.5 text-[#707070]">{item.reason}</p>
+              <p className="type-body-sm mt-1.5 text-muted-foreground">{item.reason}</p>
             </li>
           ))}
         </ul>

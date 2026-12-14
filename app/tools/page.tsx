@@ -10,7 +10,7 @@ async function AuthAwareNavbar() {
 
 export default function ToolsPage() {
   return (
-    <div className="min-h-screen bg-[#FFFFFF]">
+    <div className="min-h-screen bg-background">
       <Suspense fallback={<MobbinNavbar isAuthenticated={false} />}>
         <AuthAwareNavbar />
       </Suspense>

@@ -11,11 +11,13 @@ export function CopyButton({
   label = 'Copy',
   event,
   signalId,
+  keyCap,
 }: {
   text: string;
   label?: string;
   event?: string;
   signalId?: string;
+  keyCap?: string;
 }) {
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState(false);
@@ -26,6 +28,13 @@ export function CopyButton({
         type="button"
         variant="secondary"
         size="sm"
+        aria-keyshortcuts={keyCap?.toLowerCase()}
+        onKeyDown={(event) => {
+          if (keyCap && event.key.toLowerCase() === keyCap.toLowerCase() && !event.ctrlKey && !event.metaKey && !event.altKey) {
+            event.preventDefault();
+            event.currentTarget.click();
+          }
+        }}
         className="transition-transform duration-200 active:scale-[0.97] motion-reduce:transform-none motion-reduce:transition-none"
         onClick={async () => {
           try {
@@ -56,6 +65,7 @@ export function CopyButton({
           <Copy className="size-3.5" aria-hidden="true" />
         )}
         {copied ? 'Copied' : label}
+        {keyCap && <kbd aria-hidden="true" className="ml-1 grid size-5 place-items-center rounded-full bg-card font-mono text-[10px] text-muted-foreground">{keyCap}</kbd>}
       </Button>
       <span
         role="status"

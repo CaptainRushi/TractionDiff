@@ -20,7 +20,7 @@ export function Paywall({
   }, [projectId]);
 
   return (
-    <Card className="bg-muted/50">
+    <Card className="bg-muted">
       <CardHeader>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle className="text-xl">Your buyers are already talking. See where.</CardTitle>
@@ -50,7 +50,7 @@ export function Paywall({
         </ul>
         <div className="flex flex-wrap items-center gap-3">
           {checkoutUrl ? (
-            <Button asChild size="lg">
+            <Button asChild size="lg" className="bg-info text-white hover:bg-info/90">
               <a
                 href={checkoutUrl}
                 onClick={() => track('checkout_started', { projectId })}
@@ -63,6 +63,7 @@ export function Paywall({
               Checkout not configured
             </Button>
           )}
+          <Badge className="bg-success-tint text-success-text">10 Live Buyers or Full Refund</Badge>
           <Button asChild variant="ghost" size="lg">
             <Link href="/app">Keep the free scan</Link>
           </Button>

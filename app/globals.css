@@ -9,7 +9,7 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-saans), saans, "saans Fallback", system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
   --font-heading: var(--font-saans), saans, "saans Fallback", system-ui, sans-serif;
   --color-bg-canvas: var(--bg-canvas);
   --color-surface: var(--surface);
@@ -79,71 +79,78 @@
 
 :root {
   /* Measured Mobbin monochrome design tokens */
-  --bg-canvas: #FFFFFF;
+  --bg-canvas: #FAF8F5;
   --surface: #FFFFFF;
-  --surface-low: #FFFFFFF5;
-  --surface-container: #FFFFFFE6;
-  --overlay: #4040400F;
+  --surface-low: #FAF8F5F5;
+  --surface-container: #FAF8F5E6;
+  --overlay: #F1EFEA;
   --overlay-strong: #FFFFFF14;
-  --ink-primary: #141414;
-  --ink-secondary: #707070;
-  --ink-muted: #ADADAD;
-  --on-primary: #FFFFFF;
-  --hairline-ring: inset 0 0 0 1px rgba(20, 20, 20, 0.08);
+  --ink-primary: #1C1B18;
+  --ink-secondary: #5C584F;
+  --ink-muted: #8A8479;
+  --on-primary: #FAF8F5;
+  --hairline-ring: inset 0 0 0 1px #E5E0D8;
 
   /* Semantic compatibility mappings (monochrome-first) */
-  --background: #FFFFFF;
-  --foreground: #141414;
+  --background: #FAF8F5;
+  --foreground: #1C1B18;
   --card: #FFFFFF;
-  --card-foreground: #141414;
+  --card-foreground: #1C1B18;
   --popover: #FFFFFF;
-  --popover-foreground: #141414;
-  --primary: #141414;
-  --primary-foreground: #FFFFFF;
-  --secondary: #4040400F;
-  --secondary-foreground: #141414;
-  --muted: #4040400F;
-  --muted-foreground: #707070;
-  --accent: #4040400F;
-  --accent-foreground: #141414;
-  --surface-subtle: #4040400F;
-  --surface-hover: rgba(20, 20, 20, 0.1);
-  --brand-blue: #141414;
-  --border-strong: rgba(20, 20, 20, 0.16);
-  --destructive: #141414;
-  --success: #141414;
+  --popover-foreground: #1C1B18;
+  --primary: #1C1B18;
+  --primary-foreground: #FAF8F5;
+  --secondary: #F1EFEA;
+  --secondary-foreground: #1C1B18;
+  --muted: #F1EFEA;
+  --muted-foreground: #5C584F;
+  --accent: #F1EFEA;
+  --accent-foreground: #1C1B18;
+  --surface-subtle: #F1EFEA;
+  --surface-hover: #E5E0D8;
+  --brand-blue: #3558A8;
+  --border-strong: #CFC7BB;
+  --destructive: #E05A3A;
+  --success: #2A7B6F;
   --success-foreground: #FFFFFF;
-  --success-text: #141414;
-  --success-tint: #4040400F;
-  --warning: #707070;
-  --warning-foreground: #141414;
-  --warning-text: #141414;
-  --warning-tint: #4040400F;
-  --danger: #141414;
+  --success-text: #2A7B6F;
+  --success-tint: #EAF4F2;
+  --warning: #E5A93B;
+  --warning-foreground: #1C1B18;
+  --warning-text: #896014;
+  --warning-tint: #FDF6E7;
+  --danger: #E05A3A;
   --danger-foreground: #FFFFFF;
-  --danger-text: #141414;
-  --danger-tint: #4040400F;
-  --info: #141414;
+  --danger-text: #B44128;
+  --danger-tint: #FCEEEB;
+  --info: #3558A8;
   --info-foreground: #FFFFFF;
-  --info-text: #141414;
-  --info-tint: #4040400F;
-  --border: rgba(20, 20, 20, 0.08);
-  --input: rgba(20, 20, 20, 0.08);
-  --ring: #141414;
-  --chart-1: #141414;
-  --chart-2: #5c5c5c;
-  --chart-3: #878787;
-  --chart-4: #c2c2c2;
-  --chart-5: #141414;
-  --sidebar: #FFFFFF;
-  --sidebar-foreground: #141414;
-  --sidebar-primary: #141414;
+  --info-text: #3558A8;
+  --info-tint: #EEF2FA;
+  --border: #E5E0D8;
+  --input: #E5E0D8;
+  --ring: #3558A8;
+  --chart-1: #3558A8;
+  --chart-2: #2A7B6F;
+  --chart-3: #E5A93B;
+  --chart-4: #E05A3A;
+  --chart-5: #8A8479;
+  --sidebar: #F1EFEA;
+  --sidebar-foreground: #1C1B18;
+  --sidebar-primary: #3558A8;
   --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: #4040400F;
-  --sidebar-accent-foreground: #141414;
-  --sidebar-border: rgba(20, 20, 20, 0.08);
-  --sidebar-ring: #141414;
+  --sidebar-accent: #E5E0D8;
+  --sidebar-accent-foreground: #1C1B18;
+  --sidebar-border: #E5E0D8;
+  --sidebar-ring: #3558A8;
   --radius: 24px;
+  --bg-ivory: #FAF8F5;
+  --bg-stone: #F1EFEA;
+  --bg-card: #FFFFFF;
+  --border-hairline: #E5E0D8;
+  --ink-espresso: #1C1B18;
+  --ink-slate: #5C584F;
+  --ink-taupe: #8A8479;
 }
 
 @layer base {
@@ -175,7 +182,7 @@
     text-wrap: pretty;
   }
   ::selection {
-    background: #141414;
+    background: var(--foreground);
     color: #FFFFFF;
   }
   input, textarea {
@@ -185,7 +192,7 @@
     scroll-margin-block: 5rem;
   }
   :focus-visible {
-    outline: 2px solid #141414;
+    outline: 2px solid var(--foreground);
     outline-offset: 3px;
   }
   summary {
@@ -196,7 +203,7 @@
 /* Mobbin Measured Typography Scale */
 .type-display {
   font-size: 37px;
-  font-weight: 652;
+  font-weight: 700;
   line-height: 1.0;
   letter-spacing: -0.011em;
 }
@@ -209,7 +216,7 @@
 
 .type-h2 {
   font-size: 28px;
-  font-weight: 652;
+  font-weight: 700;
   line-height: 1.09;
   letter-spacing: -0.009em;
 }
@@ -221,7 +228,7 @@
 
 .type-h3 {
   font-size: 24px;
-  font-weight: 652;
+  font-weight: 700;
   line-height: 1.25;
 }
 
@@ -233,21 +240,21 @@
 
 .type-body-md {
   font-size: 16px;
-  font-weight: 456;
+  font-weight: 400;
   line-height: 1.38;
   letter-spacing: 0.013em;
 }
 
 .type-body-sm {
   font-size: 14px;
-  font-weight: 456;
+  font-weight: 400;
   line-height: 1.43;
   letter-spacing: 0.014em;
 }
 
 .type-caption {
   font-size: 12px;
-  font-weight: 456;
+  font-weight: 400;
   line-height: 1.33;
   letter-spacing: 0.017em;
 }
@@ -269,7 +276,7 @@
 .type-hero-title {
   font-size: clamp(2.75rem, 6.2vw, 5rem);
   line-height: 1;
-  font-weight: 650;
+  font-weight: 700;
   letter-spacing: -0.025em;
   text-wrap: balance;
 }
@@ -277,14 +284,14 @@
 .type-hero-subtitle {
   font-size: clamp(1.0625rem, 1.5vw, 1.25rem);
   line-height: 1.4;
-  font-weight: 450;
+  font-weight: 400;
   letter-spacing: 0;
 }
 
 .type-section-title {
   font-size: clamp(2rem, 3.5vw, 2.75rem);
   line-height: 1.08;
-  font-weight: 650;
+  font-weight: 700;
   letter-spacing: -0.02em;
   text-wrap: balance;
 }
@@ -292,7 +299,7 @@
 .type-cta-title {
   font-size: clamp(2rem, 4.5vw, 3.75rem);
   line-height: 1.05;
-  font-weight: 650;
+  font-weight: 700;
   letter-spacing: -0.025em;
   text-wrap: balance;
 }
@@ -300,7 +307,7 @@
 .type-title-3 {
   font-size: 1.5rem;
   line-height: 1.25;
-  font-weight: 650;
+  font-weight: 700;
   letter-spacing: -0.015em;
 }
 
@@ -313,11 +320,11 @@
 }
 
 .mobbin-frame-elevated {
-  box-shadow: inset 0 0 0 1px rgba(20, 20, 20, 0.08);
+  box-shadow: inset 0 0 0 1px var(--border);
 }
 
 .mobbin-inset-hairline {
-  box-shadow: inset 0 0 0 1px rgba(20, 20, 20, 0.08);
+  box-shadow: inset 0 0 0 1px var(--border);
 }
 
 /* Mobbin Button Primitives */
@@ -329,7 +336,7 @@
   height: 44px;
   padding-inline: 16px;
   border-radius: 9999px;
-  background-color: #141414;
+  background-color: var(--foreground);
   color: #FFFFFF;
   font-size: 16px;
   font-weight: 600;
@@ -357,8 +364,8 @@
   height: 44px;
   padding-inline: 16px;
   border-radius: 9999px;
-  background-color: #4040400F;
-  color: #141414;
+  background-color: var(--muted);
+  color: var(--foreground);
   font-size: 14px;
   font-weight: 600;
   line-height: 1.43;
@@ -386,17 +393,17 @@
   padding-inline: 12px;
   border-radius: 9999px;
   background-color: transparent;
-  color: #141414;
+  color: var(--foreground);
   font-size: 14px;
   font-weight: 600;
   line-height: 1.43;
   letter-spacing: 0.014em;
-  box-shadow: inset 0 0 0 1px rgba(20, 20, 20, 0.08);
+  box-shadow: inset 0 0 0 1px var(--border);
   transition: transform 0.15s cubic-bezier(0, 0, 0.2, 1), background-color 0.15s cubic-bezier(0, 0, 0.2, 1);
   cursor: pointer;
 }
 .button-ghost:hover {
-  background-color: #4040400F;
+  background-color: var(--muted);
 }
 .button-ghost:active {
   transform: scale(0.98);

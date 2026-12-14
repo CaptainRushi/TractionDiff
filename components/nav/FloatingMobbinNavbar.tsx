@@ -61,8 +61,8 @@ export function FloatingMobbinNavbar({ user, onSelectSegment }: FloatingMobbinNa
       <div
         className={`pointer-events-auto max-w-[1040px] mx-auto h-14 rounded-full bg-white/85 backdrop-blur-md border px-3 pl-4 flex items-center justify-between transition-[border-color,box-shadow] duration-200 ${
           scrolled
-            ? 'border-[#D4D4D8] shadow-[0_2px_12px_rgba(9,9,11,0.04)]'
-            : 'border-[#E4E4E7]'
+            ? 'border-border shadow-[0_2px_12px_rgba(9,9,11,0.04)]'
+            : 'border-border'
         }`}
       >
         {/* Left brand lockup */}
@@ -103,7 +103,7 @@ export function FloatingMobbinNavbar({ user, onSelectSegment }: FloatingMobbinNa
           <span className="text-[15px] font-semibold tracking-[-0.02em] text-[#09090B]">
             TractionDiff
           </span>
-          <span className="text-[11px] font-mono text-[#71717A] bg-[#F4F4F5] px-2 py-0.5 rounded-full">
+          <span className="text-[11px] font-mono text-[#71717A] bg-muted px-2 py-0.5 rounded-full">
             v0.1
           </span>
         </Link>
@@ -115,7 +115,7 @@ export function FloatingMobbinNavbar({ user, onSelectSegment }: FloatingMobbinNa
               key={item.label}
               href={item.href}
               onClick={() => handleNavClick(item.segment)}
-              className="px-3.5 py-1.5 rounded-full text-[13.5px] font-medium text-[#52525B] hover:text-[#09090B] hover:bg-[#F4F4F5] transition-colors duration-150"
+              className="px-3.5 py-1.5 rounded-full text-[13.5px] font-medium text-[#52525B] hover:text-[#09090B] hover:bg-muted transition-colors duration-150"
             >
               {item.label}
             </a>
@@ -131,12 +131,12 @@ export function FloatingMobbinNavbar({ user, onSelectSegment }: FloatingMobbinNa
                 <img
                   src={activeUser.avatarUrl}
                   alt={activeUser.name ?? 'Account avatar'}
-                  className="h-7 w-7 rounded-full border border-[#E4E4E7] object-cover"
+                  className="h-7 w-7 rounded-full border border-border object-cover"
                 />
               ) : (
                 <span
                   aria-hidden="true"
-                  className="h-7 w-7 rounded-full border border-[#E4E4E7] bg-[#F4F4F5] text-[11px] font-mono font-medium text-[#09090B] flex items-center justify-center"
+                  className="h-7 w-7 rounded-full border border-border bg-muted text-[11px] font-mono font-medium text-[#09090B] flex items-center justify-center"
                 >
                   {initials}
                 </span>
@@ -171,7 +171,7 @@ export function FloatingMobbinNavbar({ user, onSelectSegment }: FloatingMobbinNa
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="md:hidden h-9 w-9 rounded-full border border-[#E4E4E7] bg-white text-[#09090B] flex items-center justify-center hover:bg-[#F4F4F5] active:scale-[0.96] transition-[background-color,transform] duration-150"
+            className="md:hidden h-9 w-9 rounded-full border border-border bg-white text-[#09090B] flex items-center justify-center hover:bg-muted active:scale-[0.96] transition-[background-color,transform] duration-150"
           >
             {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
@@ -186,7 +186,7 @@ export function FloatingMobbinNavbar({ user, onSelectSegment }: FloatingMobbinNa
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.98 }}
             transition={{ duration: 0.16, ease: MOBBIN_EASE }}
-            className="md:hidden pointer-events-auto rounded-2xl bg-white border border-[#E4E4E7] p-4 mt-2 max-w-[1040px] mx-auto shadow-[0_8px_24px_rgba(9,9,11,0.06)]"
+            className="md:hidden pointer-events-auto rounded-2xl bg-white border border-border p-4 mt-2 max-w-[1040px] mx-auto shadow-[0_8px_24px_rgba(9,9,11,0.06)]"
           >
             <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
               {NAV_ITEMS.map((item) => (
@@ -194,17 +194,17 @@ export function FloatingMobbinNavbar({ user, onSelectSegment }: FloatingMobbinNa
                   key={item.label}
                   href={item.href}
                   onClick={() => handleNavClick(item.segment)}
-                  className="px-3.5 py-2.5 rounded-xl text-[14px] font-medium text-[#52525B] hover:text-[#09090B] hover:bg-[#F4F4F5] transition-colors"
+                  className="px-3.5 py-2.5 rounded-xl text-[14px] font-medium text-[#52525B] hover:text-[#09090B] hover:bg-muted transition-colors"
                 >
                   {item.label}
                 </a>
               ))}
               {!activeUser ? (
-                <div className="pt-2 mt-2 border-t border-[#E4E4E7] flex items-center gap-2">
+                <div className="pt-2 mt-2 border-t border-border flex items-center gap-2">
                   <Link
                     href="/login"
                     onClick={() => setMobileOpen(false)}
-                    className="flex-1 text-center rounded-full border border-[#E4E4E7] bg-white text-[#09090B] text-[13.5px] font-medium py-2.5"
+                    className="flex-1 text-center rounded-full border border-border bg-white text-[#09090B] text-[13.5px] font-medium py-2.5"
                   >
                     Log in
                   </Link>

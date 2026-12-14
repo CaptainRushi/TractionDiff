@@ -44,33 +44,33 @@ export function ToolsDirectoryClient() {
       {/* Compact Display Header */}
       <section className="mx-auto max-w-[1280px] px-5 pb-6 pt-10 sm:px-8 sm:pt-16">
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="type-h2 text-[#141414]">SaaS and creative tools</h1>
-          <span className="rounded-full bg-[#4040400F] px-3.5 py-1.5 type-caption font-semibold tabular-nums text-[#141414]">
+          <h1 className="type-h2 text-foreground">SaaS and creative tools</h1>
+          <span className="rounded-full bg-muted px-3.5 py-1.5 type-caption font-semibold tabular-nums text-foreground">
             {tools.length} of {TOOLS_CATALOG.length} tools
           </span>
         </div>
-        <p className="type-body-md mt-3 max-w-2xl text-[#707070]">
+        <p className="type-body-md mt-3 max-w-2xl text-muted-foreground">
           Browse tools by category and price to find what fits your stack.
         </p>
 
-        <div className="mt-7 grid grid-cols-2 gap-3 rounded-[24px] border border-[#141414]/10 bg-[#f5f5f5] p-3 sm:p-4 lg:grid-cols-[minmax(0,1fr)_14rem_12rem]">
+        <div className="mt-7 grid grid-cols-2 gap-3 rounded-[24px] border border-border bg-muted p-3 sm:p-4 lg:grid-cols-[minmax(0,1fr)_14rem_12rem]">
           <label className="relative col-span-2 flex min-w-0 items-center lg:col-span-1">
             <span className="sr-only">Search tools</span>
-            <Search className="pointer-events-none absolute left-3 size-4 text-[#666]" aria-hidden="true" />
+            <Search className="pointer-events-none absolute left-3 size-4 text-muted-foreground" aria-hidden="true" />
             <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search tools"
-              className="h-11 w-full rounded-full border border-[#141414]/10 bg-white pl-9 pr-3 text-base text-[#141414] placeholder:text-[#666] sm:text-sm" />
+              className="h-11 w-full rounded-full border border-border bg-white pl-9 pr-3 text-base text-foreground placeholder:text-muted-foreground sm:text-sm" />
           </label>
           <label className="min-w-0">
             <span className="sr-only">Tool category</span>
             <select value={category} onChange={(event) => setCategory(event.target.value as ToolDirectoryCategory)}
-              className="h-11 w-full cursor-pointer rounded-full border border-[#141414]/10 bg-white px-2 text-sm text-[#141414]">
+              className="h-11 w-full cursor-pointer rounded-full border border-border bg-white px-2 text-sm text-foreground">
               {TOOL_DIRECTORY_CATEGORIES.map((item) => <option key={item} value={item}>{item === 'All' ? 'All categories' : item}</option>)}
             </select>
           </label>
           <label className="min-w-0">
             <span className="sr-only">Pricing</span>
             <select value={pricing} onChange={(event) => setPricing(event.target.value as 'All Pricing' | ToolPricingTier)}
-              className="h-11 w-full cursor-pointer rounded-full border border-[#141414]/10 bg-white px-2 text-sm text-[#141414]">
+              className="h-11 w-full cursor-pointer rounded-full border border-border bg-white px-2 text-sm text-foreground">
               {PRICING_FILTERS.map((item) => <option key={item}>{item}</option>)}
             </select>
           </label>
@@ -80,8 +80,8 @@ export function ToolsDirectoryClient() {
       {/* 4-Column Responsive Card Grid */}
       <section className="mx-auto max-w-[1280px] px-5 pb-16 sm:px-8 sm:pb-24">
         {tools.length === 0 ? (
-          <div className="rounded-[32px] bg-[#4040400F] p-12 text-center">
-            <p className="type-body-md text-[#707070]">No tools matched your filters.</p>
+          <div className="rounded-[32px] bg-muted p-12 text-center">
+            <p className="type-body-md text-muted-foreground">No tools matched your filters.</p>
             <button
               type="button"
               onClick={() => {
@@ -99,7 +99,7 @@ export function ToolsDirectoryClient() {
             {tools.map((tool) => (
               <div
                 key={tool.id}
-                className="flex min-w-0 flex-col justify-between gap-4 rounded-[24px] border border-[#141414]/10 bg-white p-5"
+                className="flex min-w-0 flex-col justify-between gap-4 rounded-[24px] border border-border bg-white p-5"
               >
                 <div className="space-y-3">
                   <div className="flex items-start justify-between gap-2">
@@ -109,24 +109,24 @@ export function ToolsDirectoryClient() {
                       fallbackFaviconUrl={tool.icon.fallbackFaviconUrl}
                       size={56}
                     />
-                    <span className="rounded-full bg-[#4040400F] px-2.5 py-0.5 type-caption font-semibold text-[#141414]">
+                    <span className="rounded-full bg-muted px-2.5 py-0.5 type-caption font-semibold text-foreground">
                       {tool.pricingBadge}
                     </span>
                   </div>
                   <div>
-                    <h2 className="type-h4 text-[#141414]">{tool.name}</h2>
-                    <p className="type-caption mt-1 text-[#707070]">{tool.freeTierSummary}</p>
+                    <h2 className="type-h4 text-foreground">{tool.name}</h2>
+                    <p className="type-caption mt-1 text-muted-foreground">{tool.freeTierSummary}</p>
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between gap-2 border-t border-[#141414]/10 pt-2">
-                  <span className="type-caption text-[#666]">{tool.directoryCategory}</span>
+                <div className="flex items-center justify-between gap-2 border-t border-border pt-2">
+                  <span className="type-caption text-muted-foreground">{tool.directoryCategory}</span>
                   <a
                     href={tool.url}
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`Visit ${tool.name}`}
-                    className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-[#f5f5f5] px-3 text-xs font-semibold text-[#141414] hover:bg-[#eaeaea]"
+                    className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-muted px-3 text-xs font-semibold text-foreground hover:bg-[#eaeaea]"
                   >
                     Visit
                     <ArrowUpRight className="size-3.5" aria-hidden="true" />

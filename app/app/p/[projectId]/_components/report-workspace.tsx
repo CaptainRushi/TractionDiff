@@ -14,6 +14,7 @@ import { SourceChip } from '@/components/shared/source-chip';
 import { TwelveBlockStepsTree } from '@/components/scan/ScanBranchedTree';
 import type { AgentActivity } from '@/components/scan/active-agents';
 import { ScanActivity } from '@/components/scan/scan-activity';
+import { ScanTelemetryStage } from '@/components/scan/scan-telemetry-stage';
 import { track } from '@/lib/analytics/client';
 import { BlockContent } from './block-content';
 import { Paywall } from './paywall';
@@ -126,9 +127,9 @@ export function ReportWorkspace({ initial, checkoutUrl, sample = false }: { init
 
   return (
     <div className="space-y-6">
-      <header className="grid gap-5 rounded-[24px] border border-border bg-muted/40 p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
+      <header className="grid gap-5 rounded-[24px] border border-border bg-card p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
         <div className="min-w-0">
-          <Badge variant="secondary">{sample ? 'Sample report' : scanning ? 'Scan in progress' : report.project.scan_status === 'failed' ? 'Scan stopped' : `${available}/${BLOCKS.length} sections ready`}</Badge>
+          <Badge variant="secondary" className="bg-success-tint text-success-text">{sample ? 'Sample report' : scanning ? 'Scan in progress' : report.project.scan_status === 'failed' ? 'Scan stopped' : `${available}/${BLOCKS.length} sections ready`}</Badge>
           <h1 className="mt-3 break-words text-3xl font-[650] tracking-[-0.04em] text-foreground sm:text-4xl">{report.project.name}</h1>
           <div className="mt-3 flex flex-wrap gap-2">
             {source && <SourceChip source={source} />}
@@ -147,7 +148,13 @@ export function ReportWorkspace({ initial, checkoutUrl, sample = false }: { init
 
       {scanning && (
         <div className="space-y-4">
-          <ScanActivity message={scanMessage} progress={sample ? 38 : progress} finished={finished} total={BLOCKS.length} agents={displayedAgents} />
+          <div className="overflow-hidden rounded-[24px] border border-border bg-card">
+            <ScanActivity message={scanMessage} progress={sample ? 38 : progress} finished={finished} total={BLOCKS.length} agents={displayedAgents} />
+            <ScanTelemetryStage animation={sample ? 'tool_orbit' : telemetry?.animation_type ?? 'code_beam'} artifact={telemetry?.active_artifact} blocks={report.blocks} />
+          </div>
+          {report.blocks.filter((block) => block.key === 'block_01_xray' || block.key === 'block_02_audit_100').filter((block) => block.status === 'ready' || block.status === 'partial').length === 2 && (
+            <a href="#block_01_xray" className="inline-flex min-h-11 items-center rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground">Enter Workspace Live (Blocks 01–02 Ready) →</a>
+          )}
           <div className="rounded-[24px] border border-border bg-white p-5">
             <TwelveBlockStepsTree
               activeBlockKey={runningBlock?.key ?? selected}
@@ -176,7 +183,7 @@ export function ReportWorkspace({ initial, checkoutUrl, sample = false }: { init
       )}
 
       <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,13rem)_minmax(0,1fr)]">
-        <nav aria-label="Report sections" className="min-w-0 rounded-2xl border border-border p-2 lg:sticky lg:top-24">
+        <nav aria-label="Report sections" className="min-w-0 rounded-2xl border border-border bg-muted/40 p-2 lg:sticky lg:top-24">
           <p className="px-2 pb-1 pt-2 text-sm font-semibold text-foreground">Sections</p>
           <div className="flex gap-1 overflow-x-auto lg:flex-col">
             {BLOCKS.map((definition, index) => {
@@ -198,7 +205,7 @@ export function ReportWorkspace({ initial, checkoutUrl, sample = false }: { init
         <div className="grid min-w-0 gap-4">
           {report.blocks.map((block, index) => (
             <Card id={block.key} key={block.key} className="min-w-0 scroll-mt-24 gap-0 overflow-hidden rounded-[24px] py-0 shadow-none">
-              <CardHeader className="gap-0 border-b border-border bg-muted/35 px-4 py-3 sm:px-6">
+              <CardHeader className="gap-0 border-b border-border bg-card px-4 py-4 sm:px-6">
                 <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1">
                   <CardTitle className="flex min-w-0 items-baseline gap-2 text-base leading-snug">
                     <span className="shrink-0 font-mono text-[11px] tabular-nums text-muted-foreground">{String(index + 1).padStart(2, '0')}</span>
@@ -215,7 +222,7 @@ export function ReportWorkspace({ initial, checkoutUrl, sample = false }: { init
               </CardHeader>
               <CardContent className="p-4 sm:p-6">
                 {block.locked ? (
-                  <p className="text-sm text-muted-foreground">{block.status === 'failed' ? 'This section needs another generation attempt.' : 'Included in the Validation Pass.'}</p>
+                  <p className="rounded-[20px] border border-border bg-muted p-5 text-sm text-muted-foreground">{block.status === 'failed' ? 'This section needs another generation attempt.' : 'Included in the Validation Pass.'}</p>
                 ) : block.payload ? (
                   <div className={scanning ? 'motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-300' : undefined}>
                     <BlockContent blockKey={block.key} payload={block.payload} />

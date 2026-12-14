@@ -57,7 +57,7 @@ export function ShowcaseInspectorModal({
       role="dialog"
       aria-modal="true"
       aria-label={`${card.blockTitle} sample audit inspector`}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#141414]/35 backdrop-blur-xs p-3 sm:p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/35 backdrop-blur-xs p-3 sm:p-6"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -67,19 +67,19 @@ export function ShowcaseInspectorModal({
         animate={{ opacity: 1, scale: 1 }}
         exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.97 }}
         transition={shouldReduceMotion ? { duration: 0.01 } : { duration: 0.2, ease: MOBBIN_EASE }}
-        className="flex h-[86vh] w-[94vw] max-w-[1200px] flex-col overflow-hidden rounded-[32px] bg-[#FFFFFF] shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)]"
+        className="flex h-[86vh] w-[94vw] max-w-[1200px] flex-col overflow-hidden rounded-[32px] bg-card shadow-[inset_0_0_0_1px_var(--border)]"
       >
-        <div className="border-b border-[#141414]/[0.08] px-5 py-4 space-y-3">
+        <div className="border-b border-border px-5 py-4 space-y-3">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-[11px] bg-[#141414] text-[#FFFFFF]">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-[11px] bg-foreground text-card">
                 <Layers className="size-4" aria-hidden="true" />
               </span>
-              <span className="rounded-full bg-[#4040400F] px-2.5 py-0.5 type-caption font-semibold text-[#707070]">
+              <span className="rounded-full bg-muted px-2.5 py-0.5 type-caption font-semibold text-muted-foreground">
                 Sample
               </span>
-              <h3 className="type-h4 truncate text-[#141414]">{card.blockTitle}</h3>
-              <span className="hidden sm:inline type-caption text-[#707070]">
+              <h3 className="type-h4 truncate text-foreground">{card.blockTitle}</h3>
+              <span className="hidden sm:inline type-caption text-muted-foreground">
                 {card.category} · {card.score}/100
               </span>
             </div>
@@ -89,7 +89,7 @@ export function ShowcaseInspectorModal({
                 type="button"
                 onClick={onPrevCard}
                 aria-label="Previous sample audit"
-                className="flex size-9 items-center justify-center rounded-full bg-[#4040400F] text-[#141414] hover:bg-[#141414]/10 cursor-pointer"
+                className="flex size-9 items-center justify-center rounded-full bg-muted text-foreground hover:bg-foreground/10 cursor-pointer"
               >
                 <ArrowLeft className="size-4" aria-hidden="true" />
               </button>
@@ -97,7 +97,7 @@ export function ShowcaseInspectorModal({
                 type="button"
                 onClick={onNextCard}
                 aria-label="Next sample audit"
-                className="flex size-9 items-center justify-center rounded-full bg-[#4040400F] text-[#141414] hover:bg-[#141414]/10 cursor-pointer"
+                className="flex size-9 items-center justify-center rounded-full bg-muted text-foreground hover:bg-foreground/10 cursor-pointer"
               >
                 <ArrowRight className="size-4" aria-hidden="true" />
               </button>
@@ -105,7 +105,7 @@ export function ShowcaseInspectorModal({
                 type="button"
                 onClick={onClose}
                 aria-label="Close inspector"
-                className="flex size-9 items-center justify-center rounded-full bg-[#141414] text-[#FFFFFF] hover:opacity-90 cursor-pointer"
+                className="flex size-9 items-center justify-center rounded-full bg-foreground text-card hover:opacity-90 cursor-pointer"
               >
                 <X className="size-4" aria-hidden="true" />
               </button>
@@ -121,8 +121,8 @@ export function ShowcaseInspectorModal({
                 className={cn(
                   'h-8 shrink-0 rounded-full px-3 type-caption font-semibold transition duration-150 cursor-pointer',
                   activeBlock === meta.key
-                    ? 'bg-[#141414] text-[#FFFFFF]'
-                    : 'bg-[#4040400F] text-[#707070] hover:text-[#141414]',
+                    ? 'bg-foreground text-card'
+                    : 'bg-muted text-muted-foreground hover:text-foreground',
                 )}
               >
                 {meta.key} · {meta.shortTitle}
@@ -135,10 +135,10 @@ export function ShowcaseInspectorModal({
           <div className="overflow-y-auto p-6 lg:col-span-8">
             <div className="mb-5 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
-                <span className="rounded-full bg-[#4040400F] px-2.5 py-0.5 font-mono type-caption font-semibold text-[#141414]">
+                <span className="rounded-full bg-muted px-2.5 py-0.5 font-mono type-caption font-semibold text-foreground">
                   {activeMeta.key}
                 </span>
-                <h4 className="type-h4 text-[#141414]">{activeMeta.title}</h4>
+                <h4 className="type-h4 text-foreground">{activeMeta.title}</h4>
               </div>
             </div>
 
@@ -169,34 +169,34 @@ export function ShowcaseInspectorModal({
             ) : null}
           </div>
 
-          <aside className="border-t border-[#141414]/[0.08] bg-[#4040400F]/50 p-6 lg:col-span-4 lg:border-l lg:border-t-0 flex flex-col justify-between gap-6 overflow-y-auto">
+          <aside className="border-t border-border bg-muted/50 p-6 lg:col-span-4 lg:border-l lg:border-t-0 flex flex-col justify-between gap-6 overflow-y-auto">
             <div className="space-y-5">
               <div>
-                <span className="type-caption uppercase tracking-[0.06em] text-[#ADADAD]">
+                <span className="type-caption uppercase tracking-[0.06em] text-ink-muted">
                   Sample Metadata
                 </span>
-                <h4 className="type-h4 mt-1.5 text-[#141414]">Sample findings</h4>
-                <p className="type-body-sm mt-1 text-[#707070]">{card.summary}</p>
+                <h4 className="type-h4 mt-1.5 text-foreground">Sample findings</h4>
+                <p className="type-body-sm mt-1 text-muted-foreground">{card.summary}</p>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
-                <div className="rounded-[20px] bg-[#FFFFFF] p-4 shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)]">
-                  <span className="type-caption text-[#707070]">Audit Score</span>
-                  <p className="type-h3 mt-1 tabular-nums text-[#141414]">{card.score}/100</p>
+                <div className="rounded-[20px] bg-card p-4 shadow-[inset_0_0_0_1px_var(--border)]">
+                  <span className="type-caption text-muted-foreground">Audit Score</span>
+                  <p className="type-h3 mt-1 tabular-nums text-foreground">{card.score}/100</p>
                 </div>
-                <div className="rounded-[20px] bg-[#FFFFFF] p-4 shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)]">
-                  <span className="type-caption text-[#707070]">Buyer Intent</span>
-                  <p className="type-h3 mt-1 tabular-nums text-[#141414]">{card.intentScore}/100</p>
+                <div className="rounded-[20px] bg-card p-4 shadow-[inset_0_0_0_1px_var(--border)]">
+                  <span className="type-caption text-muted-foreground">Buyer Intent</span>
+                  <p className="type-h3 mt-1 tabular-nums text-foreground">{card.intentScore}/100</p>
                 </div>
               </div>
 
-              <div className="rounded-[20px] bg-[#FFFFFF] p-4 shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)] space-y-2">
-                <span className="type-caption font-semibold text-[#141414]">
+              <div className="rounded-[20px] bg-card p-4 shadow-[inset_0_0_0_1px_var(--border)] space-y-2">
+                <span className="type-caption font-semibold text-foreground">
                   Included in this block
                 </span>
                 <ul className="space-y-1.5">
                   {activeMeta.deliverables.map((item) => (
-                    <li key={item} className="type-caption text-[#707070]">
+                    <li key={item} className="type-caption text-muted-foreground">
                       + {item}
                     </li>
                   ))}
@@ -204,11 +204,11 @@ export function ShowcaseInspectorModal({
               </div>
             </div>
 
-            <div className="space-y-3 border-t border-[#141414]/[0.08] pt-5">
+            <div className="space-y-3 border-t border-border pt-5">
               <Link href="/app/new" className="button-primary w-full">
                 Run this scan on your SaaS →
               </Link>
-              <p className="type-caption text-center text-[#707070]">
+              <p className="type-caption text-center text-muted-foreground">
                 Navigate cards with ← → · Press Esc to close
               </p>
             </div>

@@ -57,18 +57,18 @@ function AnimationStage({
           initial={shouldReduceMotion ? false : { x: -24, opacity: 0 }}
           animate={{ x: 0, opacity: 1 }}
           transition={{ duration: 0.4, ease: MOBBIN_EASE }}
-          className="rounded-full bg-[#4040400F] px-3.5 py-1.5 type-caption font-semibold text-[#141414]"
+          className="rounded-full bg-[var(--scan-tint)] px-3.5 py-1.5 type-caption font-semibold text-[var(--scan-accent)]"
         >
           business_model
         </motion.span>
-        <div className="flex size-12 items-center justify-center rounded-[14px] bg-[#141414] type-label-sm text-[#FFFFFF]">
+        <div className="flex size-12 items-center justify-center rounded-[14px] bg-[var(--scan-accent)] type-label-sm text-card">
           +/-
         </div>
         <motion.span
           initial={shouldReduceMotion ? false : { x: 24, opacity: 0 }}
           animate={{ x: 0, opacity: 1 }}
           transition={{ duration: 0.4, ease: MOBBIN_EASE }}
-          className="rounded-full bg-[#4040400F] px-3.5 py-1.5 type-caption font-semibold text-[#141414]"
+          className="rounded-full bg-[var(--scan-tint)] px-3.5 py-1.5 type-caption font-semibold text-[var(--scan-accent)]"
         >
           $0_bootstrap
         </motion.span>
@@ -84,8 +84,8 @@ function AnimationStage({
       'lib/entitlements/redact.ts',
     ];
     return (
-      <div className="relative w-full max-w-[440px] rounded-[16px] bg-[#FFFFFF] p-4 shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)]">
-        <div className="space-y-1.5 font-mono text-xs text-[#707070] tabular-nums">
+      <div className="relative w-full max-w-[440px] rounded-[16px] bg-card p-4 shadow-[inset_0_0_0_1px_var(--border)]">
+        <div className="space-y-1.5 font-mono text-xs text-muted-foreground tabular-nums">
           {files.map((file, idx) => (
             <div key={`${file}-${idx}`} className="truncate">
               {file}
@@ -96,7 +96,7 @@ function AnimationStage({
           <motion.div
             animate={{ y: [0, 88, 0] }}
             transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
-            className="absolute inset-x-3 top-3 h-[2px] bg-[#141414]"
+            className="absolute inset-x-3 top-3 h-[2px] bg-[var(--scan-accent)]"
           />
         ) : null}
       </div>
@@ -119,8 +119,8 @@ function AnimationStage({
             className={cn(
               'inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 type-caption font-semibold',
               item.ok
-                ? 'bg-[#141414] text-[#FFFFFF]'
-                : 'bg-[#FFFFFF] text-[#707070] shadow-[inset_0_0_0_1px_rgba(20,20,20,0.16)]',
+                ? 'bg-[var(--scan-accent)] text-card'
+                : 'bg-card text-muted-foreground shadow-[inset_0_0_0_1px_rgba(20,20,20,0.16)]',
             )}
           >
             <span>{item.ok ? '✓' : '!'}</span>
@@ -134,15 +134,15 @@ function AnimationStage({
   if (type === 'competitor_diff') {
     return (
       <div className="grid w-full max-w-[460px] grid-cols-2 gap-3">
-        <div className="rounded-[16px] bg-[#FFFFFF] p-3.5 shadow-[inset_0_0_0_1.5px_#141414] space-y-1.5">
-          <p className="type-caption font-semibold text-[#141414]">Your SaaS</p>
-          <p className="type-caption text-[#707070]">+ 2-min setup</p>
-          <p className="type-caption text-[#707070]">+ Lost MRR trace</p>
+        <div className="rounded-[16px] bg-card p-3.5 shadow-[inset_0_0_0_1.5px_var(--foreground)] space-y-1.5">
+          <p className="type-caption font-semibold text-[var(--scan-accent)]">Your SaaS</p>
+          <p className="type-caption text-muted-foreground">+ 2-min setup</p>
+          <p className="type-caption text-muted-foreground">+ Lost MRR trace</p>
         </div>
-        <div className="rounded-[16px] bg-[#4040400F] p-3.5 space-y-1.5">
-          <p className="type-caption font-semibold text-[#707070]">Rival Domains</p>
-          <p className="type-caption text-[#707070]">- Heavy SDK config</p>
-          <p className="type-caption text-[#707070]">- $149/mo floor</p>
+        <div className="rounded-[16px] bg-[var(--scan-tint)] p-3.5 space-y-1.5">
+          <p className="type-caption font-semibold text-muted-foreground">Rival Domains</p>
+          <p className="type-caption text-muted-foreground">- Heavy SDK config</p>
+          <p className="type-caption text-muted-foreground">- $149/mo floor</p>
         </div>
       </div>
     );
@@ -152,17 +152,17 @@ function AnimationStage({
     return (
       <div className="flex flex-col items-center gap-3 text-center">
         <div className="flex flex-wrap justify-center gap-2">
-          {['AI-powered', 'streamline', 'seamless'].map((word) => (
+          {['Vague promise', 'Broad audience', 'Missing outcome'].map((word) => (
             <span
               key={word}
-              className="rounded-full bg-[#4040400F] px-3 py-1 type-caption line-through text-[#ADADAD]"
+              className="rounded-full bg-[var(--scan-tint)] px-3 py-1 type-caption line-through text-ink-muted"
             >
               {word}
             </span>
           ))}
         </div>
-        <div className="rounded-[16px] bg-[#FFFFFF] px-5 py-3 shadow-[inset_0_0_0_1.5px_#141414]">
-          <p className="type-label-sm text-[#141414]">
+        <div className="rounded-[16px] bg-card px-5 py-3 shadow-[inset_0_0_0_1.5px_var(--foreground)]">
+          <p className="type-label-sm text-[var(--scan-accent)]">
             Find out why trials don’t convert before churn.
           </p>
         </div>
@@ -173,9 +173,9 @@ function AnimationStage({
   if (type === 'radar_sweep') {
     return (
       <div className="relative flex items-center justify-center">
-        <div className="relative flex size-36 items-center justify-center rounded-full shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)]">
-          <div className="size-24 rounded-full shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)] flex items-center justify-center">
-            <span className="size-2.5 rounded-full bg-[#141414]" />
+        <div className="relative flex size-36 items-center justify-center rounded-full shadow-[inset_0_0_0_1px_var(--border)]">
+          <div className="size-24 rounded-full shadow-[inset_0_0_0_1px_var(--border)] flex items-center justify-center">
+            <span className="size-2.5 rounded-full bg-[var(--scan-accent)]" />
           </div>
           {!shouldReduceMotion ? (
             <motion.div
@@ -183,7 +183,7 @@ function AnimationStage({
               transition={{ duration: 2.5, repeat: Infinity, ease: 'linear' }}
               className="absolute inset-0 flex items-start justify-center"
             >
-              <span className="h-1/2 w-[1.5px] bg-[#141414]" />
+              <span className="h-1/2 w-[1.5px] bg-[var(--scan-accent)]" />
             </motion.div>
           ) : null}
         </div>
@@ -191,7 +191,7 @@ function AnimationStage({
           {['Reddit', 'X', 'HN', 'Threads'].map((plat) => (
             <span
               key={plat}
-              className="rounded-full bg-[#4040400F] px-2.5 py-0.5 type-caption font-semibold text-[#141414]"
+              className="rounded-full bg-[var(--scan-tint)] px-2.5 py-0.5 type-caption font-semibold text-[var(--scan-accent)]"
             >
               {plat}
             </span>
@@ -220,16 +220,16 @@ function AnimationStage({
       {orbitTools.map((tool) => (
         <div
           key={tool.id}
-          className="flex flex-col items-center gap-1.5 rounded-[16px] bg-[#4040400F] p-2.5"
+          className="flex flex-col items-center gap-1.5 rounded-[16px] bg-[var(--scan-tint)] p-2.5"
         >
           <ToolBrandIcon
             name={tool.name}
             primarySvgUrl={tool.icon.primarySvgUrl}
             fallbackFaviconUrl={tool.icon.fallbackFaviconUrl}
             size={46}
-            className="bg-[#FFFFFF]"
+            className="bg-card"
           />
-          <span className="max-w-[72px] truncate text-[11px] font-semibold text-[#141414]">
+          <span className="max-w-[72px] truncate text-[11px] font-semibold text-[var(--scan-accent)]">
             {tool.name}
           </span>
         </div>
@@ -313,22 +313,22 @@ export function MobbinScanTelemetryHud({
   const elapsedFormatted = `${String(Math.floor(elapsed / 60)).padStart(2, '0')}:${String(elapsed % 60).padStart(2, '0')}s`;
 
   return (
-    <div className="min-h-screen bg-[#FFFFFF] px-5 py-12">
+    <div className="min-h-screen bg-background px-5 py-12">
       <div className="mx-auto max-w-[920px]">
         {/* Top Status Header */}
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-2">
-            <h1 className="type-h3 text-[#141414]">
+            <h1 className="type-h3 text-foreground">
               {status === 'failed' ? 'Scan interrupted' : project.name}
             </h1>
             <div className="flex flex-wrap gap-2">
               {project.githubRepo ? (
-                <span className="rounded-full bg-[#4040400F] px-3 py-1 font-mono type-caption text-[#707070]">
+                <span className="rounded-full bg-muted px-3 py-1 font-mono type-caption text-muted-foreground">
                   github.com/{project.githubRepo}
                 </span>
               ) : null}
               {project.liveUrl ? (
-                <span className="rounded-full bg-[#4040400F] px-3 py-1 font-mono type-caption text-[#707070]">
+                <span className="rounded-full bg-muted px-3 py-1 font-mono type-caption text-muted-foreground">
                   {project.liveUrl}
                 </span>
               ) : null}
@@ -336,21 +336,21 @@ export function MobbinScanTelemetryHud({
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="rounded-full bg-[#4040400F] px-3.5 py-1.5 font-mono type-label-sm tabular-nums text-[#141414]">
+            <span className="rounded-full bg-muted px-3.5 py-1.5 font-mono type-label-sm tabular-nums text-foreground">
               {elapsedFormatted}
             </span>
-            <span className="rounded-full bg-[#141414] px-3.5 py-1.5 type-label-sm tabular-nums text-[#FFFFFF]">
+            <span className="rounded-full bg-foreground px-3.5 py-1.5 type-label-sm tabular-nums text-card">
               {status === 'failed' ? 'Stopped' : `${activeTelemetry.progressPct}%`}
             </span>
           </div>
         </div>
 
         {/* Hero Animation Stage */}
-        <div className="mb-6 rounded-[32px] bg-[#4040400F] p-4">
-          <div className="relative flex min-h-[260px] flex-col items-center justify-center overflow-hidden rounded-[24px] bg-[#FFFFFF] p-6 pb-12 shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)]">
+        <div className="mb-6 rounded-[28px] bg-muted p-4">
+          <div className="relative flex min-h-[260px] flex-col items-center justify-center overflow-hidden rounded-[24px] bg-card p-6 pb-12 shadow-[inset_0_0_0_1px_var(--border)]">
             {status === 'failed' ? (
               <div className="max-w-md text-center space-y-3">
-                <p role="alert" className="type-body-sm font-semibold text-[#141414]">
+                <p role="alert" className="type-body-sm font-semibold text-foreground">
                   {error ?? 'The scan could not finish. Review your sources and try again.'}
                 </p>
                 <Link href="/app/new" className="button-primary">
@@ -368,6 +368,10 @@ export function MobbinScanTelemetryHud({
                     shouldReduceMotion ? { duration: 0.01 } : { duration: 0.25, ease: MOBBIN_EASE }
                   }
                   className="flex w-full items-center justify-center"
+                  style={{
+                    '--scan-accent': activeTelemetry.animationType === 'radar_sweep' ? 'var(--warning)' : ['shield_pulse', 'competitor_diff', 'diff_morph'].includes(activeTelemetry.animationType) ? 'var(--danger)' : activeTelemetry.animationType === 'tool_orbit' ? 'var(--success)' : 'var(--info)',
+                    '--scan-tint': activeTelemetry.animationType === 'radar_sweep' ? 'var(--warning-tint)' : ['shield_pulse', 'competitor_diff', 'diff_morph'].includes(activeTelemetry.animationType) ? 'var(--danger-tint)' : activeTelemetry.animationType === 'tool_orbit' ? 'var(--success-tint)' : 'var(--info-tint)',
+                  } as import('react').CSSProperties}
                 >
                   <AnimationStage
                     type={activeTelemetry.animationType}
@@ -377,16 +381,16 @@ export function MobbinScanTelemetryHud({
               </AnimatePresence>
             )}
 
-            <p className="type-caption absolute bottom-4 left-5 right-5 truncate text-[#707070]">
+            <p className="type-caption absolute bottom-4 left-5 right-5 truncate text-muted-foreground">
               {activeTelemetry.message}
             </p>
           </div>
         </div>
 
         {warnings.length > 0 ? (
-          <div className="mb-6 rounded-[24px] bg-[#4040400F] p-4 space-y-1.5">
+          <div className="mb-6 rounded-[24px] bg-muted p-4 space-y-1.5">
             {warnings.map((w) => (
-              <p key={w} className="type-caption flex items-center gap-2 text-[#141414]">
+              <p key={w} className="type-caption flex items-center gap-2 text-foreground">
                 <TriangleAlert className="size-3.5 shrink-0" aria-hidden="true" />
                 <span>{w}</span>
               </p>
@@ -397,8 +401,8 @@ export function MobbinScanTelemetryHud({
         {/* Two-Column Pipeline + Live Unlocking Block Chips */}
         <div className="grid grid-cols-1 gap-5 md:grid-cols-12">
           {/* Left 5 Cols — 7-Stage Pipeline Branched Tree */}
-          <div className="rounded-[24px] bg-[#FFFFFF] p-6 shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)] md:col-span-5">
-            <h2 className="type-label-sm mb-4 text-[#141414]">7-Stage Pipeline</h2>
+          <div className="rounded-[24px] bg-card p-6 shadow-[inset_0_0_0_1px_var(--border)] md:col-span-5">
+            <h2 className="type-label-sm mb-4 text-foreground">7-Stage Pipeline</h2>
             <div aria-live="polite">
               <ScanPipelineTree
                 stages={TELEMETRY_SCRIPT.map((item) => ({
@@ -413,10 +417,10 @@ export function MobbinScanTelemetryHud({
           </div>
 
           {/* Right 7 Cols — Live Unlocking Block Chips */}
-          <div className="rounded-[24px] bg-[#4040400F] p-6 md:col-span-7 flex flex-col justify-between gap-5">
+          <div className="rounded-[24px] bg-muted p-6 md:col-span-7 flex flex-col justify-between gap-5">
             <div>
-              <h2 className="type-label-sm mb-4 text-[#141414]">
-                Progressive 12-Block Unlock
+              <h2 className="type-label-sm mb-4 text-foreground">
+                Progressive 12-Block Report
               </h2>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {WORKSPACE_BLOCK_METAS.map((meta, idx) => {
@@ -433,18 +437,18 @@ export function MobbinScanTelemetryHud({
                       className={cn(
                         'flex items-center justify-between rounded-[16px] px-3.5 py-2.5',
                         unlocked
-                          ? 'bg-[#FFFFFF] shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)]'
-                          : 'bg-[#FFFFFF]/50',
+                          ? 'bg-card shadow-[inset_0_0_0_1px_var(--border)]'
+                          : 'bg-card/50',
                       )}
                     >
-                      <span className="truncate type-caption font-semibold text-[#141414]">
-                        <span className="mr-1.5 font-mono text-[#ADADAD]">{meta.key}</span>
+                      <span className="truncate type-caption font-semibold text-foreground">
+                        <span className="mr-1.5 font-mono text-ink-muted">{meta.key}</span>
                         {meta.shortTitle}
                       </span>
                       <span
                         className={cn(
                           'shrink-0 type-caption font-semibold',
-                          unlocked ? 'text-[#141414]' : 'text-[#ADADAD]',
+                          unlocked ? 'text-success-text' : 'text-ink-muted',
                         )}
                       >
                         {unlocked ? 'Ready →' : 'Queued'}
@@ -455,7 +459,7 @@ export function MobbinScanTelemetryHud({
               </div>
             </div>
 
-            <div className="space-y-3 border-t border-[#141414]/[0.06] pt-4">
+            <div className="space-y-3 border-t border-foreground/[0.06] pt-4">
               {unlockedThreshold >= 2 && onEnterWorkspaceLive ? (
                 <button
                   type="button"
@@ -465,7 +469,7 @@ export function MobbinScanTelemetryHud({
                   Enter Workspace Live (Blocks 01–02 Ready) →
                 </button>
               ) : null}
-              <p className="type-caption text-center text-[#707070]">
+              <p className="type-caption text-center text-muted-foreground">
                 You can close this tab—we will email your finished 12-block report.
               </p>
             </div>

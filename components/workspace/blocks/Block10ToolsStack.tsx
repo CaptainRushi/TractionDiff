@@ -22,7 +22,7 @@ export function Block10ToolsStack({ data }: { data: Block10Payload }) {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <span className="rounded-full bg-[#4040400F] px-3.5 py-1.5 type-caption font-semibold text-[#141414]">
+        <span className="rounded-full bg-muted px-3.5 py-1.5 type-caption font-semibold text-foreground">
           {data.bootstrapBudgetLabel}
         </span>
 
@@ -32,8 +32,8 @@ export function Block10ToolsStack({ data }: { data: Block10Payload }) {
           className={cn(
             'h-9 rounded-full px-4 type-caption font-semibold transition duration-150 cursor-pointer',
             freeOnly
-              ? 'bg-[#141414] text-[#FFFFFF]'
-              : 'bg-[#4040400F] text-[#141414] hover:bg-[#141414]/10',
+              ? 'bg-foreground text-card'
+              : 'bg-muted text-foreground hover:bg-foreground/10',
           )}
         >
           {freeOnly ? '✓ Free / Freemium Only' : 'Free / Freemium Only'}
@@ -41,7 +41,7 @@ export function Block10ToolsStack({ data }: { data: Block10Payload }) {
       </div>
 
       {/* Segmented Shelf Switcher */}
-      <div className="flex flex-wrap gap-1 rounded-full bg-[#4040400F] p-1 w-fit max-w-full overflow-x-auto">
+      <div className="flex flex-wrap gap-1 rounded-full bg-muted p-1 w-fit max-w-full overflow-x-auto">
         {TOOL_SHELVES.map((item) => (
           <button
             key={item}
@@ -50,8 +50,8 @@ export function Block10ToolsStack({ data }: { data: Block10Payload }) {
             className={cn(
               'h-9 shrink-0 rounded-full px-4 type-caption font-semibold transition duration-150 cursor-pointer',
               shelf === item
-                ? 'bg-[#FFFFFF] text-[#141414] shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)]'
-                : 'text-[#707070] hover:text-[#141414]',
+                ? 'bg-card text-foreground shadow-[inset_0_0_0_1px_var(--border)]'
+                : 'text-muted-foreground hover:text-foreground',
             )}
           >
             {item}
@@ -64,7 +64,7 @@ export function Block10ToolsStack({ data }: { data: Block10Payload }) {
         {filtered.map((tool) => (
           <div
             key={tool.id}
-            className="rounded-[24px] bg-[#FFFFFF] p-4 shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)] hover:bg-[#4040400F]/60 transition duration-150 flex flex-col justify-between gap-4"
+            className="rounded-[24px] bg-card p-4 shadow-[inset_0_0_0_1px_var(--border)] hover:bg-muted/60 transition duration-150 flex flex-col justify-between gap-4"
           >
             <div className="space-y-3">
               <div className="flex items-start justify-between gap-2">
@@ -75,11 +75,11 @@ export function Block10ToolsStack({ data }: { data: Block10Payload }) {
                   size={52}
                 />
                 <div className="flex flex-wrap justify-end gap-1">
-                  <span className="rounded-full bg-[#4040400F] px-2.5 py-0.5 text-[11px] font-semibold text-[#141414]">
+                  <span className="rounded-full bg-muted px-2.5 py-0.5 text-[11px] font-semibold text-foreground">
                     {tool.pricingBadge}
                   </span>
                   {tool.missingInRepo ? (
-                    <span className="rounded-full bg-[#141414] px-2.5 py-0.5 text-[11px] font-semibold text-[#FFFFFF]">
+                    <span className="rounded-full bg-danger-tint px-2.5 py-0.5 text-[11px] font-semibold text-danger-text">
                       Missing in Repo
                     </span>
                   ) : null}
@@ -87,18 +87,18 @@ export function Block10ToolsStack({ data }: { data: Block10Payload }) {
               </div>
 
               <div>
-                <h4 className="type-label-sm text-[#141414]">{tool.name}</h4>
-                <p className="type-caption mt-1 text-[#707070]">{tool.whyForThisSaas}</p>
+                <h4 className="type-label-sm text-foreground">{tool.name}</h4>
+                <p className="type-caption mt-1 text-muted-foreground">{tool.whyForThisSaas}</p>
               </div>
             </div>
 
-            <div className="flex items-center justify-between border-t border-[#141414]/[0.06] pt-3">
-              <span className="type-caption text-[#ADADAD]">{tool.shelf}</span>
+            <div className="flex items-center justify-between border-t border-foreground/[0.06] pt-3">
+              <span className="type-caption text-ink-muted">{tool.shelf}</span>
               <a
                 href={tool.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 type-caption font-semibold text-[#141414] hover:underline"
+                className="inline-flex items-center gap-1 type-caption font-semibold text-foreground hover:underline"
               >
                 Visit
                 <ArrowUpRight className="size-3.5" aria-hidden="true" />

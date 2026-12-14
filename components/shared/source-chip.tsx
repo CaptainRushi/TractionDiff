@@ -6,22 +6,22 @@ export function SourceChip({ source }: { source: string }) {
   const content = (
     <>
       {isUrl ? (
-        <Link2 className="size-3 shrink-0 text-[#707070]" aria-hidden="true" />
+        <Link2 className="size-3 shrink-0 text-muted-foreground" aria-hidden="true" />
       ) : (
-        <FileCode2 className="size-3 shrink-0 text-[#707070]" aria-hidden="true" />
+        <FileCode2 className="size-3 shrink-0 text-muted-foreground" aria-hidden="true" />
       )}
       <span className="truncate font-mono tabular-nums">{label}</span>
     </>
   );
   const className =
-    'inline-flex max-w-full items-center gap-1.5 rounded-full bg-[#4040400F] px-2.5 py-1 text-[11px] text-[#707070] shadow-[inset_0_0_0_1px_rgba(20,20,20,0.06)] transition duration-150';
+    'inline-flex max-w-full items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-[11px] text-muted-foreground shadow-[inset_0_0_0_1px_rgba(20,20,20,0.06)] transition duration-150';
   return isUrl ? (
     <a
       href={source}
       target="_blank"
       rel="noopener noreferrer"
       aria-label={`Source: ${source}`}
-      className={`${className} hover:text-[#141414] hover:bg-[#141414]/[0.08]`}
+      className={`${className} hover:text-foreground hover:bg-foreground/[0.08]`}
     >
       {content}
     </a>

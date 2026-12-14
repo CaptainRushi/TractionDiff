@@ -60,22 +60,22 @@ export function TwelveBlockWorkspace({
   };
 
   return (
-    <div className="min-h-screen bg-[#FFFFFF]">
+    <div className="min-h-screen bg-background">
       {/* Sticky Workspace Bar */}
-      <header className="sticky top-0 z-40 h-[64px] bg-[#FFFFFFE6] backdrop-blur-md shadow-[inset_0_-1px_0_0_rgba(20,20,20,0.08)] px-5">
+      <header className="sticky top-0 z-40 h-[64px] bg-background/90 backdrop-blur-md shadow-[inset_0_-1px_0_0_var(--border)] px-5">
         <div className="mx-auto flex h-full max-w-[1728px] items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <Link href="/app" aria-label="Back to audits">
               <Logo showText={false} />
             </Link>
-            <h1 className="type-h4 truncate text-[#141414]">{report.projectName}</h1>
-            <span className="hidden sm:inline-flex rounded-full bg-[#4040400F] px-3 py-1 type-caption tabular-nums text-[#141414]">
+            <h1 className="type-h4 truncate text-foreground">{report.projectName}</h1>
+            <span className="hidden sm:inline-flex rounded-full bg-success-tint px-3 py-1 type-caption tabular-nums text-success-text">
               {report.blocksReadyCount}/12 Ready
             </span>
           </div>
 
           <div className="hidden lg:flex items-center gap-2">
-            <span className="max-w-[320px] truncate rounded-full bg-[#4040400F] px-3.5 py-1.5 type-caption text-[#707070]">
+            <span className="max-w-[320px] truncate rounded-full bg-muted px-3.5 py-1.5 type-caption text-muted-foreground">
               {report.sourceLabel}
             </span>
             <Link href="/app/new" className="button-ghost h-8 px-3 type-caption">
@@ -84,16 +84,16 @@ export function TwelveBlockWorkspace({
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            <span className="rounded-full bg-[#4040400F] px-3.5 py-1.5 type-label-sm tabular-nums text-[#141414]">
+            <span className="rounded-full bg-muted px-3.5 py-1.5 type-label-sm tabular-nums text-foreground">
               {report.overallScore} / 100
             </span>
             {!report.paid ? (
               <a
                 href={report.checkoutUrl ?? '/pricing'}
                 onClick={() => track('checkout_started', { projectId: report.projectId })}
-                className="button-primary h-9 px-4 type-caption font-semibold"
+                className="inline-flex min-h-9 max-w-[180px] items-center justify-center rounded-full bg-primary px-3 py-2 text-center text-[11px] leading-tight text-primary-foreground sm:max-w-none"
               >
-                Unlock All 12 Blocks — $29
+                Get All 12 Blocks — $29
               </a>
             ) : null}
           </div>
@@ -103,7 +103,7 @@ export function TwelveBlockWorkspace({
       {/* Mobile horizontal scrollable block rail */}
       <nav
         aria-label="Report blocks"
-        className="lg:hidden sticky top-[64px] z-30 flex gap-2 overflow-x-auto bg-[#FFFFFFF5] backdrop-blur-md px-5 py-3 shadow-[inset_0_-1px_0_0_rgba(20,20,20,0.06)]"
+        className="lg:hidden sticky top-[64px] z-30 flex gap-2 overflow-x-auto bg-background/95 backdrop-blur-md px-5 py-3 shadow-[inset_0_-1px_0_0_rgba(20,20,20,0.06)]"
       >
         {WORKSPACE_BLOCK_METAS.map((meta) => {
           const locked = isLocked(meta.key, meta.freeTier);
@@ -115,8 +115,8 @@ export function TwelveBlockWorkspace({
               className={cn(
                 'inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 type-caption font-semibold transition duration-150 cursor-pointer',
                 activeBlock === meta.key
-                  ? 'bg-[#141414] text-[#FFFFFF]'
-                  : 'bg-[#4040400F] text-[#141414]',
+                  ? 'bg-foreground text-card'
+                  : 'bg-muted text-foreground',
               )}
             >
               <span className="tabular-nums">{meta.key}</span>
@@ -142,14 +142,14 @@ export function TwelveBlockWorkspace({
                 className={cn(
                   'flex h-10 w-full items-center justify-between rounded-full px-3.5 type-body-sm transition duration-150 cursor-pointer text-left',
                   active
-                    ? 'bg-[#141414] text-[#FFFFFF] font-semibold'
+                    ? 'bg-muted text-foreground font-semibold'
                     : locked
-                      ? 'text-[#707070] hover:bg-[#4040400F]'
-                      : 'text-[#141414] hover:bg-[#4040400F]',
+                      ? 'text-muted-foreground hover:bg-muted'
+                      : 'text-foreground hover:bg-muted',
                 )}
               >
                 <span className="truncate">
-                  <span className={cn('mr-2 tabular-nums', active ? 'text-[#ADADAD]' : 'text-[#ADADAD]')}>
+                  <span className={cn('mr-2 tabular-nums', active ? 'text-ink-muted' : 'text-ink-muted')}>
                     {meta.key}
                   </span>
                   {meta.shortTitle}
@@ -168,16 +168,16 @@ export function TwelveBlockWorkspace({
               <section
                 key={meta.key}
                 id={`block-${meta.key}`}
-                className="scroll-mt-[88px] rounded-[32px] bg-[#FFFFFF] p-6 sm:p-10 shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)]"
+                className="scroll-mt-[88px] rounded-[24px] bg-card p-6 sm:p-10 shadow-[inset_0_0_0_1px_var(--border)]"
               >
                 <div className="mb-7 flex flex-wrap items-center justify-between gap-3">
                   <div className="flex flex-wrap items-center gap-3">
-                    <span className="rounded-full bg-[#4040400F] px-3 py-1 font-mono type-caption font-semibold tabular-nums text-[#141414]">
+                    <span className="rounded-full bg-muted px-3 py-1 font-mono type-caption font-semibold tabular-nums text-foreground">
                       {meta.key}
                     </span>
-                    <h2 className="type-h3 text-[#141414]">{meta.title}</h2>
-                    <span className="rounded-full bg-[#4040400F] px-2.5 py-0.5 type-caption font-semibold text-[#707070]">
-                      {meta.freeTier ? 'FREE' : locked ? 'LOCKED' : 'UNLOCKED'}
+                    <h2 className="type-h3 text-foreground">{meta.title}</h2>
+                    <span className="rounded-full bg-muted px-2.5 py-0.5 type-caption font-semibold text-muted-foreground">
+                      {meta.freeTier ? 'FREE' : locked ? 'LOCKED' : 'AVAILABLE'}
                     </span>
                   </div>
 

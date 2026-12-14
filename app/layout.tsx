@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
 import { ClerkProvider } from '@clerk/nextjs';
 import { shadcn } from '@clerk/ui/themes';
-import { Geist_Mono, Plus_Jakarta_Sans } from 'next/font/google';
+import { JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { ThemeProvider } from '@/components/shared/theme-provider';
 import { Toaster } from '@/components/ui/sonner';
+import { PaperGrainFilter } from '@/components/brand/paper-grain-filter';
 import './globals.css';
 
 // Geometric sans fallback mapped to --font-saans until local saans .woff2 files are provided.
@@ -14,8 +15,8 @@ const saansFallback = Plus_Jakarta_Sans({
   weight: ['400', '500', '600', '700'],
 });
 
-const geistMono = Geist_Mono({
-  variable: '--font-geist-mono',
+const jetbrainsMono = JetBrains_Mono({
+  variable: '--font-jetbrains-mono',
   subsets: ['latin'],
 });
 
@@ -35,10 +36,11 @@ export default function RootLayout({
     <ThemeProvider>
       <a
         href="#main-content"
-        className="fixed left-4 top-4 z-[60] -translate-y-24 rounded-full bg-[#141414] px-4 py-2.5 text-sm font-semibold text-[#FFFFFF] focus:translate-y-0 outline-none"
+        className="fixed left-4 top-4 z-[60] -translate-y-24 rounded-full bg-foreground px-4 py-2.5 text-sm font-semibold text-card focus:translate-y-0 outline-none"
       >
         Skip to content
       </a>
+      <PaperGrainFilter />
       {children}
       <Toaster position="bottom-right" />
     </ThemeProvider>
@@ -48,11 +50,11 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${saansFallback.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${saansFallback.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
       <body
         suppressHydrationWarning
-        className="min-h-full flex flex-col bg-[#FFFFFF] text-[#141414]"
+        className="min-h-full flex flex-col bg-background text-foreground"
       >
         {clerkConfigured ? (
           <ClerkProvider

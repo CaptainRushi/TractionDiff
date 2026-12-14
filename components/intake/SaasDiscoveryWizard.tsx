@@ -46,7 +46,7 @@ function ScanSubmitButton({ primary }: { primary: boolean }) {
       disabled={pending}
       className={cn(primary ? 'button-primary' : 'button-tonal', 'min-h-11 px-5 text-sm')}
     >
-      {pending ? 'Starting scan…' : primary ? 'Start scan' : 'Scan sources'}
+      {pending ? 'Starting scan…' : primary ? 'Save & Run 6 Agents →' : 'Scan sources'}
     </button>
   );
 }
@@ -198,15 +198,15 @@ export function SaasDiscoveryWizard({
         : 'Step 2 of 2';
 
   return (
-    <div className="min-h-screen bg-[#FFFFFF] flex flex-col">
+    <div className="min-h-screen bg-background flex flex-col">
       <main id="main-content" className="mx-auto w-full max-w-[880px] flex-1 px-4 py-8 sm:px-8 sm:py-12">
-        <Link href="/app" className="inline-flex min-h-11 items-center text-sm font-medium text-[#666] underline-offset-4 hover:text-[#141414] hover:underline">Back to audits</Link>
-        <h1 className="mt-2 text-3xl font-[650] tracking-[-0.04em] text-[#141414] sm:text-4xl">Set up your scan</h1>
-        <p className="mb-7 mt-2 text-sm leading-relaxed text-[#666] sm:text-base">Add a source to scan. Answer the optional discovery questions for more targeted recommendations.</p>
+        <Link href="/app" className="inline-flex min-h-11 items-center text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">Back to audits</Link>
+        <h1 className="mt-2 text-3xl font-[650] tracking-[-0.04em] text-foreground sm:text-4xl">Set up your scan</h1>
+        <p className="mb-7 mt-2 text-sm leading-relaxed text-muted-foreground sm:text-base">Add a source to scan. Answer the optional discovery questions for more targeted recommendations.</p>
         {initialError ? (
           <p
             role="alert"
-            className="mb-6 rounded-[24px] bg-[#4040400F] px-5 py-3.5 type-body-sm font-semibold text-[#141414]"
+            className="mb-6 rounded-[24px] bg-muted px-5 py-3.5 type-body-sm font-semibold text-foreground"
           >
             ! {initialError}
           </p>
@@ -235,15 +235,15 @@ export function SaasDiscoveryWizard({
           ) : null}
 
           {/* Source Attachment Card */}
-          <section className="rounded-[24px] border border-[#141414]/10 bg-[#f5f5f5] p-4 sm:p-6">
-            <h2 className="mb-4 text-base font-semibold text-[#141414]">Scan sources</h2>
+          <section className="rounded-[28px] border border-border bg-card p-4 sm:p-6">
+            <h2 className="mb-4 text-base font-semibold text-foreground">Scan sources</h2>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <label htmlFor="liveUrl" className="type-caption font-semibold text-[#141414] pl-1">
+                <label htmlFor="liveUrl" className="type-caption font-semibold text-foreground pl-1">
                   Live Website URL
                 </label>
-                <div className="flex items-center rounded-full bg-[#FFFFFF] px-4 shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)] focus-within:shadow-[inset_0_0_0_1.5px_#141414]">
-                  <Globe className="size-5 shrink-0 text-[#707070]" aria-hidden="true" />
+                <div className="flex items-center rounded-full bg-card px-4 shadow-[inset_0_0_0_1px_var(--border)] focus-within:shadow-[inset_0_0_0_1.5px_var(--foreground)]">
+                  <Globe className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
                   <input
                     id="liveUrl"
                     name="liveUrl"
@@ -252,7 +252,7 @@ export function SaasDiscoveryWizard({
                     value={liveUrl}
                     onChange={(e) => setLiveUrl(e.target.value)}
                     placeholder="https://yourapp.com"
-                    className="h-[44px] w-full bg-transparent px-3 type-body-sm text-[#141414] placeholder:text-[#707070] focus:outline-none"
+                    className="h-[44px] min-w-0 w-full bg-transparent px-3 type-body-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
                   />
                 </div>
               </div>
@@ -260,12 +260,12 @@ export function SaasDiscoveryWizard({
               <div className="space-y-1.5">
                 <label
                   htmlFor="githubRepo"
-                  className="type-caption font-semibold text-[#141414] pl-1"
+                  className="type-caption font-semibold text-foreground pl-1"
                 >
                   GitHub Repository
                 </label>
-                <div className="flex items-center rounded-full bg-[#FFFFFF] px-4 shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)] focus-within:shadow-[inset_0_0_0_1.5px_#141414]">
-                  <GitBranch className="size-5 shrink-0 text-[#707070]" aria-hidden="true" />
+                <div className="flex items-center rounded-full bg-card px-4 shadow-[inset_0_0_0_1px_var(--border)] focus-within:shadow-[inset_0_0_0_1.5px_var(--foreground)]">
+                  <GitBranch className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
                   <input
                     id="githubRepo"
                     name="githubRepo"
@@ -273,19 +273,19 @@ export function SaasDiscoveryWizard({
                     value={githubRepo}
                     onChange={(e) => setGithubRepo(e.target.value)}
                     placeholder="owner/repo"
-                    className="h-[44px] w-full bg-transparent px-3 type-body-sm text-[#141414] placeholder:text-[#707070] focus:outline-none"
+                    className="h-[44px] min-w-0 w-full bg-transparent px-3 type-body-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
                   />
                 </div>
               </div>
             </div>
-            <p className="type-caption mt-3 pl-1 text-[#707070]">
+            <p className="type-caption mt-3 pl-1 text-muted-foreground">
               Provide a URL, a GitHub repo, or both for maximum accuracy.
             </p>
           </section>
 
           {/* Questions Container */}
-          <section ref={questions} tabIndex={-1} aria-label="Discovery questions" className="scroll-mt-24 rounded-[24px] border border-[#141414]/10 bg-white p-4 focus:outline-none sm:p-6">
-            <p className="mb-3 text-xs font-medium text-[#666]">{stepLabel}</p>
+          <section ref={questions} tabIndex={-1} aria-label="Discovery questions" className="scroll-mt-24 rounded-[28px] border border-border bg-white p-4 focus:outline-none sm:p-6">
+            <p className="mb-4 inline-flex rounded-full border border-[#F3DFAF] bg-warning-tint px-3 py-1.5 font-mono text-xs font-medium text-warning-text">{stepLabel}</p>
             <AnimatePresence mode="wait">
               {step === 1 ? (
                 <motion.div
@@ -299,14 +299,14 @@ export function SaasDiscoveryWizard({
                   className="space-y-6"
                 >
                   <div>
-                    <h2 className="type-h3 text-[#141414]">Product discovery</h2>
-                    <p className="type-body-sm mt-1 text-[#707070]">
+                    <h2 className="type-h3 text-foreground">Product discovery</h2>
+                    <p className="type-body-sm mt-1 text-muted-foreground">
                       Ground the 12-block scan in who you built this for and what hurts today.
                     </p>
                   </div>
 
                   <div className="space-y-2">
-                    <label htmlFor="q1-pitch" className="type-label-sm text-[#141414]">
+                    <label htmlFor="q1-pitch" className="type-label-sm text-foreground">
                       1. Platform elevator pitch
                     </label>
                     <textarea
@@ -315,12 +315,12 @@ export function SaasDiscoveryWizard({
                       value={pitch}
                       onChange={(e) => setPitch(e.target.value)}
                       placeholder="What does your SaaS do in two plain sentences?"
-                      className="w-full rounded-[24px] bg-[#4040400F] p-4 type-body-sm text-[#141414] placeholder:text-[#707070] focus:bg-[#FFFFFF] focus:shadow-[inset_0_0_0_1.5px_#141414] focus:outline-none transition duration-150"
+                      className="w-full rounded-[24px] bg-muted p-4 type-body-sm text-foreground placeholder:text-muted-foreground focus:bg-card focus:shadow-[inset_0_0_0_1.5px_var(--foreground)] focus:outline-none transition duration-150"
                     />
                   </div>
 
                   <div className="space-y-2">
-                    <label htmlFor="q2-users" className="type-label-sm text-[#141414]">
+                    <label htmlFor="q2-users" className="type-label-sm text-foreground">
                       2. Exact target users
                     </label>
                     <input
@@ -329,12 +329,12 @@ export function SaasDiscoveryWizard({
                       value={targetUsers}
                       onChange={(e) => setTargetUsers(e.target.value)}
                       placeholder="e.g., Solo B2B SaaS founders at $1k–$10k MRR"
-                      className="h-[44px] w-full rounded-full bg-[#4040400F] px-4 type-body-sm text-[#141414] placeholder:text-[#707070] focus:bg-[#FFFFFF] focus:shadow-[inset_0_0_0_1.5px_#141414] focus:outline-none transition duration-150"
+                      className="h-[44px] w-full rounded-full bg-muted px-4 type-body-sm text-foreground placeholder:text-muted-foreground focus:bg-card focus:shadow-[inset_0_0_0_1.5px_var(--foreground)] focus:outline-none transition duration-150"
                     />
                   </div>
 
                   <div className="space-y-2">
-                    <label htmlFor="q3-pain" className="type-label-sm text-[#141414]">
+                    <label htmlFor="q3-pain" className="type-label-sm text-foreground">
                       3. Core painful problem solved
                     </label>
                     <textarea
@@ -343,23 +343,24 @@ export function SaasDiscoveryWizard({
                       value={painProblem}
                       onChange={(e) => setPainProblem(e.target.value)}
                       placeholder="What breaks or costs money if they ignore this problem?"
-                      className="w-full rounded-[24px] bg-[#4040400F] p-4 type-body-sm text-[#141414] placeholder:text-[#707070] focus:bg-[#FFFFFF] focus:shadow-[inset_0_0_0_1.5px_#141414] focus:outline-none transition duration-150"
+                      className="w-full rounded-[24px] bg-muted p-4 type-body-sm text-foreground placeholder:text-muted-foreground focus:bg-card focus:shadow-[inset_0_0_0_1.5px_var(--foreground)] focus:outline-none transition duration-150"
                     />
                   </div>
 
                   <div className="space-y-2.5">
-                    <span className="block type-label-sm text-[#141414]">4. Category</span>
+                    <span className="block type-label-sm text-foreground">4. Category</span>
                     <div className="flex flex-wrap gap-2">
                       {CATEGORIES.map((item) => (
                         <button
                           key={item.value}
                           type="button"
+                          aria-pressed={category === item.value}
                           onClick={() => setCategory(item.value)}
                           className={cn(
                             'h-9 rounded-full px-4 type-caption font-semibold transition duration-150 cursor-pointer',
                             category === item.value
-                              ? 'bg-[#141414] text-[#FFFFFF]'
-                              : 'bg-[#4040400F] text-[#141414] hover:bg-[#141414]/10',
+                              ? 'bg-info text-white'
+                              : 'bg-muted text-foreground hover:bg-foreground/10',
                           )}
                         >
                           {item.label}
@@ -369,18 +370,19 @@ export function SaasDiscoveryWizard({
                   </div>
 
                   <div className="space-y-2.5">
-                    <span className="block type-label-sm text-[#141414]">5. Current stage</span>
+                    <span className="block type-label-sm text-foreground">5. Current stage</span>
                     <div className="flex flex-wrap gap-2">
                       {STAGES.map((item) => (
                         <button
                           key={item.value}
                           type="button"
+                          aria-pressed={stage === item.value}
                           onClick={() => setStage(item.value)}
                           className={cn(
                             'h-9 rounded-full px-4 type-caption font-semibold transition duration-150 cursor-pointer',
                             stage === item.value
-                              ? 'bg-[#141414] text-[#FFFFFF]'
-                              : 'bg-[#4040400F] text-[#141414] hover:bg-[#141414]/10',
+                              ? 'bg-info text-white'
+                              : 'bg-muted text-foreground hover:bg-foreground/10',
                           )}
                         >
                           {item.label}
@@ -401,14 +403,14 @@ export function SaasDiscoveryWizard({
                   className="space-y-6"
                 >
                   <div>
-                    <h2 className="type-h3 text-[#141414]">Traction and budget</h2>
-                    <p className="type-body-sm mt-1 text-[#707070]">
+                    <h2 className="type-h3 text-foreground">Traction and budget</h2>
+                    <p className="type-body-sm mt-1 text-muted-foreground">
                       Tailor competitor comparisons, paid stop-loss rules, and free tool picks.
                     </p>
                   </div>
 
                   <div className="space-y-2">
-                    <label htmlFor="q6-pricing" className="type-label-sm text-[#141414]">
+                    <label htmlFor="q6-pricing" className="type-label-sm text-foreground">
                       6. Current or planned pricing
                     </label>
                     <input
@@ -417,12 +419,12 @@ export function SaasDiscoveryWizard({
                       value={pricingText}
                       onChange={(e) => setPricingText(e.target.value)}
                       placeholder="e.g., $29 one-time or $19/mo"
-                      className="h-[44px] w-full rounded-full bg-[#4040400F] px-4 type-body-sm text-[#141414] placeholder:text-[#707070] focus:bg-[#FFFFFF] focus:shadow-[inset_0_0_0_1.5px_#141414] focus:outline-none transition duration-150"
+                      className="h-[44px] w-full rounded-full bg-muted px-4 type-body-sm text-foreground placeholder:text-muted-foreground focus:bg-card focus:shadow-[inset_0_0_0_1.5px_var(--foreground)] focus:outline-none transition duration-150"
                     />
                   </div>
 
                   <div className="space-y-2.5">
-                    <label htmlFor="q7-rivals" className="type-label-sm text-[#141414]">
+                    <label htmlFor="q7-rivals" className="type-label-sm text-foreground">
                       7. Known competitors
                     </label>
                     <div className="flex gap-2">
@@ -438,7 +440,7 @@ export function SaasDiscoveryWizard({
                           }
                         }}
                         placeholder="Type rival name and press Enter"
-                        className="h-[44px] flex-1 rounded-full bg-[#4040400F] px-4 type-body-sm text-[#141414] placeholder:text-[#707070] focus:bg-[#FFFFFF] focus:shadow-[inset_0_0_0_1.5px_#141414] focus:outline-none transition duration-150"
+                        className="h-[44px] min-w-0 flex-1 rounded-full bg-muted px-4 type-body-sm text-foreground placeholder:text-muted-foreground focus:bg-card focus:shadow-[inset_0_0_0_1.5px_var(--foreground)] focus:outline-none transition duration-150"
                       />
                       <button type="button" onClick={addCompetitor} className="button-tonal px-4">
                         Add
@@ -449,7 +451,7 @@ export function SaasDiscoveryWizard({
                         {competitors.map((comp) => (
                           <span
                             key={comp}
-                            className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[#141414] px-3 type-caption font-semibold text-[#FFFFFF]"
+                            className="inline-flex h-8 items-center gap-1.5 rounded-full bg-foreground px-3 type-caption font-semibold text-card"
                           >
                             {comp}
                             <button
@@ -469,7 +471,7 @@ export function SaasDiscoveryWizard({
                   </div>
 
                   <div className="space-y-2">
-                    <label htmlFor="q8-bottleneck" className="type-label-sm text-[#141414]">
+                    <label htmlFor="q8-bottleneck" className="type-label-sm text-foreground">
                       8. Biggest growth bottleneck
                     </label>
                     <textarea
@@ -478,12 +480,12 @@ export function SaasDiscoveryWizard({
                       value={bottleneck}
                       onChange={(e) => setBottleneck(e.target.value)}
                       placeholder="e.g., Traffic converts under 2%, or zero awareness outside X"
-                      className="w-full rounded-[24px] bg-[#4040400F] p-4 type-body-sm text-[#141414] placeholder:text-[#707070] focus:bg-[#FFFFFF] focus:shadow-[inset_0_0_0_1.5px_#141414] focus:outline-none transition duration-150"
+                      className="w-full rounded-[24px] bg-muted p-4 type-body-sm text-foreground placeholder:text-muted-foreground focus:bg-card focus:shadow-[inset_0_0_0_1.5px_var(--foreground)] focus:outline-none transition duration-150"
                     />
                   </div>
 
                   <div className="space-y-2.5">
-                    <span className="block type-label-sm text-[#141414]">
+                    <span className="block type-label-sm text-foreground">
                       9. Channels already tried
                     </span>
                     <div className="flex flex-wrap gap-2">
@@ -497,8 +499,8 @@ export function SaasDiscoveryWizard({
                             className={cn(
                               'h-9 rounded-full px-4 type-caption font-semibold transition duration-150 cursor-pointer',
                               active
-                                ? 'bg-[#141414] text-[#FFFFFF]'
-                                : 'bg-[#4040400F] text-[#141414] hover:bg-[#141414]/10',
+                                ? 'bg-info text-white'
+                                : 'bg-muted text-foreground hover:bg-foreground/10',
                             )}
                           >
                             {ch}
@@ -509,7 +511,7 @@ export function SaasDiscoveryWizard({
                   </div>
 
                   <div className="space-y-2.5">
-                    <label htmlFor="q10-budget" className="type-label-sm text-[#141414]">
+                    <label htmlFor="q10-budget" className="type-label-sm text-foreground">
                       10. Monthly marketing &amp; tool budget (USD)
                     </label>
                     <div className="flex flex-wrap items-center gap-2">
@@ -519,8 +521,8 @@ export function SaasDiscoveryWizard({
                         className={cn(
                           'h-[44px] rounded-full px-4 type-caption font-semibold transition duration-150 cursor-pointer',
                           budgetUsd === '0'
-                            ? 'bg-[#141414] text-[#FFFFFF]'
-                            : 'bg-[#4040400F] text-[#141414] hover:bg-[#141414]/10',
+                            ? 'bg-success text-white'
+                            : 'bg-muted text-foreground hover:bg-foreground/10',
                         )}
                       >
                         $0 Bootstrap (Free tools first)
@@ -531,13 +533,13 @@ export function SaasDiscoveryWizard({
                         min={0}
                         value={budgetUsd}
                         onChange={(e) => setBudgetUsd(e.target.value)}
-                        className="h-[44px] w-36 rounded-full bg-[#4040400F] px-4 type-body-sm tabular-nums text-[#141414] focus:bg-[#FFFFFF] focus:shadow-[inset_0_0_0_1.5px_#141414] focus:outline-none"
+                        className="h-[44px] w-36 rounded-full bg-muted px-4 type-body-sm tabular-nums text-foreground focus:bg-card focus:shadow-[inset_0_0_0_1.5px_var(--foreground)] focus:outline-none"
                       />
                     </div>
                   </div>
 
                   {/* Optional Adaptive AI Follow-Ups */}
-                  <div className="border-t border-[#141414]/[0.08] pt-6 space-y-4">
+                  <div className="border-t border-border pt-6 space-y-4">
                     <button
                       type="button"
                       onClick={handleGenerateAdaptive}
@@ -562,8 +564,8 @@ export function SaasDiscoveryWizard({
                           className="space-y-3"
                         >
                           {adaptiveQuestions.map((aq, idx) => (
-                            <div key={aq.id} className="rounded-[24px] bg-[#4040400F] p-5 space-y-2">
-                              <p className="type-label-sm text-[#141414]">
+                            <div key={aq.id} className="rounded-[24px] bg-muted p-5 space-y-2">
+                              <p className="type-label-sm text-foreground">
                                 Follow-up {idx + 1}: {aq.prompt}
                               </p>
                               <input
@@ -577,7 +579,7 @@ export function SaasDiscoveryWizard({
                                   )
                                 }
                                 placeholder="Short answer (optional)"
-                                className="h-[42px] w-full rounded-full bg-[#FFFFFF] px-4 type-body-sm text-[#141414] placeholder:text-[#707070] shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)] focus:shadow-[inset_0_0_0_1.5px_#141414] focus:outline-none"
+                                className="h-[42px] w-full rounded-full bg-card px-4 type-body-sm text-foreground placeholder:text-muted-foreground shadow-[inset_0_0_0_1px_var(--border)] focus:shadow-[inset_0_0_0_1.5px_var(--foreground)] focus:outline-none"
                               />
                             </div>
                           ))}
@@ -591,7 +593,7 @@ export function SaasDiscoveryWizard({
           </section>
 
           {/* Bottom Sticky Action Footer */}
-          <div className="sticky bottom-2 z-30 flex flex-wrap items-center justify-between gap-2 rounded-[20px] border border-[#141414]/10 bg-white/95 p-2.5 backdrop-blur-md sm:bottom-4 sm:rounded-full">
+          <div className="sticky bottom-2 z-30 flex flex-wrap items-center justify-between gap-2 rounded-[20px] border border-border bg-white/95 p-2.5 backdrop-blur-md sm:bottom-4 sm:rounded-full">
             {step === 2 ? (
               <button type="button" onClick={() => { setStep(1); questions.current?.focus(); }} className="button-ghost min-h-11 px-4">
                 Back

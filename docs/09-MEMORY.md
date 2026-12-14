@@ -305,3 +305,19 @@ Completed: Replaced direct Anthropic provider with OpenRouter (`@openrouter/ai-s
 - Redesigned the landing hero around the scan form and two animated rows of icon-only app and tool tiles. Added pause and resume controls, paused the animation offscreen, and kept all icons visible with reduced motion.
 - Reworked the shared navigation, dashboard, intake, report, pricing, tools directory, account, and auth layouts. Consolidated report purchase actions and placed intake navigation next to its submit action. Existing SSE events drive the live progress bar, agent cards, and tool transitions.
 - Checked the landing page, sample report filters and inspector, free report locks, scanning preview, pricing, and directory search in a browser. Mobile checks covered widths of 320 and 390 pixels. Signed-in screens and a hosted scan still require the local Clerk and Supabase worker configuration.
+
+
+### Session 2026-12-14 (warm ivory tactile platform theme)
+
+- Replaced the monochrome presentation with the supplied warm ivory reference: Plus Jakarta Sans, JetBrains Mono, four geometric brand shapes, paper-grain SVG sculpture, and a floating interactive radar card. Added working clipboard actions, R/D/X/A shortcuts that ignore editable fields, source prefill, six agent selectors, twelve-block filters, and the editorial meet banner.
+- Applied shared tokens across public pages, Clerk login and signup, discovery inputs, the dashboard/account presentation, scan telemetry, report cards, redacted paywalls, dialogs, and the tools directory. Added semantic audit bars, required/waste and before/after states, a typed competitor comparison table, JSX hero export, and a workspace entry link when blocks 01–02 are ready. Tool counts show the actual 31-entry UI catalog instead of the reference image's unverified 1,230 claim.
+- Kept source reads, scan jobs, entitlements, and RLS behavior intact. Moved the existing service-role configuration check behind the server-only admin module so application components contain no service-role key reference. Added an explicitly fictional competitor fixture to the existing report preview for visual verification. No dependencies were added.
+- Verified `npm run typecheck && npm run lint && npm test && npm run build`. The default suite passed 155 tests and skipped the gated live-source test. Running that smoke test separately with `RUN_LIVE_SCANNER=1` passed against public sources.
+- Browser checks covered 1440x900 and 390x844 CSS viewports across the landing page, pricing, directory, login, discovery preview, and complete/locked/scanning reports. No document-level horizontal overflow occurred. Verified clipboard text, dismiss shortcut, shortcut isolation while typing, agent/block filters, FAQ expansion, wizard state across steps, tools search, JSX export, and private-copy absence in locked previews. Wide comparison tables scroll inside their own container.
+- Refreshed graphify with the installed `python` executable. The `python3` Windows alias is unavailable. Graphify reports an optional SQL parser missing and a pre-existing parsing issue in `GlassSurface.jsx`; those files were not changed for this task.
+
+**Blockers**
+
+- This checkout has no `.env.local`. `npm run check:env` confirms missing Clerk, Supabase, Inngest, payment, and email configuration. A signed-in scan, a real Supabase write under owner RLS, authenticated dashboard/account review, and provider checkout remain unverified. Public-source smoke tests and labeled fixture reviews do not replace these checks.
+
+Next: configure this checkout's runtime environment, then run a signed-in URL scan and verify the saved report through the owner's RLS-scoped client.

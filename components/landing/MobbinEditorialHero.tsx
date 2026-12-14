@@ -47,7 +47,7 @@ export function MobbinEditorialHero({ onScanSubmit }: MobbinEditorialHeroProps) 
   return (
     <section id="scan-bar" className="pt-32 pb-12 px-4 max-w-[1120px] mx-auto text-center">
       {/* Top eyebrow pill */}
-      <div className="inline-flex items-center gap-2 rounded-full border border-[#E4E4E7] bg-[#FAFAFA] px-3.5 py-1 text-[12.5px] font-medium text-[#52525B] mb-6">
+      <div className="inline-flex items-center gap-2 rounded-full border border-border bg-background px-3.5 py-1 text-[12.5px] font-medium text-[#52525B] mb-6">
         <span className="h-1.5 w-1.5 rounded-full bg-[#059669]" aria-hidden="true" />
         <span>Built for founders stuck after shipping</span>
       </div>
@@ -66,10 +66,10 @@ export function MobbinEditorialHero({ onScanSubmit }: MobbinEditorialHeroProps) 
 
       {/* Inline pill scan bar */}
       <form onSubmit={handleSubmit} className="mt-9 max-w-[620px] mx-auto">
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 p-1.5 rounded-2xl sm:rounded-full bg-white border border-[#D4D4D8] focus-within:border-[#09090B] focus-within:ring-4 focus-within:ring-[#09090B]/5 transition-[border-color,box-shadow] duration-150">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 p-1.5 rounded-2xl sm:rounded-full bg-white border border-border focus-within:border-[#09090B] focus-within:ring-4 focus-within:ring-[#09090B]/5 transition-[border-color,box-shadow] duration-150">
           <div className="flex items-center flex-1 min-w-0">
             <span
-              className="ml-3 mr-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#F4F4F5] text-[#52525B]"
+              className="ml-3 mr-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-muted text-[#52525B]"
               title={sourceKind === 'repo' ? 'GitHub Repository' : 'Live Website URL'}
             >
               {sourceKind === 'repo' ? (
@@ -109,7 +109,7 @@ export function MobbinEditorialHero({ onScanSubmit }: MobbinEditorialHeroProps) 
               key={sample}
               type="button"
               onClick={() => setSourceInput(sample)}
-              className="rounded-full bg-[#F4F4F5] hover:bg-[#E4E4E7] px-3 py-1 font-mono text-[#3F3F46] transition-colors duration-150 cursor-pointer"
+              className="rounded-full bg-muted hover:bg-border px-3 py-1 font-mono text-muted-foreground transition-colors duration-150 cursor-pointer"
             >
               {sample}
             </button>
@@ -123,7 +123,7 @@ export function MobbinEditorialHero({ onScanSubmit }: MobbinEditorialHeroProps) 
       </form>
 
       {/* Monochrome stack strip */}
-      <div className="mt-14 pt-8 border-t border-[#F4F4F5] flex flex-wrap items-center justify-center gap-x-7 gap-y-3">
+      <div className="mt-14 pt-8 border-t border-muted flex flex-wrap items-center justify-center gap-x-7 gap-y-3">
         <span className="text-[11px] font-mono uppercase tracking-[0.08em] text-[#A1A1AA]">
           BUILT FOR STACKS:
         </span>

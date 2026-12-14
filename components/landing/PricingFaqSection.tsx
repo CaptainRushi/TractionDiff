@@ -18,7 +18,7 @@ const FAQS = [
   },
   {
     q: 'What does the $29 one-time Validation Pass include?',
-    a: 'It unlocks all 12 modular report blocks for your project—including Required vs. Waste, Hero Copy Diff with JSX export, Strategy, Growth/Retention, Ads & Cold DMs, Launch Posts, qualifying buyer threads, AI Playbook, and the Side-by-Side Competitor Matrix.',
+    a: 'It includes all 12 modular report blocks for your project—including Required vs. Waste, Hero Copy Diff with JSX export, Strategy, Growth/Retention, Ads & Cold DMs, Launch Posts, qualifying buyer threads, AI Playbook, and the Side-by-Side Competitor Matrix.',
   },
   {
     q: 'How does the "10 Live Buyers or Full Refund" guarantee work?',
@@ -35,60 +35,60 @@ export function PricingFaqSection() {
   const shouldReduceMotion = useReducedMotion();
 
   return (
-    <section id="pricing" className="scroll-mt-24 border-t border-[#141414]/10 py-14 sm:py-20">
+    <section id="pricing" className="scroll-mt-24 border-t border-border py-14 sm:py-20">
       <div className="mx-auto max-w-[1100px] px-5 sm:px-8">
-        <h2 className="type-h2 text-[#141414]">
+        <h2 className="type-h2 text-foreground">
           One scan, two ways to use it
         </h2>
 
         <div className="mt-7 grid grid-cols-1 gap-4 md:grid-cols-2">
           {/* Free scan */}
-          <div className="flex flex-col justify-between rounded-[24px] border border-[#141414]/10 bg-[#f5f5f5] p-5 sm:p-7">
+          <div className="flex flex-col justify-between rounded-[24px] border border-border bg-muted p-5 sm:p-7">
             <div>
-              <div className="mb-5 flex size-11 items-center justify-center rounded-[14px] bg-[#FFFFFF] shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)]">
-                <Layers className="size-5 text-[#141414]" aria-hidden="true" />
+              <div className="mb-5 flex size-11 items-center justify-center rounded-[14px] bg-card shadow-[inset_0_0_0_1px_var(--border)]">
+                <Layers className="size-5 text-foreground" aria-hidden="true" />
               </div>
               <div className="flex items-baseline justify-between gap-3">
-                <h3 className="type-h3 text-[#141414]">Free scan</h3>
-                <span className="type-h2 tabular-nums text-[#141414]">$0</span>
+                <h3 className="type-h3 text-foreground">Free scan</h3>
+                <span className="type-h2 tabular-nums text-foreground">$0</span>
               </div>
-              <p className="type-body-sm mt-3 text-[#707070]">
+              <p className="type-body-sm mt-3 text-muted-foreground">
                 Run the full product scan and inspect foundational blocks before paying.
               </p>
-              <ul className="mt-8 space-y-3 type-body-sm text-[#141414]">
+              <ul className="mt-8 space-y-3 type-body-sm text-foreground">
                 <li>+ 10-Question Discovery Analysis</li>
                 <li>+ Block 01: Product &amp; Codebase X-Ray</li>
                 <li>+ Block 02: 100-Pt Audit &amp; Failure Autopsy</li>
                 <li>+ Block 10: Matched SaaS &amp; Creative Tools with Icons</li>
-                <li>+ 1 Unlocked Live Buyer Thread + 2 Previews</li>
+                <li>+ 1 Complete Live Buyer Thread + 2 Previews</li>
               </ul>
             </div>
 
             <Link
               href="/app/new"
-              className="button-ghost mt-8 h-[44px] w-full bg-[#FFFFFF]"
+              className="button-ghost mt-8 h-[44px] w-full bg-card"
             >
               Start free scan
             </Link>
           </div>
 
           {/* Validation Pass */}
-          <div className="flex flex-col justify-between rounded-[24px] border border-[#141414]/25 bg-white p-5 sm:p-7">
+          <div className="flex flex-col justify-between rounded-[24px] border-2 border-foreground bg-white p-5 sm:p-7">
             <div>
-              <div className="mb-5 flex size-11 items-center justify-center rounded-[14px] bg-[#141414] text-[#FFFFFF]">
+              <div className="mb-5 flex size-11 items-center justify-center rounded-[14px] bg-foreground text-card">
                 <ShieldCheck className="size-5" aria-hidden="true" />
               </div>
               <div className="flex items-baseline justify-between gap-3">
-                <h3 className="type-h3 text-[#141414]">Validation Pass</h3>
+                <h3 className="type-h3 text-foreground">Validation Pass</h3>
                 <div className="text-right">
-                  <span className="type-h2 tabular-nums text-[#141414]">$29</span>
-                  <span className="type-caption ml-1.5 text-[#707070]">one-time</span>
+                  <span className="type-h2 tabular-nums text-foreground">$29</span>
+                  <span className="type-caption ml-1.5 text-muted-foreground">one-time</span>
                 </div>
               </div>
-              <p className="type-body-sm mt-3 text-[#707070]">
+              <p className="type-body-sm mt-3 text-muted-foreground">
                 Complete 12-block report tied to your project. Zero recurring fee.
               </p>
-              <ul className="mt-8 space-y-3 type-body-sm text-[#141414]">
+              <ul className="mt-8 space-y-3 type-body-sm text-foreground">
                 <li>✓ All 12 Modular Intelligence Blocks</li>
                 <li>✓ Side-by-Side Competitor Matrix &amp; Blue-Ocean Wedge</li>
                 <li>✓ Required vs. Waste + Hero Copy Diff &amp; JSX Export</li>
@@ -101,7 +101,7 @@ export function PricingFaqSection() {
               <Link href="/app/new" className="button-primary h-[44px] w-full">
                 Start a scan
               </Link>
-              <p className="type-caption text-center text-[#707070]">
+              <p className="type-caption rounded-xl border border-[#B8DDD7] bg-success-tint p-3 text-center text-success-text">
                 10 Live Buyers or Full Refund
               </p>
             </div>
@@ -109,14 +109,14 @@ export function PricingFaqSection() {
         </div>
 
         {/* Live Radar Pro Waitlist Bar */}
-        <div className="mt-5 grid items-center gap-4 rounded-[24px] bg-[#f5f5f5] p-5 lg:grid-cols-[1fr_auto]">
+        <div className="mt-5 grid items-center gap-4 rounded-[24px] bg-muted p-5 lg:grid-cols-[1fr_auto]">
           <div className="flex items-center gap-3.5">
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-[14px] bg-[#FFFFFF] shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)]">
-              <Radio className="size-5 text-[#141414]" aria-hidden="true" />
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-[14px] bg-card shadow-[inset_0_0_0_1px_var(--border)]">
+              <Radio className="size-5 text-foreground" aria-hidden="true" />
             </span>
             <div>
-              <p className="type-label-sm text-[#141414]">Live Radar Pro — $49/mo waitlist</p>
-              <p className="type-caption text-[#707070]">
+              <p className="type-label-sm text-foreground">Live Radar Pro — $49/mo waitlist</p>
+              <p className="type-caption text-muted-foreground">
                 Daily automated buyer-thread alerts across Reddit, X, HN &amp; Threads.
               </p>
             </div>
@@ -132,7 +132,7 @@ export function PricingFaqSection() {
               type="email"
               required
               placeholder="founder@yourapp.com"
-              className="h-11 w-full min-w-0 rounded-full bg-[#FFFFFF] px-4 type-body-sm text-[#141414] placeholder:text-[#707070] shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)] focus:shadow-[inset_0_0_0_1.5px_#141414] focus:outline-none"
+              className="h-11 w-full min-w-0 rounded-full bg-card px-4 type-body-sm text-foreground placeholder:text-muted-foreground shadow-[inset_0_0_0_1px_var(--border)] focus:shadow-[inset_0_0_0_1.5px_var(--foreground)] focus:outline-none"
             />
             <button type="submit" className="button-primary h-[44px] px-4 type-caption font-semibold">
               Join waitlist
@@ -143,20 +143,20 @@ export function PricingFaqSection() {
 
       {/* Minimalist Hairline FAQ */}
       <div className="mx-auto mt-16 max-w-[820px] px-5 sm:px-8">
-        <h2 className="type-h2 mb-6 text-[#141414]">Questions</h2>
-        <div className="border-t border-[#141414]/[0.08]">
+        <h2 className="type-h2 mb-6 text-foreground">Questions</h2>
+        <div className="border-t border-border">
           {FAQS.map((faq, idx) => {
             const isOpen = openIdx === idx;
             return (
-              <div key={faq.q} className="border-b border-[#141414]/[0.08]">
+              <div key={faq.q} className="border-b border-border">
                 <button
                   type="button"
                   aria-expanded={isOpen}
                   onClick={() => setOpenIdx(isOpen ? null : idx)}
                   className="flex w-full items-center justify-between gap-4 py-6 text-left cursor-pointer"
                 >
-                  <span className="type-h4 text-[#141414]">{faq.q}</span>
-                  <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#4040400F] text-[#141414]">
+                  <span className="type-h4 text-foreground">{faq.q}</span>
+                  <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-foreground">
                     {isOpen ? (
                       <Minus className="size-4" aria-hidden="true" />
                     ) : (
@@ -177,7 +177,7 @@ export function PricingFaqSection() {
                       }
                       className="overflow-hidden"
                     >
-                      <p className="type-body-md pb-6 text-[#707070]">{faq.a}</p>
+                      <p className="type-body-md pb-6 text-muted-foreground">{faq.a}</p>
                     </motion.div>
                   ) : null}
                 </AnimatePresence>
