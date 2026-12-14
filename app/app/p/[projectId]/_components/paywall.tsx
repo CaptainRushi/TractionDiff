@@ -63,7 +63,7 @@ export function Paywall({
             <Button
               asChild
               size="lg"
-              className="h-11 rounded-full bg-gradient-to-r from-slate-900 via-slate-800 to-blue-700 px-6 text-white shadow-md transition-all hover:opacity-95 hover:shadow-lg"
+              className="h-11 rounded-full bg-gradient-to-r from-slate-900 via-slate-800 to-blue-700 px-6 text-white shadow-md transition-opacity hover:opacity-95"
             >
               <a
                 href={checkoutUrl}

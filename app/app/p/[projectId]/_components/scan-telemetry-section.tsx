@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useSyncExternalStore } from 'react';
+import { useRef, useSyncExternalStore } from 'react';
 import { useTheme } from 'next-themes';
 import type { z } from 'zod';
 import { Theme } from '@astryxdesign/core/theme';
@@ -50,7 +50,7 @@ export function ScanTelemetrySection({
     () => true,
     () => false,
   );
-  const [hairlineReadout, setHairlineReadout] = useState('rest');
+  const readoutRef = useRef<HTMLSpanElement | null>(null);
 
   const activeTheme = forcedTheme ?? resolvedTheme;
   const mode: 'light' | 'dark' = mounted && activeTheme === 'dark' ? 'dark' : 'light';
@@ -194,15 +194,19 @@ export function ScanTelemetrySection({
                       <Text type="code" size="2xs" color="secondary">
                         scanbed · optical carriage
                       </Text>
-                      <Badge
-                        variant={hairlineReadout === 'rest' ? 'neutral' : 'info'}
-                        label={hairlineReadout}
-                      />
+                      <span
+                        ref={readoutRef}
+                        className="inline-flex h-5 w-[88px] items-center justify-center overflow-hidden rounded-full border border-slate-200/80 bg-slate-100/80 px-2 font-mono text-[10px] font-medium tabular-nums text-slate-700 [contain:strict]"
+                      >
+                        rest
+                      </span>
                     </HStack>
                     <HairlineScanbedCanvas
                       mode={mode}
                       autoPlay
-                      onReadoutChange={setHairlineReadout}
+                      onReadoutChange={(next) => {
+                        if (readoutRef.current) readoutRef.current.textContent = next;
+                      }}
                     />
                   </VStack>
                 </Card>

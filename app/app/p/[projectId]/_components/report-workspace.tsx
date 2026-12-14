@@ -190,7 +190,7 @@ export function ReportWorkspace({ initial, checkoutUrl, sample = false }: { init
           {!report.paid && checkoutUrl && (
             <Button
               asChild
-              className="h-10 cursor-pointer rounded-full bg-gradient-to-r from-[#0F172A] via-[#1E293B] to-[#006EFF] px-5 text-xs font-semibold text-white shadow-[0_8px_24px_rgba(0,110,255,0.22)] transition-all hover:opacity-95"
+              className="h-10 cursor-pointer rounded-full bg-gradient-to-r from-[#0F172A] via-[#1E293B] to-[#006EFF] px-5 text-xs font-semibold text-white shadow-[0_8px_24px_rgba(0,110,255,0.22)] transition-opacity hover:opacity-95"
             >
               <a href={checkoutUrl}>
                 <Sparkles className="size-3.5" />
@@ -269,7 +269,7 @@ export function ReportWorkspace({ initial, checkoutUrl, sample = false }: { init
               href={`#${definition.key}`}
               onClick={() => setSelected(definition.key)}
               aria-current={isActive ? 'location' : undefined}
-              className={`flex min-h-10 shrink-0 items-center gap-2 rounded-xl px-2.5 py-2 text-xs transition-all ${
+              className={`flex min-h-10 shrink-0 items-center gap-2 rounded-xl px-2.5 py-2 text-xs transition-colors ${
                 isActive
                   ? 'border border-black/10 bg-white/95 font-semibold text-foreground shadow-[0_2px_10px_rgba(15,23,42,0.06)]'
                   : 'border border-transparent text-muted-foreground hover:bg-white/60 hover:text-foreground'
@@ -299,9 +299,9 @@ export function ReportWorkspace({ initial, checkoutUrl, sample = false }: { init
           <Card
             id={block.key}
             key={block.key}
-            className={`glass-card min-w-0 scroll-mt-24 overflow-hidden rounded-[28px] py-0 transition-shadow duration-200 hover:shadow-[0_16px_44px_rgba(15,23,42,0.08)] ${
+            className={`glass-card min-w-0 scroll-mt-24 overflow-hidden rounded-[28px] py-0 ${
               fullWidthBlocks.has(block.key) ? 'xl:col-span-2' : ''
-            } ${block.payload ? 'motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 motion-safe:duration-300' : ''}`}
+            }`}
           >
             <CardHeader className="glass-header gap-0 px-5 py-4 sm:px-6">
               <div className="flex flex-wrap items-center justify-between gap-2.5">
@@ -392,9 +392,9 @@ export function ReportWorkspace({ initial, checkoutUrl, sample = false }: { init
                       {scanning ? block.status === 'running' ? 'Reading evidence for this section…' : 'Waiting for its scan step.' : 'No saved content for this section.'}
                     </p>
                   </div>
-                  <Skeleton className={`h-5 w-3/4 bg-black/[0.06] ${!scanning ? 'animate-none' : ''}`} />
-                  <Skeleton className={`h-3.5 w-full bg-black/[0.05] ${!scanning ? 'animate-none' : ''}`} />
-                  <Skeleton className={`h-3.5 w-5/6 bg-black/[0.05] ${!scanning ? 'animate-none' : ''}`} />
+                  <Skeleton className={`h-5 w-3/4 bg-black/[0.06] ${scanning && block.status === 'running' ? '' : 'animate-none'}`} />
+                  <Skeleton className={`h-3.5 w-full bg-black/[0.05] ${scanning && block.status === 'running' ? '' : 'animate-none'}`} />
+                  <Skeleton className={`h-3.5 w-5/6 bg-black/[0.05] ${scanning && block.status === 'running' ? '' : 'animate-none'}`} />
                 </div>
               )}
               {block.key === 'block_09_radar_communities' && (

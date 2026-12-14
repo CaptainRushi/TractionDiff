@@ -918,7 +918,7 @@ function Tools({ data }: { data: z.infer<typeof Block10ToolsStackSchema> }) {
         {tools.map((tool) => (
           <article
             key={tool.slug}
-            className="glass-card-subtle flex flex-col justify-between gap-3 rounded-2xl p-4 transition-all duration-200 hover:bg-white/85"
+            className="glass-card-subtle flex flex-col justify-between gap-3 rounded-2xl p-4 transition-colors duration-150 hover:bg-white/90"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-start gap-3">
