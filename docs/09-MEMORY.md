@@ -305,3 +305,16 @@ Completed: Replaced direct Anthropic provider with OpenRouter (`@openrouter/ai-s
 - Redesigned the landing hero around the scan form and two animated rows of icon-only app and tool tiles. Added pause and resume controls, paused the animation offscreen, and kept all icons visible with reduced motion.
 - Reworked the shared navigation, dashboard, intake, report, pricing, tools directory, account, and auth layouts. Consolidated report purchase actions and placed intake navigation next to its submit action. Existing SSE events drive the live progress bar, agent cards, and tool transitions.
 - Checked the landing page, sample report filters and inspector, free report locks, scanning preview, pricing, and directory search in a browser. Mobile checks covered widths of 320 and 390 pixels. Signed-in screens and a hosted scan still require the local Clerk and Supabase worker configuration.
+
+### Session 2026-12-14 (security & reliability audit fixes on `7846e0a`)
+
+- Audited live Supabase (`bdxxscffephgkvvnocoh`, 1,230 tools in `tools_catalog`, Clerk auth `request_user_id()`, `block_regeneration_requests`, `BANNED_TERMS`), OpenRouter, scanners, and built HTTP endpoints.
+- Shipped 7 P1–P3 fixes:
+  1. Added `supabase/migrations/0014_revoke_tools_embedding_access.sql` revoking `anon`/`authenticated` `SELECT (embedding)` and write privileges on `tools_catalog`.
+  2. Removed `Promise.all` parallel agent waves in `lib/inngest/functions/full-platform-scan.ts` so all 6 specialized AI agents execute strictly sequentially with monotonic SSE progress (`30 -> 48 -> 60 -> 72 -> 82 -> 91 -> 100`), plus `lib/inngest/functions/full-platform-scan.test.ts`.
+  3. Wired `getRadarTeasers` into `lib/blocks/read.ts` and `teasers` + `hiddenCount` into `ReportSnapshotSchema` (`lib/blocks/view.ts`) for free reports, with unit tests in `lib/blocks/blocks.test.ts`.
+  4. Guarded `createAdminClient()` in `lib/scanners/github.ts` via `isAdminConfigured()` so public repositories scan without `SUPABASE_SERVICE_ROLE_KEY`, with test `lib/scanners/github.test.ts`.
+  5. Passed `extraBody: { models: getFallbackModels(id) }` in `lib/clients/openrouter.ts` and asserted it in `lib/clients/openrouter.test.ts`.
+  6. Exported `isAdminConfigured()` from `lib/supabase/admin.ts` to eliminate `SUPABASE_SERVICE_ROLE_KEY` references from `app/app/p/[projectId]/page.tsx`, and prepended `SYSTEM_PREAMBLE` in `lib/inngest/functions/intake-follow-up.ts`.
+  7. Added DNS-pinned `probeUrlExists` (`lib/clients/website-probe.ts`) and markdown link + `/terms`/`/privacy` probing in `lib/scanners/website.ts` (`lib/scanners/website.test.ts`), and refreshed `docs/20-VERIFICATION-REPORT.md`.
+- Pending human setup: apply `0014_revoke_tools_embedding_access.sql` to live Supabase and provision missing Clerk, service-role, Inngest, Payment, and Resend keys in `.env.local` for live E2E verification.

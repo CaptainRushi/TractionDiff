@@ -61,8 +61,7 @@ function pageEvidence(html: string, url: URL) {
   };
 }
 
-// Pin the validated DNS answer to the connection. Validate every redirect independently.
-export async function probeWebsite(raw: string) {
+async function pinnedFetch(raw: string, method: 'GET' | 'HEAD', maxBytes: number, timeoutMs = 4_000) {
   let url = new URL(raw);
   for (let redirects = 0; redirects <= 3; redirects++) {
     if (!(await isPublicHttpUrl(url.href))) throw new Error('Public website required');
@@ -71,8 +70,8 @@ export async function probeWebsite(raw: string) {
     const pinned = addresses[0];
     const response = await new Promise<{ status: number; location: string | undefined; headers: Record<string, string | null>; html: string }>((resolve, reject) => {
       const request = (url.protocol === 'https:' ? httpsRequest : httpRequest)(url, {
-        method: 'GET', signal: AbortSignal.timeout(4_000),
-        headers: { 'user-agent': 'TractionDiff/0.1 website audit', accept: 'text/html', 'accept-encoding': 'identity' },
+        method, signal: AbortSignal.timeout(timeoutMs),
+        headers: { 'user-agent': 'TractionDiff/0.1 website audit', accept: 'text/html,*/*;q=0.8', 'accept-encoding': 'identity' },
         lookup: (_hostname, options, callback) => {
           if (options.all) callback(null, [pinned]);
           else callback(null, pinned.address, pinned.family);
@@ -82,7 +81,7 @@ export async function probeWebsite(raw: string) {
         const status = result.statusCode ?? 0;
         const location = result.headers.location;
         const finish = (html: string) => resolve({ status, location, headers, html });
-        if (status < 200 || status >= 300 || !result.headers['content-type']?.includes('text/html')) {
+        if (method === 'HEAD' || maxBytes <= 0 || status < 200 || status >= 300 || !result.headers['content-type']?.includes('text/html')) {
           finish('');
           result.destroy();
           return;
@@ -90,10 +89,10 @@ export async function probeWebsite(raw: string) {
         const chunks: Buffer[] = [];
         let length = 0;
         result.on('data', (chunk: Buffer) => {
-          const next = chunk.subarray(0, MAX_HTML_BYTES - length);
+          const next = chunk.subarray(0, maxBytes - length);
           chunks.push(next);
           length += next.length;
-          if (length >= MAX_HTML_BYTES) {
+          if (length >= maxBytes) {
             finish(Buffer.concat(chunks).toString('utf8'));
             result.destroy();
           }
@@ -101,7 +100,7 @@ export async function probeWebsite(raw: string) {
         result.on('end', () => finish(Buffer.concat(chunks).toString('utf8')));
         result.on('error', reject);
       });
-      request.setTimeout(4_000, () => request.destroy(new Error('Website probe timed out')));
+      request.setTimeout(timeoutMs, () => request.destroy(new Error('Website probe timed out')));
       request.on('error', reject);
       request.end();
     });
@@ -109,21 +108,38 @@ export async function probeWebsite(raw: string) {
       url = new URL(response.location, url);
       continue;
     }
-    const labels = url.hostname.split('.');
-    const https = url.protocol === 'https:';
-    const { headers } = response;
-    const missingCriticalHeaders = [
-      ...(https && !headers['strict-transport-security'] ? ['strict-transport-security'] : []),
-      ...(!headers['content-security-policy'] ? ['content-security-policy'] : []),
-      ...(!headers['x-frame-options'] && !/\bframe-ancestors\s/i.test(headers['content-security-policy'] ?? '') ? ['frame-ancestors'] : []),
-      ...(headers['x-content-type-options']?.toLowerCase() !== 'nosniff' ? ['x-content-type-options'] : []),
-      ...(!headers['referrer-policy'] ? ['referrer-policy'] : []),
-    ];
-    return { url: url.href, hostname: url.hostname, https, status: response.status, headers, missingCriticalHeaders,
-      domainSignals: { hostnameLength: url.hostname.length, tld: labels.at(-1), hasHyphens: /-/.test(url.hostname),
-        hasNumbers: /\d/.test(url.hostname), hostedSubdomain: HOSTED_SUBDOMAINS.some((suffix) => url.hostname.endsWith('.' + suffix)) },
-      ...pageEvidence(response.html, url),
-    };
+    return { url, ...response };
   }
   throw new Error('Too many website redirects');
+}
+
+export async function probeUrlExists(raw: string): Promise<boolean> {
+  try {
+    let result = await pinnedFetch(raw, 'HEAD', 0, 3_000);
+    if (result.status === 405 || result.status === 501) {
+      result = await pinnedFetch(raw, 'GET', 1_024, 3_000);
+    }
+    return result.status >= 200 && result.status < 300;
+  } catch {
+    return false;
+  }
+}
+
+// Pin the validated DNS answer to the connection. Validate every redirect independently.
+export async function probeWebsite(raw: string) {
+  const { url, status, headers, html } = await pinnedFetch(raw, 'GET', MAX_HTML_BYTES);
+  const labels = url.hostname.split('.');
+  const https = url.protocol === 'https:';
+  const missingCriticalHeaders = [
+    ...(https && !headers['strict-transport-security'] ? ['strict-transport-security'] : []),
+    ...(!headers['content-security-policy'] ? ['content-security-policy'] : []),
+    ...(!headers['x-frame-options'] && !/\bframe-ancestors\s/i.test(headers['content-security-policy'] ?? '') ? ['frame-ancestors'] : []),
+    ...(headers['x-content-type-options']?.toLowerCase() !== 'nosniff' ? ['x-content-type-options'] : []),
+    ...(!headers['referrer-policy'] ? ['referrer-policy'] : []),
+  ];
+  return { url: url.href, hostname: url.hostname, https, status, headers, missingCriticalHeaders,
+    domainSignals: { hostnameLength: url.hostname.length, tld: labels.at(-1), hasHyphens: /-/.test(url.hostname),
+      hasNumbers: /\d/.test(url.hostname), hostedSubdomain: HOSTED_SUBDOMAINS.some((suffix) => url.hostname.endsWith('.' + suffix)) },
+    ...pageEvidence(html, url),
+  };
 }

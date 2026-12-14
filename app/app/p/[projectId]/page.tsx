@@ -5,7 +5,7 @@ import { readReport } from '@/lib/blocks/read';
 import { buildCheckoutUrl } from '@/lib/clients/payments';
 import { buildTwelveBlocksFromV01 } from '@/lib/design/v2-adapter';
 import { hasValidationPass, isPaymentBypassed } from '@/lib/entitlements/check';
-import { readUnlockedLegacyRows } from '@/lib/supabase/admin';
+import { isAdminConfigured, readUnlockedLegacyRows } from '@/lib/supabase/admin';
 import { redactCopy, redactGuardrails, redactRadar } from '@/lib/entitlements/redact';
 import { radarWindowStart } from '@/lib/radar/recency';
 import { getAuthUser } from '@/lib/auth/session';
@@ -75,7 +75,7 @@ export default async function ProjectPage({
   }
 
   const paid = await hasValidationPass(supabase, projectId);
-  const useBypass = paid && isPaymentBypassed() && Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY);
+  const useBypass = paid && isPaymentBypassed() && isAdminConfigured();
 
   const [{ data: features }, unlockedLegacy] = await Promise.all([
     supabase

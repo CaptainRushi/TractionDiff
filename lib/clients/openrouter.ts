@@ -1,13 +1,17 @@
 import 'server-only';
 import { generateText, NoObjectGeneratedError, Output, stepCountIs, type GenerateTextOnStepEndCallback, type PrepareStepFunction, type ToolSet } from 'ai';
 import { z } from 'zod';
-import { createOpenRouterClient, resolveOpenRouterApiKey } from '@/lib/ai/models';
+import { createOpenRouterClient, getFallbackModels, resolveOpenRouterApiKey } from '@/lib/ai/models';
 import { LIMITS } from '@/lib/config/limits';
 
 function model(id: string) {
   const key = resolveOpenRouterApiKey();
   if (!key) throw new Error('Missing OPENROUTER_API_KEY');
-  return createOpenRouterClient(key).chat(id, { parallelToolCalls: false, usage: { include: true } });
+  return createOpenRouterClient(key).chat(id, {
+    parallelToolCalls: false,
+    usage: { include: true },
+    extraBody: { models: getFallbackModels(id) },
+  });
 }
 
 type Request = {

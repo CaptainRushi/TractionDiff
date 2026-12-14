@@ -10,7 +10,7 @@ import {
   type RepoMetadata,
 } from '@/lib/clients/github';
 import { LIMITS } from '@/lib/config/limits';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createAdminClient, isAdminConfigured } from '@/lib/supabase/admin';
 import { redactSecrets, truncate } from '@/lib/utils/text';
 
 const STACK_PATTERNS = [
@@ -120,9 +120,14 @@ export function buildRepoManifest(
   };
 }
 
+function hasAdminClient() {
+  return isAdminConfigured();
+}
+
 async function githubAccess(userId: string) {
   const clerkToken = await getGitHubOAuthToken(userId);
   if (clerkToken) return { token: clerkToken, warning: null };
+  if (!hasAdminClient()) return { token: null, warning: null };
   const { data, error } = await createAdminClient().from('user_integrations')
     .select('provider_token,needs_reauth').eq('user_id', userId).maybeSingle();
   return {
@@ -157,7 +162,6 @@ export async function scanRepository(repo: string | null, userId: string, reserv
   };
   if (!repo) return empty;
 
-  const admin = createAdminClient();
   const access = await githubAccess(userId);
   const warnings: string[] = access.warning ? [access.warning] : [];
   let token = access.token;
@@ -168,10 +172,14 @@ export async function scanRepository(repo: string | null, userId: string, reserv
       tree = await listRepoTree(token, repo);
     } catch (err) {
       if (!(err instanceof GitHubAuthError) || !token) throw err;
-      const { error: reauthError } = await admin
-        .from('user_integrations')
-        .update({ needs_reauth: true })
-        .eq('user_id', userId);
+      let reauthError = false;
+      if (hasAdminClient()) {
+        const result = await createAdminClient()
+          .from('user_integrations')
+          .update({ needs_reauth: true })
+          .eq('user_id', userId);
+        reauthError = Boolean(result.error);
+      }
       warnings.push(
         reauthError ? 'GitHub access expired.' : 'GitHub access expired; tried public access.',
       );

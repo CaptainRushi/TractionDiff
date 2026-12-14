@@ -1,9 +1,38 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('server-only', () => ({}));
+vi.mock('@/lib/utils/url', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/utils/url')>();
+  return { ...actual, isPublicHttpUrl: vi.fn(async (url: string) => url.startsWith('https://')) };
+});
+vi.mock('@/lib/clients/website-probe', () => ({
+  probeWebsite: vi.fn(async (url: string) => ({
+    url,
+    hostname: 'example.com',
+    https: true,
+    status: 200,
+    headers: { 'strict-transport-security': 'max-age=31536000', 'content-security-policy': "default-src 'self'", 'x-frame-options': 'DENY', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer' },
+    missingCriticalHeaders: [],
+    domainSignals: { hostnameLength: 11, tld: 'com', hasHyphens: false, hasNumbers: false, hostedSubdomain: false },
+    title: 'Example',
+    heading: 'Example',
+    metaDescription: null,
+    ogTitle: null,
+    h2s: [],
+    ctaLabels: [],
+    pricingSnippets: [],
+    linked_pages: [],
+  })),
+  probeUrlExists: vi.fn(async (url: string) => url === 'https://example.com/terms' || url === 'https://example.com/privacy-policy'),
+}));
+vi.mock('@/lib/clients/agent-web', () => ({
+  fetchJinaReader: vi.fn(async () => '# Example\n[Legal](/legal-note)'),
+}));
 
 import { buildRepoManifest } from './github';
-import { readWebsiteMultiTier } from './website';
+import { readWebsiteMultiTier, scanWebsite } from './website';
+
+afterEach(() => vi.clearAllMocks());
 
 describe('readWebsiteMultiTier fallback chain', () => {
   it('falls back cleanly from Firecrawl -> Agent Reach -> Jina Reader for missing pages', async () => {
@@ -111,5 +140,14 @@ describe('buildRepoManifest', () => {
     expect(manifest.packageScripts).toEqual(['dev', 'test']);
     expect(manifest.packageDependencies).toEqual(['next', 'ai', 'vitest']);
     expect(manifest.metadata?.stargazersCount).toBe(42);
+  });
+});
+
+describe('scanWebsite legal probing', () => {
+  it('probes /terms and /privacy fallback paths before flagging missing legal pages', async () => {
+    const result = await scanWebsite('https://example.com', 2);
+    expect(result.gaps).toEqual([]);
+    expect(result.refs).toContain('https://example.com/terms');
+    expect(result.refs).toContain('https://example.com/privacy-policy');
   });
 });

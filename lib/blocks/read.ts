@@ -15,7 +15,7 @@ export async function getRadarTeasers(supabase: SupabaseClient<Database>, projec
     signals: (data ?? []).map(({ id, platform, community_name, signal_type, pain_intent_score }) => ({
       id, platform, community_name, signal_type, pain_intent_score, locked: true as const,
     })),
-    hiddenCount: data?.[0]?.hidden_count ?? 0,
+    hiddenCount: Number(data?.[0]?.hidden_count ?? 0),
   };
 }
 
@@ -53,8 +53,12 @@ export async function readReport(supabase: SupabaseClient<Database>, projectId: 
   ]);
   const { payloads, signals } = unlocked;
   for (const result of [metadata, payloads, signals]) if (result.error) throw new Error(result.error.message);
+  const teaserData = paid ? { signals: [], hiddenCount: 0 } : await getRadarTeasers(supabase, projectId);
   const recent = (signals.data ?? []).filter((signal) => isWithinDays(signal.published_at, LIMITS.RADAR_WINDOW_DAYS));
   // RLS independently restricts free users to one full proof thread.
   const radar = redactRadar(paid ? recent : recent.slice(0, 1), true).cards;
-  return ReportSnapshotSchema.parse({ project, paid, blocks: redactBlocks(metadata.data ?? [], payloads.data ?? [], paid), radar });
+  return ReportSnapshotSchema.parse({
+    project, paid, blocks: redactBlocks(metadata.data ?? [], payloads.data ?? [], paid),
+    radar, teasers: teaserData.signals, hiddenCount: teaserData.hiddenCount,
+  });
 }
