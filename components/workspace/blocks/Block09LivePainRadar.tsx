@@ -76,23 +76,23 @@ export function Block09LivePainRadar({
   return (
     <div className="space-y-6">
       {/* Persistent non-auto-posting hairline banner */}
-      <div className="rounded-[20px] bg-[#4040400F] px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
-        <p className="type-body-sm text-[#141414]">
+      <div className="rounded-[20px] bg-muted px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+        <p className="type-body-sm text-foreground">
           TractionDiff never posts automatically. Review the thread, personalize the draft, and reply as a peer.
         </p>
-        <span className="type-caption font-semibold text-[#707070]">Human-in-the-loop</span>
+        <span className="type-caption font-semibold text-muted-foreground">Human-in-the-loop</span>
       </div>
 
       {/* Recommended Communities to Join */}
       <div className="space-y-2.5">
-        <h4 className="type-label-sm text-[#707070]">Recommended Communities to Join</h4>
+        <h4 className="type-label-sm text-muted-foreground">Recommended Communities to Join</h4>
         <div className="flex flex-wrap gap-2">
           {data.communities.map((comm) => {
             const pIcon = platformIconProps(comm.platform);
             return (
             <div
               key={`${comm.platform}-${comm.name}`}
-              className="rounded-[20px] bg-[#FFFFFF] px-4 py-3 shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)] max-w-xs"
+              className="rounded-[20px] bg-card px-4 py-3 shadow-[inset_0_0_0_1px_var(--border)] max-w-xs"
             >
               <div className="flex items-center gap-2.5">
                 <ToolBrandIcon
@@ -101,13 +101,13 @@ export function Block09LivePainRadar({
                   fallbackFaviconUrl={pIcon.fallbackFaviconUrl}
                   size={32}
                 />
-                <span className="rounded-full bg-[#141414] px-2 py-0.5 text-[11px] font-semibold text-[#FFFFFF]">
+                <span className="rounded-full bg-foreground px-2 py-0.5 text-[11px] font-semibold text-card">
                   {comm.platform}
                 </span>
-                <span className="type-label-sm text-[#141414]">{comm.name}</span>
+                <span className="type-label-sm text-foreground">{comm.name}</span>
               </div>
-              <p className="type-caption mt-2 text-[#707070]">{comm.why}</p>
-              <p className="type-caption mt-1 font-semibold text-[#141414]">
+              <p className="type-caption mt-2 text-muted-foreground">{comm.why}</p>
+              <p className="type-caption mt-1 font-semibold text-foreground">
                 Angle: {comm.nonSpamAngle}
               </p>
             </div>
@@ -127,8 +127,8 @@ export function Block09LivePainRadar({
               className={cn(
                 'h-8 rounded-full px-3 type-caption font-semibold transition duration-150 cursor-pointer',
                 platform === item
-                  ? 'bg-[#141414] text-[#FFFFFF]'
-                  : 'bg-[#4040400F] text-[#141414] hover:bg-[#141414]/10',
+                  ? 'bg-foreground text-card'
+                  : 'bg-muted text-foreground hover:bg-foreground/10',
               )}
             >
               {PLATFORM_LABEL[item]}
@@ -145,8 +145,8 @@ export function Block09LivePainRadar({
               className={cn(
                 'h-8 rounded-full px-3 type-caption capitalize transition duration-150 cursor-pointer',
                 statusFilter === status
-                  ? 'bg-[#FFFFFF] font-semibold text-[#141414] shadow-[inset_0_0_0_1.5px_#141414]'
-                  : 'bg-[#4040400F] text-[#707070] hover:text-[#141414]',
+                  ? 'bg-card font-semibold text-foreground shadow-[inset_0_0_0_1.5px_var(--foreground)]'
+                  : 'bg-muted text-muted-foreground hover:text-foreground',
               )}
             >
               {status}
@@ -157,16 +157,16 @@ export function Block09LivePainRadar({
 
       {/* 3-Column Mobbin Card Grid */}
       {visible.length === 0 ? (
-        <div className="rounded-[24px] bg-[#4040400F] p-8 text-center">
-          <p className="type-body-sm text-[#707070]">No matching buyer threads for this filter.</p>
+        <div className="rounded-[24px] bg-muted p-8 text-center">
+          <p className="type-body-sm text-muted-foreground">No matching buyer threads for this filter.</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {visible.map((signal) => {
             const pIcon = platformIconProps(signal.platform);
             return (
-            <div key={signal.id} className="rounded-[24px] bg-[#4040400F] p-2.5 flex flex-col">
-              <div className="rounded-[18px] bg-[#FFFFFF] p-5 shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)] flex flex-1 flex-col justify-between gap-4">
+            <div key={signal.id} className="rounded-[24px] bg-muted p-2.5 flex flex-col">
+              <div className="rounded-[18px] bg-card p-5 shadow-[inset_0_0_0_1px_var(--border)] flex flex-1 flex-col justify-between gap-4">
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
@@ -176,11 +176,11 @@ export function Block09LivePainRadar({
                         fallbackFaviconUrl={pIcon.fallbackFaviconUrl}
                         size={30}
                       />
-                      <span className="rounded-full bg-[#4040400F] px-2.5 py-0.5 type-caption font-semibold text-[#141414]">
+                      <span className="rounded-full bg-muted px-2.5 py-0.5 type-caption font-semibold text-foreground">
                         {signal.community}
                       </span>
                     </div>
-                    <span className="rounded-full bg-[#141414] px-2.5 py-0.5 type-caption font-semibold tabular-nums text-[#FFFFFF]">
+                    <span className="rounded-full border border-[#F3DFAF] bg-warning-tint px-2.5 py-0.5 type-caption font-semibold tabular-nums text-warning-text">
                       {signal.intentScore}/100 Intent
                     </span>
                   </div>
@@ -188,26 +188,26 @@ export function Block09LivePainRadar({
                   {signal.locked ? (
                     <div
                       aria-label="Locked buyer thread preview"
-                      className="rounded-[16px] bg-[#4040400F] p-4 space-y-2"
+                      className="rounded-[16px] bg-muted p-4 space-y-2"
                     >
-                      <div className="flex items-center gap-1.5 type-caption font-semibold text-[#141414]">
+                      <div className="flex items-center gap-1.5 type-caption font-semibold text-foreground">
                         <Lock className="size-3.5" aria-hidden="true" />
                         <span>Metadata preview only</span>
                       </div>
-                      <p className="type-caption text-[#707070]">
-                        {signal.ageLabel} · Unlock Validation Pass to view verbatim thread, peer reply, and 3-line DM.
+                      <p className="type-caption text-muted-foreground">
+                        {signal.ageLabel} · Get Validation Pass to view verbatim thread, peer reply, and 3-line DM.
                       </p>
                     </div>
                   ) : (
                     <>
-                      <p className="type-body-sm text-[#141414]">“{signal.quote}”</p>
+                      <p className="type-body-sm text-foreground">“{signal.quote}”</p>
                       {signal.requestedFeature ? (
-                        <p className="type-caption text-[#707070]">
-                          Requested: <span className="text-[#141414]">{signal.requestedFeature}</span>
+                        <p className="type-caption text-muted-foreground">
+                          Requested: <span className="text-foreground">{signal.requestedFeature}</span>
                         </p>
                       ) : null}
                       {signal.ruleWarning ? (
-                        <p className="type-caption rounded-[12px] bg-[#4040400F] px-3 py-2 text-[#707070]">
+                        <p className="type-caption rounded-[12px] bg-muted px-3 py-2 text-muted-foreground">
                           ! {signal.ruleWarning}
                         </p>
                       ) : null}
@@ -216,27 +216,27 @@ export function Block09LivePainRadar({
                 </div>
 
                 {!signal.locked ? (
-                  <div className="space-y-3 border-t border-[#141414]/[0.06] pt-3">
+                  <div className="space-y-3 border-t border-foreground/[0.06] pt-3">
                     <button
                       type="button"
                       onClick={() => setExpandedId(expandedId === signal.id ? null : signal.id)}
-                      className="type-caption font-semibold text-[#141414] hover:underline cursor-pointer"
+                      className="type-caption font-semibold text-foreground hover:underline cursor-pointer"
                     >
                       {expandedId === signal.id ? 'Hide reply & DM draft ↑' : 'Inspect reply & DM draft ↓'}
                     </button>
 
                     {expandedId === signal.id ? (
-                      <div className="space-y-3 rounded-[16px] bg-[#4040400F] p-3.5">
+                      <div className="space-y-3 rounded-[16px] bg-muted p-3.5">
                         {signal.peerReply ? (
                           <div>
-                            <p className="type-caption font-semibold text-[#707070]">Peer Reply</p>
-                            <p className="type-caption mt-1 text-[#141414]">{signal.peerReply}</p>
+                            <p className="type-caption font-semibold text-muted-foreground">Peer Reply</p>
+                            <p className="type-caption mt-1 text-foreground">{signal.peerReply}</p>
                           </div>
                         ) : null}
                         {signal.dmDraft ? (
                           <div>
-                            <p className="type-caption font-semibold text-[#707070]">3-Line DM</p>
-                            <p className="type-caption mt-1 text-[#141414]">{signal.dmDraft}</p>
+                            <p className="type-caption font-semibold text-muted-foreground">3-Line DM</p>
+                            <p className="type-caption mt-1 text-foreground">{signal.dmDraft}</p>
                           </div>
                         ) : null}
                       </div>
@@ -283,20 +283,20 @@ export function Block09LivePainRadar({
           })}
 
           {data.hiddenCount > 0 ? (
-            <div className="rounded-[24px] bg-[#141414] p-6 text-[#FFFFFF] flex flex-col justify-between gap-4">
+            <div className="rounded-[24px] bg-foreground p-6 text-card flex flex-col justify-between gap-4">
               <div>
-                <span className="rounded-full bg-[#FFFFFF14] px-3 py-1 type-caption font-semibold text-[#FFFFFF]">
+                <span className="rounded-full bg-[#FFFFFF14] px-3 py-1 type-caption font-semibold text-card">
                   +{data.hiddenCount} hidden live buyers
                 </span>
-                <h4 className="type-h4 mt-4 text-[#FFFFFF]">
+                <h4 className="type-h4 mt-4 text-card">
                   See every matching thread & reply draft
                 </h4>
               </div>
               <a
                 href={checkoutUrl ?? '/pricing'}
-                className="inline-flex h-10 items-center justify-center rounded-full bg-[#FFFFFF] px-4 type-label-sm text-[#141414] hover:opacity-90"
+                className="inline-flex h-10 items-center justify-center rounded-full bg-card px-4 type-label-sm text-foreground hover:opacity-90"
               >
-                Unlock All 12 Blocks — $29
+                Get All 12 Blocks — $29
               </a>
             </div>
           ) : null}

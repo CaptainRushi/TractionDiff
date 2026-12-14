@@ -20,8 +20,8 @@ export function Paywall({
   }, [projectId]);
 
   return (
-    <Card className="glass-card relative overflow-hidden rounded-[28px] bg-gradient-to-br from-white/85 via-blue-50/45 to-emerald-50/40">
-      <CardHeader className="pb-2">
+    <Card className="bg-muted">
+      <CardHeader>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
             <span className="flex size-9 items-center justify-center rounded-full bg-slate-900 text-white shadow-xs">
@@ -60,11 +60,7 @@ export function Paywall({
         </ul>
         <div className="flex flex-wrap items-center gap-3">
           {checkoutUrl ? (
-            <Button
-              asChild
-              size="lg"
-              className="h-11 rounded-full bg-gradient-to-r from-slate-900 via-slate-800 to-blue-700 px-6 text-white shadow-md transition-opacity hover:opacity-95"
-            >
+            <Button asChild size="lg" className="bg-info text-white hover:bg-info/90">
               <a
                 href={checkoutUrl}
                 onClick={() => track('checkout_started', { projectId })}
@@ -78,7 +74,8 @@ export function Paywall({
               Checkout not configured
             </Button>
           )}
-          <Button asChild variant="ghost" size="lg" className="glass-pill h-11 rounded-full px-5">
+          <Badge className="bg-success-tint text-success-text">10 Live Buyers or Full Refund</Badge>
+          <Button asChild variant="ghost" size="lg">
             <Link href="/app">Keep the free scan</Link>
           </Button>
         </div>

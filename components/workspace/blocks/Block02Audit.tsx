@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import type { Block02Payload } from '@/lib/design/v2-types';
+import { auditTone } from '@/lib/design/theme';
 import { cn } from '@/lib/utils';
 
 export function Block02Audit({ data }: { data: Block02Payload }) {
@@ -12,19 +13,19 @@ export function Block02Audit({ data }: { data: Block02Payload }) {
     <div className="space-y-8">
       {/* Top hero split: giant score + 8 category bars */}
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-        <div className="rounded-[24px] bg-[#4040400F] p-6 sm:p-8 lg:col-span-4 flex flex-col justify-between">
+        <div className="rounded-[24px] bg-muted p-6 sm:p-8 lg:col-span-4 flex flex-col justify-between">
           <div>
-            <span className="inline-flex items-center rounded-full bg-[#141414] px-3 py-1 type-caption font-semibold text-[#FFFFFF]">
+            <span className="inline-flex items-center rounded-full bg-foreground px-3 py-1 type-caption font-semibold text-card">
               {data.verdict}
             </span>
             <div className="mt-6 flex items-baseline gap-2">
-              <span className="text-[64px] font-bold leading-none tracking-tight tabular-nums text-[#141414]">
+              <span className="text-[64px] font-bold leading-none tracking-tight tabular-nums text-foreground">
                 {data.overallScore}
               </span>
-              <span className="text-2xl font-semibold tabular-nums text-[#ADADAD]">/ 100</span>
+              <span className="text-2xl font-semibold tabular-nums text-ink-muted">/ 100</span>
             </div>
           </div>
-          <p className="type-body-sm mt-6 text-[#707070]">
+          <p className="type-body-sm mt-6 text-muted-foreground">
             Weighted across technical trust, legal compliance, copy clarity, and distribution readiness.
           </p>
         </div>
@@ -36,7 +37,7 @@ export function Block02Audit({ data }: { data: Block02Payload }) {
             return (
               <div
                 key={cat.id}
-                className="rounded-[20px] bg-[#FFFFFF] shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)] transition duration-150"
+                className="rounded-[20px] bg-card shadow-[inset_0_0_0_1px_var(--border)] transition duration-150"
               >
                 <button
                   type="button"
@@ -45,30 +46,30 @@ export function Block02Audit({ data }: { data: Block02Payload }) {
                 >
                   <div className="min-w-0 flex-1 space-y-2">
                     <div className="flex items-center justify-between gap-3">
-                      <span className="type-label-sm text-[#141414]">{cat.label}</span>
-                      <span className="type-caption font-semibold tabular-nums text-[#141414]">
-                        {cat.score} <span className="text-[#ADADAD]">/ {cat.max}</span>
+                      <span className="type-label-sm text-foreground">{cat.label}</span>
+                      <span className="type-caption font-semibold tabular-nums text-foreground">
+                        {cat.score} <span className="text-ink-muted">/ {cat.max}</span>
                       </span>
                     </div>
-                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#4040400F]">
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
                       <div
-                        className="h-full rounded-full bg-[#141414] transition-[width] duration-300 ease-out"
+                        className={cn("h-full rounded-full transition-[width] duration-300 ease-out", auditTone(pct))}
                         style={{ width: `${pct}%` }}
                       />
                     </div>
                   </div>
                   <ChevronDown
                     className={cn(
-                      'size-4 shrink-0 text-[#707070] transition-transform duration-150',
+                      'size-4 shrink-0 text-muted-foreground transition-transform duration-150',
                       isOpen && 'rotate-180',
                     )}
                     aria-hidden="true"
                   />
                 </button>
                 {isOpen ? (
-                  <div className="border-t border-[#141414]/[0.06] px-5 py-3.5 space-y-1.5">
-                    <p className="type-body-sm text-[#707070]">{cat.finding}</p>
-                    <p className="type-caption font-semibold text-[#141414]">
+                  <div className="border-t border-foreground/[0.06] px-5 py-3.5 space-y-1.5">
+                    <p className="type-body-sm text-muted-foreground">{cat.finding}</p>
+                    <p className="type-caption font-semibold text-foreground">
                       → Fix: {cat.fixAction}
                     </p>
                   </div>
@@ -79,30 +80,30 @@ export function Block02Audit({ data }: { data: Block02Payload }) {
         </div>
       </div>
 
-      {/* Why This SaaS Fails Every Time */}
-      <div className="rounded-[24px] bg-[#4040400F] p-6 sm:p-8">
+      {/* Why This SaaS Fails */}
+      <div className="rounded-[24px] border border-[#F5C6BC] bg-danger-tint p-6 sm:p-8">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
-          <h4 className="type-h4 text-[#141414]">Why This SaaS Fails Every Time</h4>
-          <span className="type-caption text-[#707070]">Failure Autopsy</span>
+          <h4 className="type-h4 text-foreground">Why This SaaS Fails</h4>
+          <span className="type-caption text-muted-foreground">Failure Autopsy</span>
         </div>
         {data.failureAutopsy.length === 0 ? (
-          <p className="type-body-sm text-[#707070]">No critical failure patterns detected.</p>
+          <p className="type-body-sm text-muted-foreground">No critical failure patterns detected.</p>
         ) : (
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             {data.failureAutopsy.map((item) => (
               <div
                 key={item.pattern}
-                className="rounded-[20px] bg-[#FFFFFF] p-5 shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)] flex flex-col gap-3"
+                className="rounded-[20px] bg-card p-5 shadow-[inset_0_0_0_1px_var(--border)] flex flex-col gap-3"
               >
                 <div className="flex items-start gap-2">
-                  <span className="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-[#141414] text-[11px] font-bold text-[#FFFFFF]">
+                  <span className="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-foreground text-[11px] font-bold text-card">
                     !
                   </span>
-                  <h5 className="type-label-sm text-[#141414]">{item.pattern}</h5>
+                  <h5 className="type-label-sm text-foreground">{item.pattern}</h5>
                 </div>
-                <p className="type-caption font-mono text-[#707070]">{item.evidence}</p>
-                <p className="type-body-sm text-[#707070]">{item.consequence}</p>
-                <p className="mt-auto border-t border-[#141414]/[0.06] pt-3 type-caption font-semibold text-[#141414]">
+                <p className="type-caption font-mono text-muted-foreground">{item.evidence}</p>
+                <p className="type-body-sm text-muted-foreground">{item.consequence}</p>
+                <p className="mt-auto border-t border-foreground/[0.06] pt-3 type-caption font-semibold text-foreground">
                   → {item.remedy}
                 </p>
               </div>

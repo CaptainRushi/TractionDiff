@@ -64,10 +64,10 @@ export function MobbinPricingAndFaq() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-10">
           {/* Card 1: Free Teaser */}
-          <div className="rounded-2xl bg-[#FAFAFA] border border-[#E4E4E7] p-8 flex flex-col justify-between gap-8">
+          <div className="rounded-2xl bg-background border border-border p-8 flex flex-col justify-between gap-8">
             <div className="space-y-6">
               <div>
-                <span className="inline-block rounded-full border border-[#E4E4E7] bg-white px-3 py-1 text-[11px] font-mono text-[#52525B]">
+                <span className="inline-block rounded-full border border-border bg-white px-3 py-1 text-[11px] font-mono text-[#52525B]">
                   Free Teaser
                 </span>
                 <div className="mt-4 flex items-baseline gap-2">
@@ -93,7 +93,7 @@ export function MobbinPricingAndFaq() {
 
             <Link
               href="/app/new"
-              className="rounded-full border border-[#D4D4D8] bg-white text-[#09090B] text-[14px] font-medium w-full py-3 text-center hover:bg-[#F4F4F5] active:scale-[0.98] transition-[background-color,transform] duration-150"
+              className="rounded-full border border-border bg-white text-[#09090B] text-[14px] font-medium w-full py-3 text-center hover:bg-muted active:scale-[0.98] transition-[background-color,transform] duration-150"
             >
               Scan my SaaS free
             </Link>
@@ -147,11 +147,11 @@ export function MobbinPricingAndFaq() {
           Frequently asked questions
         </h2>
 
-        <div className="border-t border-[#E4E4E7]">
+        <div className="border-t border-border">
           {FAQ_ITEMS.map((item, idx) => {
             const isOpen = openIndex === idx;
             return (
-              <div key={item.q} className="border-b border-[#E4E4E7]">
+              <div key={item.q} className="border-b border-border">
                 <button
                   type="button"
                   aria-expanded={isOpen}
@@ -159,7 +159,7 @@ export function MobbinPricingAndFaq() {
                   className="w-full py-5 flex items-center justify-between gap-4 text-left text-[15px] font-medium text-[#09090B] hover:text-[#52525B] transition-colors cursor-pointer"
                 >
                   <span>{item.q}</span>
-                  <span className="h-6 w-6 rounded-full border border-[#E4E4E7] flex items-center justify-center shrink-0 text-[#52525B]">
+                  <span className="h-6 w-6 rounded-full border border-border flex items-center justify-center shrink-0 text-[#52525B]">
                     {isOpen ? (
                       <Minus className="h-3.5 w-3.5" aria-hidden="true" />
                     ) : (

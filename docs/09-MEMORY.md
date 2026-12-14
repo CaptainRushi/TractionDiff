@@ -318,3 +318,26 @@ Completed: Replaced direct Anthropic provider with OpenRouter (`@openrouter/ai-s
   6. Exported `isAdminConfigured()` from `lib/supabase/admin.ts` to eliminate `SUPABASE_SERVICE_ROLE_KEY` references from `app/app/p/[projectId]/page.tsx`, and prepended `SYSTEM_PREAMBLE` in `lib/inngest/functions/intake-follow-up.ts`.
   7. Added DNS-pinned `probeUrlExists` (`lib/clients/website-probe.ts`) and markdown link + `/terms`/`/privacy` probing in `lib/scanners/website.ts` (`lib/scanners/website.test.ts`), and refreshed `docs/20-VERIFICATION-REPORT.md`.
 - Pending human setup: apply `0014_revoke_tools_embedding_access.sql` to live Supabase and provision missing Clerk, service-role, Inngest, Payment, and Resend keys in `.env.local` for live E2E verification.
+
+### Session 2026-12-14 (warm ivory tactile platform theme)
+
+- Replaced the monochrome presentation with the supplied warm ivory reference: Plus Jakarta Sans, JetBrains Mono, four geometric brand shapes, paper-grain SVG sculpture, and a floating interactive radar card. Added working clipboard actions, R/D/X/A shortcuts that ignore editable fields, source prefill, six agent selectors, twelve-block filters, and the editorial meet banner.
+- Applied shared tokens across public pages, Clerk login and signup, discovery inputs, the dashboard/account presentation, scan telemetry, report cards, redacted paywalls, dialogs, and the tools directory. Added semantic audit bars, required/waste and before/after states, a typed competitor comparison table, JSX hero export, and a workspace entry link when blocks 01–02 are ready. Tool counts show the actual 31-entry UI catalog instead of the reference image's unverified 1,230 claim.
+- Kept source reads, scan jobs, entitlements, and RLS behavior intact. Moved the existing service-role configuration check behind the server-only admin module so application components contain no service-role key reference. Added an explicitly fictional competitor fixture to the existing report preview for visual verification. No dependencies were added.
+- Verified `npm run typecheck && npm run lint && npm test && npm run build`. The default suite passed 155 tests and skipped the gated live-source test. Running that smoke test separately with `RUN_LIVE_SCANNER=1` passed against public sources.
+- Browser checks covered 1440x900 and 390x844 CSS viewports across the landing page, pricing, directory, login, discovery preview, and complete/locked/scanning reports. No document-level horizontal overflow occurred. Verified clipboard text, dismiss shortcut, shortcut isolation while typing, agent/block filters, FAQ expansion, wizard state across steps, tools search, JSX export, and private-copy absence in locked previews. Wide comparison tables scroll inside their own container.
+- Refreshed graphify with the installed `python` executable. The `python3` Windows alias is unavailable. Graphify reports an optional SQL parser missing and a pre-existing parsing issue in `GlassSurface.jsx`; those files were not changed for this task.
+
+**Blockers**
+
+- This checkout has no `.env.local`. `npm run check:env` confirms missing Clerk, Supabase, Inngest, payment, and email configuration. A signed-in scan, a real Supabase write under owner RLS, authenticated dashboard/account review, and provider checkout remain unverified. Public-source smoke tests and labeled fixture reviews do not replace these checks.
+
+Next: configure this checkout's runtime environment, then run a signed-in URL scan and verify the saved report through the owner's RLS-scoped client.
+
+### Session 2026-12-14 (merge origin/main into the ivory theme + XHawk review fixes)
+
+- Resolved the 13-file merge of `origin/main` (security audit + scanning-section redesign) into `codex/tactile-ivory-theme`: kept the ivory presentation for landing, nav, account, radar, paywall and block content, kept main's newer `StrategyBlock`/`GrowthRetentionBlock`/`AiPlaybookBlock` renderers and its report workspace, and kept `isAdminConfigured()` as the single admin check. Removed duplicate imports and the dead `CompetitorMatrixBlock` left by the resolution.
+- Fixed the XHawk review findings: the mobile workspace subnav now sits in normal flow instead of overlapping page content; the 11px evidence path uses `text-muted-foreground` for readable contrast; `tool_orbit` no longer renders as scan completion; the Block 12 renderer now shows each competitor weakness, complaint evidence and source; the report status badge keeps amber/blue tones for failed/in-progress scans; and the advertised `C` shortcut listens at the document level (ignoring editable fields, dialogs and modifier keys) instead of only on the focused button.
+- Verified `npm run typecheck`, `npm run lint` (0 errors), `npm test` (161 passed, 1 skipped gated live test) and `npm run build`.
+
+Next: push the merge and let the PR re-review; signed-in E2E still needs the missing `.env.local` configuration.

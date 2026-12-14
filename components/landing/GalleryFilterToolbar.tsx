@@ -55,7 +55,7 @@ export function GalleryFilterToolbar({
         <div
           role="tablist"
           aria-label="Showcase block views"
-          className="inline-flex items-center p-1 rounded-full bg-[#F4F4F5] border border-[#E4E4E7] overflow-x-auto max-w-full no-scrollbar"
+          className="inline-flex items-center p-1 rounded-full bg-muted border border-border overflow-x-auto max-w-full no-scrollbar"
         >
           {SHOWCASE_SEGMENTS.map((segment) => {
             const isActive = activeSegment === segment.id;
@@ -89,7 +89,7 @@ export function GalleryFilterToolbar({
       </div>
 
       {/* Tier 2: Sticky category chips + search/sort bar */}
-      <div className="sticky top-20 z-30 bg-white/90 backdrop-blur-md py-3 border-y border-[#F4F4F5]">
+      <div className="sticky top-20 z-30 bg-white/90 backdrop-blur-md py-3 border-y border-muted">
         <div className="max-w-[1280px] mx-auto px-4 flex items-center justify-between gap-3">
           {/* Left horizontal scrollable category chips */}
           <div
@@ -107,7 +107,7 @@ export function GalleryFilterToolbar({
                   className={`rounded-full px-3.5 py-1.5 text-[13px] font-medium whitespace-nowrap transition-colors duration-150 cursor-pointer ${
                     active
                       ? 'bg-[#09090B] text-white'
-                      : 'bg-[#F4F4F5] text-[#52525B] hover:bg-[#E4E4E7] hover:text-[#09090B]'
+                      : 'bg-muted text-[#52525B] hover:bg-border hover:text-[#09090B]'
                   }`}
                 >
                   {category}
@@ -118,7 +118,7 @@ export function GalleryFilterToolbar({
 
           {/* Right quick search & sort pill */}
           <div className="hidden sm:flex items-center gap-2 shrink-0">
-            <div className="h-9 w-48 lg:w-52 rounded-full bg-[#F4F4F5] border border-transparent focus-within:border-[#D4D4D8] focus-within:bg-white px-3 text-[13px] flex items-center gap-2 transition-colors duration-150">
+            <div className="h-9 w-48 lg:w-52 rounded-full bg-muted border border-transparent focus-within:border-border focus-within:bg-white px-3 text-[13px] flex items-center gap-2 transition-colors duration-150">
               <Search className="h-3.5 w-3.5 text-[#71717A] shrink-0" aria-hidden="true" />
               <input
                 type="text"
@@ -147,7 +147,7 @@ export function GalleryFilterToolbar({
               id="showcase-sort"
               value={sortBy}
               onChange={(e) => onSortChange(e.target.value as ShowcaseSortOption)}
-              className="h-9 rounded-full border border-[#E4E4E7] bg-white px-3.5 text-[13px] font-medium text-[#09090B] hover:border-[#D4D4D8] focus:outline-none focus:border-[#09090B] cursor-pointer"
+              className="h-9 rounded-full border border-border bg-white px-3.5 text-[13px] font-medium text-[#09090B] hover:border-border focus:outline-none focus:border-[#09090B] cursor-pointer"
             >
               <option value="intent">Highest Intent</option>
               <option value="score">Lowest Score</option>

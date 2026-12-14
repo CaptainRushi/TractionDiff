@@ -9,7 +9,22 @@ const firstValue = recommendation('Show a real query before signup', 'A buyer ne
 const icp = (job: string, pain: string) => ({ job_title: job, daily_pain_trigger: pain, where_they_hang_out: ['r/PostgreSQL', 'Hacker News'], budget_band_usd_month: '$20–60 / month (hypothesis)', search_phrase: 'find slow postgres queries' });
 const pillar = (score: number, evidence: string, unknown = false) => ({ score, evidence, fix: 'Verify this observation, then test one focused improvement.', source_refs: refs, confidence: unknown ? 'unknown' : 'observed' });
 export const SAMPLE_PAYLOADS: Record<BlockKey, unknown> = {
-  block_12_competitor_matrix: { category_summary: 'Sample with no live competitor evidence.', competitors: [], new_differentiated_features_to_add: [] },
+  block_12_competitor_matrix: {
+    category_summary: 'Fictional comparison for layout review. These products and claims are illustrative, not market research.',
+    competitors: [{
+      name: 'Metric Grove (sample)', website_url: 'https://example.com', domain: 'example.com',
+      competitor_type: 'direct', category_fit: 'Fictional PostgreSQL monitoring alternative.', pricing_summary: 'Sample plan: $49 per month. Not a real offer.',
+      what_they_do_well: [{ strength: 'Query history', how_it_works_very_well: 'Groups query fingerprints by release so a developer can trace a regression to a deploy.' }],
+      what_they_do_poorly: [{ weakness: 'Setup effort', complaint_evidence: 'Illustrative limitation for this sample.', source_ref: source }],
+      features_they_have_you_dont: [{ feature_name: 'Release timeline', how_their_feature_works: 'Connects query changes with a release marker.', should_you_build_it: 'optional_later', source_ref: source }],
+      side_by_side_rows: [
+        { capability: 'Read-only diagnostic sample', your_platform: 'Available before signup', competitor_platform: 'Requires account setup', winner: 'you' },
+        { capability: 'Release history', your_platform: 'Not yet observed', competitor_platform: 'Timeline by deploy', winner: 'competitor' },
+        { capability: 'Query alerts', your_platform: 'Slow-query thresholds', competitor_platform: 'Slow-query thresholds', winner: 'tie' },
+      ], evidence_urls: refs,
+    }],
+    new_differentiated_features_to_add: [{ feature_title: 'Share a query-plan comparison', why_different_from_all_competitors: 'Illustrative idea: let a buyer assess the result without a production connection.', exact_implementation_blueprint: 'Create a redacted sample plan with a before-and-after index comparison and a read-only share link.', estimated_build_days: 3, expected_growth_impact: 'Hypothesis: more buyers reach a useful result before signup.' }],
+  },
   block_01_xray: {
     product_summary: 'QueryWatch helps small SaaS teams find slow database queries and review index changes before users notice a slowdown. This is a fictional example report.',
     price_point: '20_60',

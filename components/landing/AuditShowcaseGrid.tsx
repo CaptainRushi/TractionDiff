@@ -27,8 +27,8 @@ export function AuditShowcaseGrid({
   if (items.length === 0) {
     return (
       <section className="max-w-[1280px] mx-auto px-4 py-16">
-        <div className="rounded-2xl border border-[#E4E4E7] bg-[#FAFAFA] py-14 px-6 text-center max-w-md mx-auto">
-          <div className="mx-auto mb-3 h-10 w-10 rounded-full bg-[#F4F4F5] border border-[#E4E4E7] flex items-center justify-center text-[#52525B]">
+        <div className="rounded-2xl border border-border bg-background py-14 px-6 text-center max-w-md mx-auto">
+          <div className="mx-auto mb-3 h-10 w-10 rounded-full bg-muted border border-border flex items-center justify-center text-[#52525B]">
             <SearchX className="h-4 w-4" aria-hidden="true" />
           </div>
           <h3 className="text-[15px] font-semibold text-[#09090B]">

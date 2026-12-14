@@ -25,7 +25,7 @@ export default async function PricingPage({
   const { waitlist } = await searchParams;
 
   return (
-    <div className="min-h-screen bg-[#FFFFFF]">
+    <div className="min-h-screen bg-background">
       <Suspense fallback={<MobbinNavbar isAuthenticated={false} />}>
         <AuthAwareNavbar />
       </Suspense>
@@ -35,7 +35,7 @@ export default async function PricingPage({
           <div className="mx-auto max-w-[1100px] px-5 pb-6 sm:px-8">
             <p
               role="status"
-              className="rounded-[20px] bg-[#4040400F] px-5 py-3.5 type-body-sm font-semibold text-[#141414]"
+              className="rounded-[20px] bg-muted px-5 py-3.5 type-body-sm font-semibold text-foreground"
             >
               {WAITLIST_MSG[waitlist] ?? WAITLIST_MSG.failed}
             </p>

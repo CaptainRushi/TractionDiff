@@ -49,9 +49,9 @@ export function ScanPipelineTree({
   stages,
   activeValue,
   width = 360,
-  color = '#141414',
-  accentColor = '#141414',
-  lineColor = '#D4D4D8',
+  color = 'var(--foreground)',
+  accentColor = 'var(--info)',
+  lineColor = 'var(--border)',
   className = '',
 }: {
   stages: readonly ScanPipelineStage[];
@@ -158,9 +158,9 @@ export function TwelveBlockStepsTree({
         setManualOverride({ base: activeBlockKey, picked: value });
         onSelectBlock?.(value);
       }}
-      color="#141414"
-      accentColor="#141414"
-      lineColor="#D4D4D8"
+      color="var(--foreground)"
+      accentColor="var(--success)"
+      lineColor="var(--border)"
       width={width}
       rowHeight={34}
       indent={36}

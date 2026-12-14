@@ -1,27 +1,27 @@
 export const MOBBIN_COLORS = {
-  bgCanvas: '#FFFFFF',
+  bgCanvas: '#FAF8F5',
   surface: '#FFFFFF',
   surfaceLow: '#FFFFFFF5',
   surfaceContainer: '#FFFFFFE6',
-  overlay: '#4040400F',
+  overlay: '#F1EFEA',
   overlayStrong: '#FFFFFF14',
-  inkPrimary: '#141414',
-  inkSecondary: '#707070',
-  inkMuted: '#ADADAD',
+  inkPrimary: '#1C1B18',
+  inkSecondary: '#5C584F',
+  inkMuted: '#8A8479',
   onPrimary: '#FFFFFF',
   hairlineRing: 'inset 0 0 0 1px rgba(20, 20, 20, 0.08)',
-  hairlineFocus: 'inset 0 0 0 1.5px #141414',
-  canvas: '#FFFFFF',
-  stage: '#F4F4F5',
-  stageHover: '#EFEFF1',
-  subtleSurface: '#FAFAFA',
-  interactiveHover: '#E4E4E7',
-  border: '#E4E4E7',
-  borderActive: '#D4D4D8',
-  ink: '#141414',
-  body: '#707070',
-  muted: '#ADADAD',
-  placeholder: '#707070',
+  hairlineFocus: 'inset 0 0 0 1.5px #1C1B18',
+  canvas: '#FAF8F5',
+  stage: '#F1EFEA',
+  stageHover: '#E5E0D8',
+  subtleSurface: '#FAF8F5',
+  interactiveHover: '#E5E0D8',
+  border: '#E5E0D8',
+  borderActive: '#CFC7BB',
+  ink: '#1C1B18',
+  body: '#5C584F',
+  muted: '#8A8479',
+  placeholder: '#5C584F',
 } as const;
 
 export const MOBBIN_RADII = {
@@ -54,28 +54,28 @@ export const MOBBIN_MOTION = {
 
 export const MOBBIN_TYPOGRAPHY = {
   fontFamily: 'var(--font-saans), saans, "saans Fallback", system-ui, sans-serif',
-  monoFamily: 'var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace',
+  monoFamily: 'var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace',
 } as const;
 
 export const PILL_PRIMARY =
-  'rounded-full bg-[#141414] text-white text-[13.5px] font-medium px-4 py-2 hover:opacity-90 active:scale-[0.98] transition-[opacity,transform] duration-150 ease-out inline-flex items-center justify-center gap-2 cursor-pointer';
+  'rounded-full bg-[#1C1B18] text-white text-[13.5px] font-medium px-4 py-2 hover:opacity-90 active:scale-[0.98] transition-[opacity,transform] duration-150 ease-out inline-flex items-center justify-center gap-2 cursor-pointer';
 
 export const PILL_SECONDARY =
-  'rounded-full bg-white shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)] text-[#141414] text-[13.5px] font-medium px-4 py-2 hover:bg-[#4040400F] active:scale-[0.98] transition-[background-color,transform] duration-150 ease-out inline-flex items-center justify-center gap-2 cursor-pointer';
+  'rounded-full bg-white shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)] text-[#1C1B18] text-[13.5px] font-medium px-4 py-2 hover:bg-[#F1EFEA] active:scale-[0.98] transition-[background-color,transform] duration-150 ease-out inline-flex items-center justify-center gap-2 cursor-pointer';
 
 export const MOBBIN_CARD_STAGE =
-  'rounded-[24px] bg-[#4040400F] p-3 relative group cursor-pointer transition-[background-color] duration-150 ease-out hover:bg-[#141414]/[0.09]';
+  'rounded-[24px] bg-[#F1EFEA] p-3 relative group cursor-pointer transition-[background-color] duration-150 ease-out hover:bg-[#1C1B18]/[0.09]';
 
 export const MOBBIN_INNER_FRAME =
   'rounded-[20px] bg-white shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)] p-5 flex flex-col justify-between overflow-hidden';
 
 export const SEMANTIC_BADGE = {
   positive:
-    'inline-flex items-center gap-1 rounded-full bg-[#141414] px-2.5 py-0.5 text-[11px] font-mono font-medium text-[#FFFFFF] tabular-nums',
+    'inline-flex items-center gap-1 rounded-full bg-success-tint px-2.5 py-0.5 text-[11px] font-mono font-medium text-success-text tabular-nums',
   warning:
-    'inline-flex items-center gap-1 rounded-full bg-[#4040400F] px-2.5 py-0.5 text-[11px] font-mono font-medium text-[#141414] tabular-nums',
+    'inline-flex items-center gap-1 rounded-full bg-[#F1EFEA] px-2.5 py-0.5 text-[11px] font-mono font-medium text-[#1C1B18] tabular-nums',
   critical:
-    'inline-flex items-center gap-1 rounded-full bg-[#4040400F] px-2.5 py-0.5 text-[11px] font-mono font-medium text-[#141414] tabular-nums',
+    'inline-flex items-center gap-1 rounded-full bg-[#F1EFEA] px-2.5 py-0.5 text-[11px] font-mono font-medium text-[#1C1B18] tabular-nums',
   neutral:
-    'inline-flex items-center gap-1 rounded-full bg-[#4040400F] px-2.5 py-0.5 text-[11px] font-mono font-medium text-[#707070] tabular-nums',
+    'inline-flex items-center gap-1 rounded-full bg-[#F1EFEA] px-2.5 py-0.5 text-[11px] font-mono font-medium text-[#5C584F] tabular-nums',
 } as const;

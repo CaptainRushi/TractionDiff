@@ -29,14 +29,14 @@ export function ToolBrandIcon({
       aria-hidden={decorative || undefined}
       style={{ width: size, height: size, padding, borderRadius: radius }}
       className={cn(
-        'flex shrink-0 items-center justify-center overflow-hidden bg-[#4040400F] shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)]',
+        'flex shrink-0 items-center justify-center overflow-hidden bg-muted shadow-[inset_0_0_0_1px_var(--border)]',
         className,
       )}
     >
       {stage === 'monogram' && decorative ? (
-        <Boxes className="size-6 text-[#666]" aria-hidden="true" />
+        <Boxes className="size-6 text-muted-foreground" aria-hidden="true" />
       ) : stage === 'monogram' ? (
-        <span className="type-label-sm font-semibold text-[#141414]">
+        <span className="type-label-sm font-semibold text-foreground">
           {name.slice(0, 2).toUpperCase()}
         </span>
       ) : (

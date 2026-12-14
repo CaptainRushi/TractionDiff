@@ -165,24 +165,24 @@ export function LiveScanTelemetryModal({
             animate={{ opacity: 1, scale: 1 }}
             exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.98 }}
             transition={{ duration: 0.18, ease: MOBBIN_EASE }}
-            className="max-w-[680px] w-full rounded-2xl bg-white border border-[#E4E4E7] p-6 shadow-[0_24px_48px_rgba(9,9,11,0.12)]"
+            className="max-w-[680px] w-full rounded-2xl bg-white border border-border p-6 shadow-[0_24px_48px_rgba(9,9,11,0.12)]"
           >
             {/* Top Header */}
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
-                <span className="text-[11px] font-mono uppercase tracking-[0.06em] text-[#71717A]">
+                <span className="text-[11px] font-mono uppercase tracking-[0.06em] text-ink-muted">
                   Live Telemetry Scan
                 </span>
-                <h2 className="text-[18px] font-semibold text-[#09090B] truncate">
+                <h2 className="text-[18px] font-semibold text-foreground truncate">
                   {projectName}
                 </h2>
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
-                <span className="rounded-full border border-[#E4E4E7] bg-[#FAFAFA] px-3 py-1 text-[12px] font-mono text-[#52525B] tabular-nums">
+                <span className="rounded-full border border-border bg-background px-3 py-1 text-[12px] font-mono text-muted-foreground tabular-nums">
                   {formatElapsed(elapsedSeconds)}
                 </span>
-                <span className="rounded-full border border-[#A7F3D0] bg-[#ECFDF5] px-3 py-1 text-[12px] font-mono font-medium text-[#047857] tabular-nums">
+                <span className="rounded-full border border-[#B8DDD7] bg-success-tint px-3 py-1 text-[12px] font-mono font-medium text-success-text tabular-nums">
                   {Math.round(telemetry.progress_pct)}%
                 </span>
                 {onClose ? (
@@ -190,7 +190,7 @@ export function LiveScanTelemetryModal({
                     type="button"
                     onClick={onClose}
                     aria-label="Minimize scan modal"
-                    className="h-8 w-8 rounded-full border border-[#E4E4E7] flex items-center justify-center text-[#52525B] hover:text-[#09090B] hover:bg-[#F4F4F5] cursor-pointer"
+                    className="h-8 w-8 rounded-full border border-border flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer"
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -199,7 +199,7 @@ export function LiveScanTelemetryModal({
             </div>
 
             {/* Dynamic Animation Stage */}
-            <div className="h-44 rounded-xl bg-[#FAFAFA] border border-[#E4E4E7] my-5 relative overflow-hidden flex items-center justify-center px-6">
+            <div className="h-44 rounded-xl bg-background border border-border my-5 relative overflow-hidden flex items-center justify-center px-6">
               <AnimatePresence mode="wait">
                 {telemetry.animation_type === 'code_beam' ? (
                   <motion.div
@@ -215,16 +215,16 @@ export function LiveScanTelemetryModal({
                         aria-hidden="true"
                         animate={{ transform: ['translateY(0px)', 'translateY(112px)', 'translateY(0px)'] }}
                         transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
-                        className="absolute inset-x-0 top-0 h-[2px] bg-[#059669] shadow-[0_0_8px_rgba(5,150,105,0.45)] z-10"
+                        className="absolute inset-x-0 top-0 h-[2px] bg-success shadow-[0_0_8px_rgba(5,150,105,0.45)] z-10"
                       />
                     ) : null}
-                    <div className="rounded-lg border border-[#E4E4E7] bg-white px-3 py-2 text-[#71717A] truncate">
+                    <div className="rounded-lg border border-border bg-white px-3 py-2 text-ink-muted truncate">
                       package.json · dependencies & scripts
                     </div>
-                    <div className="rounded-lg border border-[#09090B] bg-white px-3 py-2 text-[#09090B] font-medium truncate">
+                    <div className="rounded-lg border border-foreground bg-white px-3 py-2 text-foreground font-medium truncate">
                       {telemetry.active_artifact}
                     </div>
-                    <div className="rounded-lg border border-[#E4E4E7] bg-white px-3 py-2 text-[#71717A] truncate">
+                    <div className="rounded-lg border border-border bg-white px-3 py-2 text-ink-muted truncate">
                       app/pricing/page.tsx · tier evidence
                     </div>
                   </motion.div>
@@ -245,24 +245,24 @@ export function LiveScanTelemetryModal({
                           aria-hidden="true"
                           animate={{ scale: [1, 1.35], opacity: [0.5, 0] }}
                           transition={{ duration: 2, repeat: Infinity, ease: 'easeOut' }}
-                          className="absolute h-24 w-24 rounded-full border border-[#059669]"
+                          className="absolute h-24 w-24 rounded-full border border-success"
                         />
                         <motion.span
                           aria-hidden="true"
                           animate={{ scale: [1, 1.6], opacity: [0.35, 0] }}
                           transition={{ duration: 2, repeat: Infinity, ease: 'easeOut', delay: 0.5 }}
-                          className="absolute h-24 w-24 rounded-full border border-[#B45309]"
+                          className="absolute h-24 w-24 rounded-full border border-warning-text"
                         />
                       </>
                     ) : null}
-                    <div className="h-10 w-10 rounded-full bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857] flex items-center justify-center relative z-10">
+                    <div className="h-10 w-10 rounded-full bg-success-tint border border-[#B8DDD7] text-success-text flex items-center justify-center relative z-10">
                       <ShieldCheck className="h-5 w-5" />
                     </div>
                     <div className="flex flex-wrap items-center justify-center gap-1.5 relative z-10">
                       {['HTTPS', 'HSTS', 'CSP', '/terms', '/privacy'].map((check) => (
                         <span
                           key={check}
-                          className="rounded-full border border-[#E4E4E7] bg-white px-2.5 py-0.5 text-[11px] font-mono text-[#09090B]"
+                          className="rounded-full border border-border bg-white px-2.5 py-0.5 text-[11px] font-mono text-foreground"
                         >
                           {check}
                         </span>
@@ -280,11 +280,11 @@ export function LiveScanTelemetryModal({
                     transition={{ duration: 0.2 }}
                     className="w-full max-w-md grid grid-cols-2 gap-3"
                   >
-                    <div className="rounded-xl border border-[#FECACA] bg-[#FEF2F2] p-3">
-                      <span className="text-[10px] font-mono font-semibold text-[#B91C1C]">
+                    <div className="rounded-xl border border-[#F5C6BC] bg-danger-tint p-3">
+                      <span className="text-[10px] font-mono font-semibold text-danger-text">
                         - JARGON
                       </span>
-                      <p className="mt-1 text-[11.5px] text-[#7F1D1D] line-through">
+                      <p className="mt-1 text-[11.5px] text-danger-text line-through">
                         Autonomous orchestration workflow engine
                       </p>
                     </div>
@@ -292,12 +292,12 @@ export function LiveScanTelemetryModal({
                       initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, x: 8 }}
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ duration: 0.25, ease: MOBBIN_EASE }}
-                      className="rounded-xl border border-[#A7F3D0] bg-[#ECFDF5] p-3"
+                      className="rounded-xl border border-[#B8DDD7] bg-success-tint p-3"
                     >
-                      <span className="text-[10px] font-mono font-semibold text-[#047857]">
+                      <span className="text-[10px] font-mono font-semibold text-success-text">
                         + OUTCOME
                       </span>
-                      <p className="mt-1 text-[11.5px] font-medium text-[#064E3B]">
+                      <p className="mt-1 text-[11.5px] font-medium text-success-text">
                         Catch slow Postgres queries before prod outage
                       </p>
                     </motion.div>
@@ -313,9 +313,9 @@ export function LiveScanTelemetryModal({
                     transition={{ duration: 0.2 }}
                     className="relative flex items-center justify-center gap-6"
                   >
-                    <div className="relative h-28 w-28 rounded-full border border-[#E4E4E7] bg-white flex items-center justify-center overflow-hidden">
-                      <span className="absolute h-18 w-18 rounded-full border border-[#F4F4F5]" />
-                      <span className="absolute h-9 w-9 rounded-full border border-[#F4F4F5]" />
+                    <div className="relative h-28 w-28 rounded-full border border-border bg-white flex items-center justify-center overflow-hidden">
+                      <span className="absolute h-18 w-18 rounded-full border border-muted" />
+                      <span className="absolute h-9 w-9 rounded-full border border-muted" />
                       {!shouldReduceMotion ? (
                         <motion.div
                           aria-hidden="true"
@@ -323,21 +323,21 @@ export function LiveScanTelemetryModal({
                           transition={{ repeat: Infinity, ease: 'linear', duration: 3 }}
                           style={{
                             background:
-                              'conic-gradient(from 0deg, rgba(5,150,105,0.28) 0deg, transparent 70deg, transparent 360deg)',
+                              'conic-gradient(from 0deg, rgba(229,169,59,0.28) 0deg, transparent 70deg, transparent 360deg)',
                           }}
                           className="absolute inset-0 rounded-full"
                         />
                       ) : null}
-                      <span className="h-2 w-2 rounded-full bg-[#059669] relative z-10" />
+                      <span className="h-2 w-2 rounded-full bg-success relative z-10" />
                     </div>
                     <div className="space-y-1.5 text-[11.5px] font-mono">
-                      <span className="block rounded-full bg-white border border-[#E4E4E7] px-2.5 py-0.5 text-[#09090B]">
+                      <span className="block rounded-full bg-white border border-border px-2.5 py-0.5 text-foreground">
                         r/SaaS · 94 intent
                       </span>
-                      <span className="block rounded-full bg-white border border-[#E4E4E7] px-2.5 py-0.5 text-[#52525B]">
+                      <span className="block rounded-full bg-white border border-border px-2.5 py-0.5 text-muted-foreground">
                         Show HN · 86 intent
                       </span>
-                      <span className="block rounded-full bg-white border border-[#E4E4E7] px-2.5 py-0.5 text-[#52525B]">
+                      <span className="block rounded-full bg-white border border-border px-2.5 py-0.5 text-muted-foreground">
                         X · 82 intent
                       </span>
                     </div>
@@ -363,7 +363,7 @@ export function LiveScanTelemetryModal({
                             ? { duration: 0.01 }
                             : { type: 'spring', stiffness: 420, damping: 32, delay: index * 0.05 }
                         }
-                        className="rounded-lg border border-[#E4E4E7] bg-white px-3 py-2 text-center text-[12px] font-medium text-[#09090B]"
+                        className="rounded-lg border border-border bg-white px-3 py-2 text-center text-[12px] font-medium text-foreground"
                       >
                         {tool}
                       </motion.div>
@@ -390,13 +390,13 @@ export function LiveScanTelemetryModal({
             </div>
 
             {/* Footer Status Pill */}
-            <div className="mt-5 pt-4 border-t border-[#E4E4E7] flex items-center justify-between gap-3 flex-wrap">
-              <span className="inline-flex items-center gap-2 rounded-full border border-[#E4E4E7] bg-[#F4F4F5] px-3 py-1 text-[12px] font-mono text-[#09090B] tabular-nums">
-                <Lock className="h-3 w-3 text-[#71717A]" aria-hidden="true" />
+            <div className="mt-5 pt-4 border-t border-border flex items-center justify-between gap-3 flex-wrap">
+              <span className="inline-flex items-center gap-2 rounded-full border border-border bg-muted px-3 py-1 text-[12px] font-mono text-foreground tabular-nums">
+                <Lock className="h-3 w-3 text-ink-muted" aria-hidden="true" />
                 {unlockedCount} of 11 blocks ready — viewing workspace...
               </span>
               {streamError ? (
-                <span className="text-[11.5px] font-mono text-[#71717A]">{streamError}</span>
+                <span className="text-[11.5px] font-mono text-ink-muted">{streamError}</span>
               ) : null}
             </div>
           </motion.div>

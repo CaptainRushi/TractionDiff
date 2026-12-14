@@ -14,19 +14,19 @@ async function RedirectIfSignedIn() {
 function ClerkSignInCard() {
   if (!isClerkConfigured()) {
     return (
-      <div className="w-full max-w-[440px] rounded-[24px] bg-[#FFFFFF] p-6 sm:p-9 text-center shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)]">
+      <div className="w-full max-w-[440px] rounded-[28px] bg-card p-6 sm:p-9 text-center shadow-[inset_0_0_0_1px_var(--border)]">
         <div className="flex justify-center">
           <Link href="/" aria-label="TractionDiff home">
             <Logo showText={false} size="lg" />
           </Link>
         </div>
-        <h1 className="type-h3 mt-6 text-[#141414]">Sign in to TractionDiff</h1>
-        <p className="type-body-sm mt-2 text-[#707070]">
+        <h1 className="type-h3 mt-6 text-foreground">Sign in to TractionDiff</h1>
+        <p className="type-body-sm mt-2 text-muted-foreground">
           Connect GitHub to scan repositories or sign in with email for URL-only audits.
         </p>
         <p
           role="alert"
-          className="mt-6 rounded-[24px] bg-[#4040400F] p-4 type-body-sm text-[#707070]"
+          className="mt-6 rounded-[24px] bg-muted p-4 type-body-sm text-muted-foreground"
         >
           Clerk authentication keys are not configured in this environment yet.
         </p>
@@ -40,8 +40,8 @@ function ClerkSignInCard() {
         <Link href="/" aria-label="TractionDiff home">
           <Logo showText={false} size="lg" />
         </Link>
-        <h1 className="type-h3 mt-5 text-[#141414]">Sign in to TractionDiff</h1>
-        <p className="type-body-sm mt-2 text-[#707070]">
+        <h1 className="type-h3 mt-5 text-foreground">Sign in to TractionDiff</h1>
+        <p className="type-body-sm mt-2 text-muted-foreground">
           Connect GitHub to scan repositories or sign in with email for URL-only audits.
         </p>
       </div>
@@ -56,20 +56,20 @@ function ClerkSignInCard() {
             elements: {
               rootBox: 'w-full',
               cardBox:
-                'w-full shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)] rounded-[32px] bg-[#FFFFFF]',
+                'w-full shadow-[inset_0_0_0_1px_var(--border)] rounded-[28px] bg-card',
               formButtonPrimary:
-                'rounded-full bg-[#141414] hover:opacity-90 text-[#FFFFFF] h-[44px] font-semibold shadow-none',
+                'rounded-full bg-foreground hover:opacity-90 text-card h-[44px] font-semibold shadow-none',
               socialButtonsBlockButton:
-                'rounded-full bg-[#4040400F] hover:bg-[#141414]/10 text-[#141414] border-0 shadow-none h-[44px]',
+                'rounded-full bg-primary hover:bg-primary/90 text-primary-foreground border-0 shadow-none h-[44px]',
               formFieldInput:
-                'rounded-full bg-[#4040400F] border-0 shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)] text-[#141414] h-[44px] px-4',
-              footerActionLink: 'text-[#141414] font-semibold',
+                'rounded-full bg-muted border-0 shadow-[inset_0_0_0_1px_var(--border)] text-foreground h-[44px] px-4',
+              footerActionLink: 'text-foreground font-semibold',
             },
           }}
         />
       </div>
 
-      <p className="rounded-[24px] bg-[#4040400F] p-4 text-left type-caption leading-relaxed text-[#707070]">
+      <p className="rounded-[20px] border border-[#B8DDD7] bg-success-tint p-4 text-left type-caption leading-relaxed text-success-text">
         TractionDiff uses read-only access for scans. You review and send any suggested replies.
       </p>
     </div>
@@ -78,12 +78,14 @@ function ClerkSignInCard() {
 
 export default function LoginPage() {
   return (
-    <main id="main-content" className="relative flex min-h-screen flex-col items-center justify-center bg-[#f5f5f5] px-4 pb-10 pt-24 sm:px-8">
-      <Link href="/" className="absolute left-4 top-4 inline-flex min-h-11 items-center rounded-full border border-[#141414]/10 bg-white px-4 text-sm font-semibold text-[#141414] hover:bg-[#f5f5f5] sm:left-8 sm:top-6">Back to home</Link>
+    <main id="main-content" className="relative flex min-h-screen flex-col items-center justify-center bg-background px-4 pb-10 pt-24 sm:px-8">
+      <Link href="/" className="absolute left-4 top-4 inline-flex min-h-11 items-center rounded-full border border-border bg-white px-4 text-sm font-semibold text-foreground hover:bg-muted sm:left-8 sm:top-6">Back to home</Link>
+      <div aria-hidden="true" className="pointer-events-none absolute right-8 top-28 size-20 rounded-full bg-success/10 sm:size-32" />
+      <div aria-hidden="true" className="pointer-events-none absolute bottom-12 left-8 size-16 rounded-l-full bg-warning/20 sm:size-24" />
       <Suspense fallback={null}>
         <RedirectIfSignedIn />
       </Suspense>
-      <Suspense fallback={<div className="h-[420px] w-full max-w-[440px] rounded-[32px] bg-[#4040400F]" />}>
+      <Suspense fallback={<div className="h-[420px] w-full max-w-[440px] rounded-[32px] bg-muted" />}>
         <ClerkSignInCard />
       </Suspense>
     </main>

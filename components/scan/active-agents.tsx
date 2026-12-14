@@ -1,5 +1,6 @@
 import { Blocks, Compass, GitCompareArrows, PenLine, Radio, ScanLine } from 'lucide-react';
 import type { AgentName } from '@/lib/ai/schemas';
+import { AGENT_TONES } from '@/lib/design/theme';
 
 export type AgentActivity = { tool: string | null; target: string | null; eventId?: number };
 
@@ -39,9 +40,9 @@ export function ActiveAgents({ agents }: { agents: Partial<Record<AgentName, Age
           const { tool, target, eventId } = agents[name]!;
           return (
             <li key={name} className="flex min-w-0 items-start gap-3 rounded-[18px] bg-muted/60 p-3 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-300">
-              <span className="relative grid size-9 shrink-0 place-items-center overflow-hidden rounded-xl bg-card text-foreground ring-1 ring-inset ring-border" aria-hidden="true">
+              <span className={`relative grid size-9 shrink-0 place-items-center overflow-hidden rounded-xl ${AGENT_TONES[name]}`} aria-hidden="true">
                 <Icon className="size-4" />
-                <span className="agent-scan-line absolute inset-x-1.5 top-1/2 h-px rounded-full bg-foreground/70" />
+                <span className="agent-scan-line absolute inset-x-1.5 top-1/2 h-px rounded-full bg-current opacity-70" />
               </span>
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold text-foreground">{label}</p>

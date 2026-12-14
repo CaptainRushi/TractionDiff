@@ -30,7 +30,7 @@ export function LandingIconRail() {
       <div
         id="landing-icon-tracks"
         data-running={inView && !paused}
-        className="landing-icon-rail relative grid min-h-[15rem] content-center gap-4 overflow-hidden rounded-[28px] bg-[#141414] py-8 sm:min-h-[20rem] sm:gap-5 lg:min-h-[25rem]"
+        className="landing-icon-rail relative grid min-h-[15rem] content-center gap-4 overflow-hidden rounded-[28px] bg-foreground py-8 sm:min-h-[20rem] sm:gap-5 lg:min-h-[25rem]"
         aria-hidden="true"
       >
         {rows.map((row, index) => (
@@ -46,12 +46,12 @@ export function LandingIconRail() {
         ))}
       </div>
       <div className="mt-2 flex items-center justify-between gap-2 px-1">
-        <Link href="/tools" className="inline-flex min-h-11 items-center px-1 text-sm font-semibold text-[#141414] underline-offset-4 hover:underline">Explore the tools directory</Link>
+        <Link href="/tools" className="inline-flex min-h-11 items-center px-1 text-sm font-semibold text-foreground underline-offset-4 hover:underline">Explore the tools directory</Link>
         <button
           type="button"
           onClick={() => setPaused((previous) => !previous)}
           aria-controls="landing-icon-tracks"
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-2 text-xs font-medium text-[#666] hover:text-[#141414] motion-reduce:hidden"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-2 text-xs font-medium text-muted-foreground hover:text-foreground motion-reduce:hidden"
         >
           {paused ? <Play className="size-3.5" aria-hidden="true" /> : <Pause className="size-3.5" aria-hidden="true" />}
           {paused ? 'Play motion' : 'Pause motion'}

@@ -27,10 +27,10 @@ export function CopyPillButton({
 
   const variantClasses =
     variant === 'primary'
-      ? 'h-9 px-4 bg-[#141414] text-[#FFFFFF] hover:opacity-90'
+      ? 'h-9 px-4 bg-foreground text-card hover:opacity-90'
       : variant === 'tonal'
-        ? 'h-9 px-4 bg-[#4040400F] text-[#141414] hover:bg-[#141414]/10'
-        : 'h-9 px-3.5 bg-[#FFFFFF] text-[#141414] shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)] hover:bg-[#4040400F]';
+        ? 'h-9 px-4 bg-muted text-foreground hover:bg-foreground/10'
+        : 'h-9 px-3.5 bg-card text-foreground shadow-[inset_0_0_0_1px_var(--border)] hover:bg-muted';
 
   return (
     <button

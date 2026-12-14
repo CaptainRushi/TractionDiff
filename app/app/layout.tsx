@@ -16,5 +16,5 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const userId = await getAuthUserId();
   if (!userId) redirect('/login');
 
-  return <div className="min-h-screen bg-[#FFFFFF] text-[#141414]"><MobbinNavbar isAuthenticated />{children}</div>;
+  return <div className="min-h-screen bg-background text-foreground"><MobbinNavbar isAuthenticated />{children}</div>;
 }

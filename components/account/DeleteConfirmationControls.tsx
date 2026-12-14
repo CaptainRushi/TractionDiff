@@ -31,12 +31,12 @@ export function DeleteConfirmationControls({
               Delete Project &amp; All 12 Blocks
             </button>
           </DialogTrigger>
-          <DialogContent className="rounded-[32px] bg-[#FFFFFF] p-8 shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)]">
+          <DialogContent className="rounded-[28px] border border-[#F5C6BC] bg-danger-tint p-8 shadow-[inset_0_0_0_1px_var(--border)]">
             <DialogHeader>
-              <DialogTitle className="type-h4 text-[#141414]">
+              <DialogTitle className="type-h4 text-foreground">
                 Delete {projectName ?? 'project'}?
               </DialogTitle>
-              <DialogDescription className="type-body-sm text-[#707070]">
+              <DialogDescription className="type-body-sm text-muted-foreground">
                 This permanently removes the project, all 12 generated blocks, buyer threads, and
                 scan telemetry. This action cannot be undone.
               </DialogDescription>
@@ -51,7 +51,7 @@ export function DeleteConfirmationControls({
               </button>
               <form action={deleteProject}>
                 <input type="hidden" name="projectId" value={projectId} />
-                <button type="submit" className="button-primary px-5">
+                <button type="submit" className="inline-flex min-h-11 items-center justify-center rounded-full bg-danger px-5 text-sm font-semibold text-white hover:bg-danger/90">
                   Confirm Delete Project
                 </button>
               </form>
@@ -66,12 +66,12 @@ export function DeleteConfirmationControls({
             Delete Account Permanently
           </button>
         </DialogTrigger>
-        <DialogContent className="rounded-[32px] bg-[#FFFFFF] p-8 shadow-[inset_0_0_0_1px_rgba(20,20,20,0.08)]">
+        <DialogContent className="rounded-[28px] border border-[#F5C6BC] bg-danger-tint p-8 shadow-[inset_0_0_0_1px_var(--border)]">
           <DialogHeader>
-            <DialogTitle className="type-h4 text-[#141414]">
+            <DialogTitle className="type-h4 text-foreground">
               Delete account and all stored data?
             </DialogTitle>
-            <DialogDescription className="type-body-sm text-[#707070]">
+            <DialogDescription className="type-body-sm text-muted-foreground">
               This removes your GitHub integration token, projects, and active report data, then
               signs you out immediately.
             </DialogDescription>
@@ -85,7 +85,7 @@ export function DeleteConfirmationControls({
               Cancel
             </button>
             <form action={deleteAccountData}>
-              <button type="submit" className="button-primary px-5">
+              <button type="submit" className="inline-flex min-h-11 items-center justify-center rounded-full bg-danger px-5 text-sm font-semibold text-white hover:bg-danger/90">
                 Delete Account Permanently
               </button>
             </form>
