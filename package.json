@@ -14,6 +14,9 @@
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.118",
+    "@astryxdesign/cli": "0.7.24",
+    "@astryxdesign/core": "0.7.24",
+    "@astryxdesign/theme-neutral": "0.7.24",
     "@clerk/nextjs": "^7.15.0",
     "@clerk/ui": "^1.47.5",
     "@hugeicons/core-free-icons": "^4.5.0",
@@ -22,6 +25,7 @@
     "@openrouter/ai-sdk-provider": "^3.1.0",
     "@paper-design/shaders": "^0.0.84",
     "@sentry/nextjs": "^11.24.0",
+    "@stylexjs/stylex": "^0.19.2",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
     "ai": "^7.1.3",

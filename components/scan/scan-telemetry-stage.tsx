@@ -11,7 +11,7 @@ export function ScanTelemetryStage({ animation, artifact, blocks }: {
   blocks: BlockView[];
 }) {
   const radar = animation === 'radar_sweep';
-  const complete = animation === 'block_unlock' || animation === 'complete' || animation === 'tool_orbit';
+  const complete = animation === 'block_unlock' || animation === 'complete';
   const critical = ['shield_pulse', 'competitor_diff', 'diff_morph', 'warning'].includes(animation);
   const tone = radar ? 'bg-warning-tint text-warning-text' : complete ? 'bg-success-tint text-success-text' : critical ? 'bg-danger-tint text-danger-text' : 'bg-info-tint text-info-text';
   const Icon = complete ? Layers : animation === 'competitor_diff' ? GitCompareArrows : critical ? ShieldCheck : FileCode2;

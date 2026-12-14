@@ -7,7 +7,11 @@ import { researchWithOpenRouter, synthesizeWithOpenRouter } from './openrouter';
 
 vi.mock('server-only', () => ({}));
 const chat = vi.hoisted(() => vi.fn());
-vi.mock('@/lib/ai/models', () => ({ createOpenRouterClient: () => ({ chat }), resolveOpenRouterApiKey: () => 'sk-or-test' }));
+vi.mock('@/lib/ai/models', () => ({
+  createOpenRouterClient: () => ({ chat }),
+  getFallbackModels: (id: string) => [id, 'openai/gpt-4o-mini'],
+  resolveOpenRouterApiKey: () => 'sk-or-test',
+}));
 const usage = {
   inputTokens: { total: 100, noCache: 100, cacheRead: undefined, cacheWrite: undefined },
   outputTokens: { total: 25, text: 25, reasoning: undefined },
@@ -43,4 +47,7 @@ it('repairs an invalid structured response once and tracks both provider steps',
   }));
   await expect(synthesizeWithOpenRouter({ ...call, schema: z.object({ count: z.number() }) })).resolves.toEqual({ count: 5 });
   expect(call.onStepEnd).toHaveBeenCalledTimes(2);
+  expect(chat).toHaveBeenCalledWith('test/model', expect.objectContaining({
+    extraBody: { models: ['test/model', 'openai/gpt-4o-mini'] },
+  }));
 });

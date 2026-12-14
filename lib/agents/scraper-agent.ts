@@ -28,7 +28,7 @@ export function findBuyerPain(job: AgentJob, input: {
   const summary = [input.inventory?.product_summary, input.pain].filter(Boolean).join('\n');
   const tools: AgentToolName[] = [...platforms, 'read_reddit_thread'];
   return runSpecializedAgent({
-    job, name: 'scraper_agent', model: MODELS.cheap, progress: 72, blocks: [key], schema: ScraperOutputSchema,
+    job, name: 'scraper_agent', model: MODELS.cheap, progress: 82, blocks: [key], schema: ScraperOutputSchema,
     tools, maxSteps: LIMITS.MAX_AGENT_STEPS_RESEARCH, toolOptions: { searchBudget: input.searchBudget },
     researchTask: 'Search each public source for high-intent complaints or requests from the last seven days. If you find fewer than eight strong buyer signals, use the last step to broaden or pivot the query. Otherwise read the strongest Reddit thread and top comments when available. Keep verified URLs and exact buyer wording.\n' +
       untrusted('buyer problems and rival names', JSON.stringify({ summary, keywords: input.inventory?.radar_keywords, rivals: input.rivals })),

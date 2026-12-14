@@ -2,26 +2,51 @@
 
 import { useEffect, useState } from 'react';
 import { ExternalLink, Radio, RefreshCw } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { SourceChip } from '@/components/shared/source-chip';
 import type { RadarCard } from '@/lib/entitlements/redact';
 import { CopyButton } from './copy-button';
 import { queueRadarRefresh, setSignalStatus } from '../actions';
 
-export function RadarFeed({ cards, projectId, paid, sample, refresh }: { cards: RadarCard[]; projectId: string; paid: boolean; sample: boolean; refresh: () => Promise<unknown> }) {
+export function RadarFeed({
+  cards,
+  projectId,
+  paid,
+  sample,
+  refresh,
+}: {
+  cards: RadarCard[];
+  projectId: string;
+  paid: boolean;
+  sample: boolean;
+  refresh: () => Promise<unknown>;
+}) {
   const [platform, setPlatform] = useState('all');
   const [status, setStatus] = useState('all');
   const [threshold, setThreshold] = useState(60);
   const [notice, setNotice] = useState('');
   const [polling, setPolling] = useState(false);
-  const filtered = cards.filter((card) => (platform === 'all' || card.platform === platform) && (status === 'all' || card.status === status) && card.score >= threshold);
+
+  const filtered = cards.filter(
+    (card) =>
+      (platform === 'all' || card.platform === platform) &&
+      (status === 'all' || card.status === status) &&
+      card.score >= threshold,
+  );
+
   useEffect(() => {
     if (!polling) return;
     let checks = 0;
     const timer = setInterval(() => {
-      void refresh(); checks++;
-      if (checks >= 30) { setPolling(false); setNotice('Search window finished. Saved threads are shown below; refresh the report if the worker is still running.'); }
+      void refresh();
+      checks++;
+      if (checks >= 30) {
+        setPolling(false);
+        setNotice(
+          'Search window finished. Saved threads are shown below; refresh the report if the worker is still running.',
+        );
+      }
     }, 2_000);
     return () => clearInterval(timer);
   }, [polling, refresh]);

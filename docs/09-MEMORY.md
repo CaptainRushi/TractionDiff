@@ -306,6 +306,18 @@ Completed: Replaced direct Anthropic provider with OpenRouter (`@openrouter/ai-s
 - Reworked the shared navigation, dashboard, intake, report, pricing, tools directory, account, and auth layouts. Consolidated report purchase actions and placed intake navigation next to its submit action. Existing SSE events drive the live progress bar, agent cards, and tool transitions.
 - Checked the landing page, sample report filters and inspector, free report locks, scanning preview, pricing, and directory search in a browser. Mobile checks covered widths of 320 and 390 pixels. Signed-in screens and a hosted scan still require the local Clerk and Supabase worker configuration.
 
+### Session 2026-12-14 (security & reliability audit fixes on `7846e0a`)
+
+- Audited live Supabase (`bdxxscffephgkvvnocoh`, 1,230 tools in `tools_catalog`, Clerk auth `request_user_id()`, `block_regeneration_requests`, `BANNED_TERMS`), OpenRouter, scanners, and built HTTP endpoints.
+- Shipped 7 P1–P3 fixes:
+  1. Added `supabase/migrations/0014_revoke_tools_embedding_access.sql` revoking `anon`/`authenticated` `SELECT (embedding)` and write privileges on `tools_catalog`.
+  2. Removed `Promise.all` parallel agent waves in `lib/inngest/functions/full-platform-scan.ts` so all 6 specialized AI agents execute strictly sequentially with monotonic SSE progress (`30 -> 48 -> 60 -> 72 -> 82 -> 91 -> 100`), plus `lib/inngest/functions/full-platform-scan.test.ts`.
+  3. Wired `getRadarTeasers` into `lib/blocks/read.ts` and `teasers` + `hiddenCount` into `ReportSnapshotSchema` (`lib/blocks/view.ts`) for free reports, with unit tests in `lib/blocks/blocks.test.ts`.
+  4. Guarded `createAdminClient()` in `lib/scanners/github.ts` via `isAdminConfigured()` so public repositories scan without `SUPABASE_SERVICE_ROLE_KEY`, with test `lib/scanners/github.test.ts`.
+  5. Passed `extraBody: { models: getFallbackModels(id) }` in `lib/clients/openrouter.ts` and asserted it in `lib/clients/openrouter.test.ts`.
+  6. Exported `isAdminConfigured()` from `lib/supabase/admin.ts` to eliminate `SUPABASE_SERVICE_ROLE_KEY` references from `app/app/p/[projectId]/page.tsx`, and prepended `SYSTEM_PREAMBLE` in `lib/inngest/functions/intake-follow-up.ts`.
+  7. Added DNS-pinned `probeUrlExists` (`lib/clients/website-probe.ts`) and markdown link + `/terms`/`/privacy` probing in `lib/scanners/website.ts` (`lib/scanners/website.test.ts`), and refreshed `docs/20-VERIFICATION-REPORT.md`.
+- Pending human setup: apply `0014_revoke_tools_embedding_access.sql` to live Supabase and provision missing Clerk, service-role, Inngest, Payment, and Resend keys in `.env.local` for live E2E verification.
 
 ### Session 2026-12-14 (warm ivory tactile platform theme)
 
@@ -321,3 +333,11 @@ Completed: Replaced direct Anthropic provider with OpenRouter (`@openrouter/ai-s
 - This checkout has no `.env.local`. `npm run check:env` confirms missing Clerk, Supabase, Inngest, payment, and email configuration. A signed-in scan, a real Supabase write under owner RLS, authenticated dashboard/account review, and provider checkout remain unverified. Public-source smoke tests and labeled fixture reviews do not replace these checks.
 
 Next: configure this checkout's runtime environment, then run a signed-in URL scan and verify the saved report through the owner's RLS-scoped client.
+
+### Session 2026-12-14 (merge origin/main into the ivory theme + XHawk review fixes)
+
+- Resolved the 13-file merge of `origin/main` (security audit + scanning-section redesign) into `codex/tactile-ivory-theme`: kept the ivory presentation for landing, nav, account, radar, paywall and block content, kept main's newer `StrategyBlock`/`GrowthRetentionBlock`/`AiPlaybookBlock` renderers and its report workspace, and kept `isAdminConfigured()` as the single admin check. Removed duplicate imports and the dead `CompetitorMatrixBlock` left by the resolution.
+- Fixed the XHawk review findings: the mobile workspace subnav now sits in normal flow instead of overlapping page content; the 11px evidence path uses `text-muted-foreground` for readable contrast; `tool_orbit` no longer renders as scan completion; the Block 12 renderer now shows each competitor weakness, complaint evidence and source; the report status badge keeps amber/blue tones for failed/in-progress scans; and the advertised `C` shortcut listens at the document level (ignoring editable fields, dialogs and modifier keys) instead of only on the focused button.
+- Verified `npm run typecheck`, `npm run lint` (0 errors), `npm test` (161 passed, 1 skipped gated live test) and `npm run build`.
+
+Next: push the merge and let the PR re-review; signed-in E2E still needs the missing `.env.local` configuration.

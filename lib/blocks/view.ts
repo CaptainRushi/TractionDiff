@@ -13,11 +13,23 @@ export const RadarCardSchema = z.object({
   snippet: z.string().nullable(), matchedPain: z.string().nullable(), externalUrl: z.string().nullable(),
   publicReply: z.string().nullable(), dm: z.string().nullable(),
 });
+export const RadarTeaserSchema = z.object({
+  id: z.string(),
+  platform: z.string(),
+  community_name: z.string().nullable(),
+  signal_type: z.string(),
+  pain_intent_score: z.number(),
+  locked: z.literal(true),
+});
 export const ReportSnapshotSchema = z.object({
   project: z.object({ id: z.string(), name: z.string(), live_url: z.string().nullable(), github_repo: z.string().nullable(),
     scan_status: z.enum(['pending', 'scanning', 'ready', 'failed']), scan_error: z.string().nullable(),
     scan_warnings: z.array(z.string()), scan_completed_at: z.string().nullable(),
   }),
-  paid: z.boolean(), blocks: z.array(BlockViewSchema), radar: z.array(RadarCardSchema),
+  paid: z.boolean(),
+  blocks: z.array(BlockViewSchema),
+  radar: z.array(RadarCardSchema),
+  teasers: z.array(RadarTeaserSchema).default([]),
+  hiddenCount: z.number().int().nonnegative().default(0),
 });
 export type ReportSnapshot = z.infer<typeof ReportSnapshotSchema>;

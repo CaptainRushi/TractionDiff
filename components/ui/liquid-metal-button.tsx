@@ -82,7 +82,9 @@ export function LiquidMetalButton({
           u_imageAspectRatio: 1,
         },
         undefined,
-        0.6,
+        0,
+        1,
+        1,
       );
     } catch (error) {
       console.error('Failed to mount LiquidMetalButton shader:', error);
@@ -106,14 +108,14 @@ export function LiquidMetalButton({
     hoveredRef.current = false;
     setIsHovered(false);
     setIsPressed(false);
-    shaderMount.current?.setSpeed(0.6);
+    shaderMount.current?.setSpeed(0);
   };
 
   const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
     if (shaderMount.current) {
       shaderMount.current.setSpeed(2.4);
       const speedTimer = setTimeout(() => {
-        shaderMount.current?.setSpeed(hoveredRef.current ? 1 : 0.6);
+        shaderMount.current?.setSpeed(hoveredRef.current ? 1 : 0);
       }, 300);
       timersRef.current.push(speedTimer);
     }

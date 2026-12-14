@@ -22,8 +22,8 @@ export function MobbinNavbar({ isAuthenticated = false }: { isAuthenticated?: bo
   const workspace = pathname === '/app' || pathname.startsWith('/app/');
   const links = workspace ? WORKSPACE_LINKS : PUBLIC_LINKS;
   return (
-    <header className="sticky top-0 z-40 h-16 border-b border-border bg-background/90 px-4 backdrop-blur-md sm:px-6">
-      <div className="mx-auto flex h-full max-w-[1280px] items-center justify-between gap-3">
+    <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-3 px-4 sm:px-6">
         <Link href="/" aria-label="TractionDiff home" className="shrink-0"><Logo /></Link>
         <nav aria-label="Primary navigation" className="hidden items-center gap-7 md:flex">
           {links.map((item) => <Link key={item.label} href={item.href} aria-current={pathname === item.href ? 'page' : undefined} className="rounded-full py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:text-foreground">{item.label}</Link>)}
@@ -33,7 +33,7 @@ export function MobbinNavbar({ isAuthenticated = false }: { isAuthenticated?: bo
           <Link href={isAuthenticated && !workspace ? '/app' : '/app/new'} className="inline-flex min-h-10 items-center justify-center rounded-full bg-primary px-4 text-[13px] font-semibold text-primary-foreground transition hover:bg-primary/90 active:scale-[0.98]">{isAuthenticated ? workspace ? 'New scan' : 'Dashboard' : 'Scan free'}</Link>
         </div>
       </div>
-      {workspace && <nav aria-label="Mobile workspace navigation" className="absolute inset-x-0 top-16 flex justify-center gap-6 border-b border-border bg-background/95 py-2 text-xs text-muted-foreground md:hidden">{WORKSPACE_LINKS.map((item) => <Link key={item.href} href={item.href} className="py-1">{item.label}</Link>)}</nav>}
+      {workspace && <nav aria-label="Mobile workspace navigation" className="flex justify-center gap-6 border-t border-border py-2 text-xs text-muted-foreground md:hidden">{WORKSPACE_LINKS.map((item) => <Link key={item.href} href={item.href} className="py-1">{item.label}</Link>)}</nav>}
     </header>
   );
 }

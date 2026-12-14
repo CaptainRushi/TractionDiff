@@ -5,7 +5,7 @@ import { readReport } from '@/lib/blocks/read';
 import { buildCheckoutUrl } from '@/lib/clients/payments';
 import { buildTwelveBlocksFromV01 } from '@/lib/design/v2-adapter';
 import { hasValidationPass, isPaymentBypassed } from '@/lib/entitlements/check';
-import { isAdminClientConfigured, readUnlockedLegacyRows } from '@/lib/supabase/admin';
+import { isAdminConfigured, readUnlockedLegacyRows } from '@/lib/supabase/admin';
 import { redactCopy, redactGuardrails, redactRadar } from '@/lib/entitlements/redact';
 import { radarWindowStart } from '@/lib/radar/recency';
 import { getAuthUser } from '@/lib/auth/session';
@@ -50,9 +50,11 @@ export default async function ProjectPage({
         ? null
         : buildCheckoutUrl({ userId: user.id, projectId, email: user.email ?? '' });
       return (
-        <main id="main-content" className="mx-auto max-w-[1280px] px-4 py-6 sm:px-8 sm:py-9">
-          <ReportWorkspace initial={report} checkoutUrl={checkoutUrl} />
-        </main>
+        <div className="glass-platform-bg min-h-screen">
+          <main id="main-content" className="mx-auto max-w-[1440px] px-4 py-6 sm:px-8 sm:py-9">
+            <ReportWorkspace initial={report} checkoutUrl={checkoutUrl} />
+          </main>
+        </div>
       );
     }
   }
@@ -75,7 +77,7 @@ export default async function ProjectPage({
   }
 
   const paid = await hasValidationPass(supabase, projectId);
-  const useBypass = paid && isPaymentBypassed() && isAdminClientConfigured();
+  const useBypass = paid && isPaymentBypassed() && isAdminConfigured();
 
   const [{ data: features }, unlockedLegacy] = await Promise.all([
     supabase

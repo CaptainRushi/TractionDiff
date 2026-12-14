@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { hasValidationPass, isPaymentBypassed } from './check';
+import { hasValidationPass, isPaymentBypassed, isUnlimitedAccount } from './check';
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -25,5 +25,15 @@ describe('payment gate bypass', () => {
 
     vi.stubEnv('DISABLE_PAYMENT_GATE', 'true');
     expect(isPaymentBypassed()).toBe(true);
+  });
+
+  it('checks unlimited account allowlist safely via RPC', async () => {
+    const rpc = vi.fn().mockResolvedValue({ data: true, error: null });
+    expect(await isUnlimitedAccount({ rpc } as never, 'user_123')).toBe(true);
+    expect(rpc).toHaveBeenCalledWith('is_unlimited_account', { p_user_id: 'user_123' });
+
+    expect(await isUnlimitedAccount({ rpc } as never, '')).toBe(false);
+    const errRpc = vi.fn().mockResolvedValue({ data: null, error: { message: 'boom' } });
+    expect(await isUnlimitedAccount({ rpc: errRpc } as never, 'user_123')).toBe(false);
   });
 });

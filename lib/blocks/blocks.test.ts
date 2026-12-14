@@ -1,9 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BLOCK_SCHEMAS, Block02Audit100Schema } from '@/lib/ai/schemas';
 import { BLOCKS, PILLAR_WEIGHTS } from './catalog';
 import { buildBlockPrompt } from './prompts';
 import { validateBlock } from './validate';
-import { redactBlocks } from './read';
+import { redactBlocks, readReport } from './read';
 import { SAMPLE_PAYLOADS, sampleReport } from './sample';
 import type { Json } from '@/lib/supabase/types';
 import { rankTools } from '@/lib/tools/catalog-engine';
@@ -64,4 +64,80 @@ describe('modular report boundary', () => {
     expect(rankTools([tool], ['next.js'], [])).toEqual([]);
     expect(rankTools([tool], ['next.js'], ['analytics'])[0].fixes).toEqual(['analytics']);
   });
+
+  it('returns 1 unlocked lead, metadata-only teasers (#2-#3), and hiddenCount for free users vs full radar when paid', async () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    vi.stubEnv('DISABLE_PAYMENT_GATE', 'false');
+    const nowIso = new Date().toISOString();
+    const signalRows = [
+      { id: 'sig-1', project_id: 'p1', platform: 'reddit', external_url: 'https://reddit.com/r/saas/1', author_handle: 'u1', post_title: 'Need tool 1', post_snippet: 'Unlocked snippet', pain_intent_score: 90, matched_pain: 'pain 1', drafted_public_reply: 'Reply 1', drafted_dm: 'DM 1', status: 'new', published_at: nowIso, created_at: nowIso, community_name: 'saas', signal_type: 'pain_point', requested_feature: null, community_rule_warning: null },
+      { id: 'sig-2', project_id: 'p1', platform: 'x', external_url: 'https://x.com/u/2', author_handle: 'u2', post_title: 'Need tool 2', post_snippet: 'SECRET_SNIPPET_2', pain_intent_score: 82, matched_pain: 'pain 2', drafted_public_reply: 'SECRET_REPLY_2', drafted_dm: 'SECRET_DM_2', status: 'new', published_at: nowIso, created_at: nowIso, community_name: null, signal_type: 'tool_search', requested_feature: null, community_rule_warning: null },
+      { id: 'sig-3', project_id: 'p1', platform: 'hn', external_url: 'https://news.ycombinator.com/item?id=3', author_handle: 'u3', post_title: 'Need tool 3', post_snippet: 'SECRET_SNIPPET_3', pain_intent_score: 75, matched_pain: 'pain 3', drafted_public_reply: 'SECRET_REPLY_3', drafted_dm: 'SECRET_DM_3', status: 'new', published_at: nowIso, created_at: nowIso, community_name: null, signal_type: 'competitor_churn', requested_feature: null, community_rule_warning: null },
+    ];
+    const makeDb = (isPaid: boolean) => ({
+      rpc: async (fn: string) => {
+        if (fn === 'has_project_pass') return { data: isPaid, error: null };
+        if (fn === 'free_radar_teasers') {
+          return {
+            data: [
+              { id: 'sig-2', platform: 'x', community_name: null, signal_type: 'tool_search', pain_intent_score: 82, hidden_count: 2 },
+              { id: 'sig-3', platform: 'hn', community_name: null, signal_type: 'competitor_churn', pain_intent_score: 75, hidden_count: 2 },
+            ],
+            error: null,
+          };
+        }
+        return { data: null, error: null };
+      },
+      from: (table: string) => {
+        if (table === 'projects') {
+          return {
+            select: () => ({
+              eq: () => ({
+                maybeSingle: async () => ({
+                  data: { id: 'p1', name: 'Demo', live_url: 'https://example.com', github_repo: null, scan_status: 'ready', scan_error: null, scan_warnings: [], scan_completed_at: nowIso },
+                  error: null,
+                }),
+              }),
+            }),
+          };
+        }
+        if (table === 'radar_signals') {
+          return {
+            select: () => ({
+              eq: () => ({
+                order: () => ({
+                  limit: async () => ({ data: isPaid ? signalRows : signalRows.slice(0, 1), error: null }),
+                }),
+              }),
+            }),
+          };
+        }
+        return {
+          select: () => ({
+            eq: async () => ({ data: [], error: null }),
+          }),
+        };
+      },
+    }) as never;
+
+    const freeSnapshot = await readReport(makeDb(false), 'p1');
+    expect(freeSnapshot?.paid).toBe(false);
+    expect(freeSnapshot?.radar).toHaveLength(1);
+    expect(freeSnapshot?.teasers).toEqual([
+      { id: 'sig-2', platform: 'x', community_name: null, signal_type: 'tool_search', pain_intent_score: 82, locked: true },
+      { id: 'sig-3', platform: 'hn', community_name: null, signal_type: 'competitor_churn', pain_intent_score: 75, locked: true },
+    ]);
+    expect(freeSnapshot?.hiddenCount).toBe(2);
+    expect(JSON.stringify(freeSnapshot?.teasers)).not.toMatch(/SECRET_SNIPPET|SECRET_REPLY|SECRET_DM/);
+
+    const paidSnapshot = await readReport(makeDb(true), 'p1');
+    expect(paidSnapshot?.paid).toBe(true);
+    expect(paidSnapshot?.radar).toHaveLength(3);
+    expect(paidSnapshot?.teasers).toEqual([]);
+    expect(paidSnapshot?.hiddenCount).toBe(0);
+  });
+});
+
+afterEach(() => {
+  vi.unstubAllEnvs();
 });

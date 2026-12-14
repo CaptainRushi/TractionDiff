@@ -6,8 +6,11 @@ import { isClerkConfigured } from '@/lib/auth/session';
 import type { Database } from './types';
 import type { PaymentEvent } from '@/lib/clients/payments';
 
-export function isAdminClientConfigured(): boolean {
-  return Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY);
+export function isAdminConfigured(): boolean {
+  return Boolean(
+    process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() &&
+      process.env.SUPABASE_SERVICE_ROLE_KEY?.trim(),
+  );
 }
 
 export function createAdminClient() {

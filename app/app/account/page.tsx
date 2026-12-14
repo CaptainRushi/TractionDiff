@@ -19,7 +19,7 @@ export default async function AccountPage({
   const { delete: deleteStatus } = await searchParams;
   const supabase = await createClient();
 
-  const [{ data: integration }, { data: project }, { data: entitlements }] = await Promise.all([
+  const [{ data: integration }, { data: project }, { data: entitlements }, { data: unlimited }] = await Promise.all([
     supabase
       .from('user_integrations')
       .select('github_login, needs_reauth')
@@ -34,6 +34,10 @@ export default async function AccountPage({
       .from('entitlements')
       .select('id, project_id, tier, granted_at, expires_at')
       .order('granted_at', { ascending: false }),
+    supabase
+      .from('unlimited_accounts')
+      .select('plan_tier, granted_at, note')
+      .maybeSingle(),
   ]);
 
   const githubHandle = integration?.github_login ?? user.githubLogin ?? null;
@@ -89,13 +93,29 @@ export default async function AccountPage({
             </Link>
           </div>
 
-          {!entitlements?.length ? (
+          {unlimited ? (
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-[20px] border border-emerald-500/25 bg-emerald-500/10 p-4">
+              <div>
+                <p className="type-label-sm text-foreground">
+                  {unlimited.plan_tier === 'radar_pro' ? 'Radar Pro' : 'Validation Pass'} · Unlimited Testing Plan
+                </p>
+                <p className="type-caption text-muted-foreground">
+                  {unlimited.note ?? 'No daily scan, regeneration, project count, or radar cooldown limits.'}
+                </p>
+              </div>
+              <span className="rounded-full bg-foreground px-3 py-1 type-caption font-semibold text-card">
+                unlimited
+              </span>
+            </div>
+          ) : null}
+
+          {!entitlements?.length && !unlimited ? (
             <div className="rounded-[24px] bg-muted p-5">
               <p className="type-body-sm text-muted-foreground">
                 No $29 Validation Pass purchases recorded yet.
               </p>
             </div>
-          ) : (
+          ) : entitlements?.length ? (
             <ul className="divide-y divide-foreground/[0.06]">
               {entitlements.map((item) => (
                 <li
@@ -104,7 +124,7 @@ export default async function AccountPage({
                 >
                   <div>
                     <p className="type-label-sm text-foreground">
-                      $29 Validation Pass ({item.tier})
+                      {item.tier === 'radar_pro' ? 'Radar Pro Plan (radar_pro)' : `$29 Validation Pass (${item.tier})`}
                     </p>
                     <p className="type-caption text-muted-foreground">
                       Granted {new Date(item.granted_at).toLocaleDateString()} · Project{' '}
@@ -117,7 +137,7 @@ export default async function AccountPage({
                 </li>
               ))}
             </ul>
-          )}
+          ) : null}
         </section>
 
         {/* 3. Data Privacy & Deletion Card */}

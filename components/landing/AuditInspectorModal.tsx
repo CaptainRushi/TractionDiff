@@ -289,7 +289,7 @@ export function AuditInspectorModal({
                             </span>
                           </div>
                           <p className="text-[13px] text-muted-foreground">{feat.outcome}</p>
-                          <p className="text-[11px] font-mono text-ink-muted">
+                          <p className="text-[11px] font-mono text-muted-foreground">
                             source: {feat.sourceRef}
                           </p>
                         </div>
