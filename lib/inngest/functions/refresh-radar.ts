@@ -71,13 +71,24 @@ export const refreshRadar = inngest.createFunction(
       if (input.initial) {
         if (data.scan_request_id !== (input.scanRequestId ?? null) || data.scan_status !== 'scanning') return null;
       } else {
-        const [passes, recent] = await Promise.all([
-          admin.from('entitlements').select('expires_at').eq('project_id', projectId).eq('user_id', input.userId).in('tier', ['validation_pass', 'radar_pro']),
+        const [unlimitedRow, passes, recent] = await Promise.all([
+          admin.from('unlimited_accounts').select('plan_tier').eq('user_id', input.userId).maybeSingle(),
+          admin
+            .from('entitlements')
+            .select('expires_at')
+            .eq('user_id', input.userId)
+            .or(`project_id.eq.${projectId},and(project_id.is.null,tier.eq.radar_pro)`)
+            .in('tier', ['validation_pass', 'radar_pro']),
           admin.from('scan_events').select('id').eq('project_id', projectId).eq('step', 'radar.start')
             .gte('created_at', new Date(Date.now() - LIMITS.RADAR_REFRESH_HOURS * 3_600_000).toISOString()).limit(1),
         ]);
-        if (passes.error || recent.error) throw passes.error ?? recent.error;
-        if (recent.data?.length || !passes.data?.some((pass) => !pass.expires_at || new Date(pass.expires_at).getTime() > Date.now())) return null;
+        if (unlimitedRow.error || passes.error || recent.error) {
+          throw unlimitedRow.error ?? passes.error ?? recent.error;
+        }
+        const isUnlimited = Boolean(unlimitedRow.data);
+        if (!isUnlimited) {
+          if (recent.data?.length || !passes.data?.some((pass) => !pass.expires_at || new Date(pass.expires_at).getTime() > Date.now())) return null;
+        }
       }
       const { data: features } = await admin
         .from('project_features')
