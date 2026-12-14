@@ -28,6 +28,7 @@ export function HairlineScanbedCanvas({
     let cancelled = false;
     let disposeFigure: (() => void) | null = null;
     let stopTour: (() => void) | null = null;
+    let observer: IntersectionObserver | null = null;
 
     void loadHairlineKernel()
       .then((HL) => {
@@ -54,9 +55,22 @@ export function HairlineScanbedCanvas({
         disposeFigure = handle.destroy;
         readoutCallbackRef.current?.('rest');
 
-        if (autoPlay) {
-          const tourHandle = HL.tour(stage, SCANBED_TOUR);
-          stopTour = tourHandle.stop;
+        if (autoPlay && typeof IntersectionObserver !== 'undefined') {
+          observer = new IntersectionObserver(
+            (entries) => {
+              const visible = entries.some((entry) => entry.isIntersecting);
+              if (visible && !stopTour && !cancelled) {
+                stopTour = HL.tour(stage, SCANBED_TOUR).stop;
+              } else if (!visible && stopTour) {
+                stopTour();
+                stopTour = null;
+              }
+            },
+            { threshold: 0.05 },
+          );
+          observer.observe(stage);
+        } else if (autoPlay) {
+          stopTour = HL.tour(stage, SCANBED_TOUR).stop;
         }
       })
       .catch(() => {
@@ -65,6 +79,7 @@ export function HairlineScanbedCanvas({
 
     return () => {
       cancelled = true;
+      observer?.disconnect();
       stopTour?.();
       disposeFigure?.();
     };
@@ -96,7 +111,7 @@ export function HairlineScanbedCanvas({
               '--hairline-stroke': '1.15',
             } as React.CSSProperties)
       }
-      className="mx-auto w-full max-w-[360px]"
+      className="mx-auto aspect-[5/4] w-full max-w-[360px] overflow-hidden [contain:strict]"
     />
   );
 }

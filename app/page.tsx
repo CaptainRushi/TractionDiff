@@ -24,6 +24,7 @@ export default function Home() {
           colors={['#FFFFFF', '#93C5FD', '#CBD5E1']}
           backgroundColor="#94a3b8"
           speed={0.3}
+          dpr={1}
           streakCount={2}
           streakWidth={0.8}
           twinkle={0.3}

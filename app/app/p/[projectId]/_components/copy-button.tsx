@@ -28,8 +28,8 @@ export function CopyButton({
         size="sm"
         className={
           copied
-            ? 'h-9 rounded-full border border-emerald-200 bg-emerald-50/90 px-3.5 text-emerald-800 shadow-xs transition-all duration-200'
-            : 'glass-pill h-9 rounded-full px-3.5 text-slate-800 transition-all duration-200 hover:bg-white active:scale-[0.97] motion-reduce:transform-none motion-reduce:transition-none'
+            ? 'h-9 rounded-full border border-emerald-200 bg-emerald-50/90 px-3.5 text-emerald-800 shadow-xs transition-colors duration-150'
+            : 'glass-pill h-9 rounded-full px-3.5 text-slate-800 transition-[background-color,transform] duration-150 hover:bg-white active:scale-[0.97] motion-reduce:transform-none motion-reduce:transition-none'
         }
         onClick={async () => {
           try {
