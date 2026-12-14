@@ -1,0 +1,150 @@
+{
+  "results": [
+    {
+      "name": "landing",
+      "width": 1440,
+      "status": 200,
+      "overflow": false,
+      "axe": []
+    },
+    {
+      "name": "pricing",
+      "width": 1440,
+      "status": 200,
+      "overflow": false,
+      "axe": []
+    },
+    {
+      "name": "login",
+      "width": 1440,
+      "status": 200,
+      "overflow": false,
+      "axe": []
+    },
+    {
+      "name": "report",
+      "width": 1440,
+      "status": 200,
+      "overflow": false,
+      "axe": []
+    },
+    {
+      "name": "new",
+      "width": 1440,
+      "status": 200,
+      "overflow": false,
+      "axe": []
+    },
+    {
+      "name": "locked",
+      "width": 1440,
+      "status": 200,
+      "overflow": false,
+      "axe": []
+    },
+    {
+      "name": "radar",
+      "width": 1440,
+      "status": 200,
+      "overflow": false,
+      "axe": []
+    },
+    {
+      "name": "features",
+      "width": 1440,
+      "status": 200,
+      "overflow": false,
+      "axe": []
+    },
+    {
+      "name": "channels",
+      "width": 1440,
+      "status": 200,
+      "overflow": false,
+      "axe": []
+    },
+    {
+      "name": "failed",
+      "width": 1440,
+      "status": 200,
+      "overflow": false,
+      "axe": []
+    },
+    {
+      "name": "landing",
+      "width": 360,
+      "status": 200,
+      "overflow": false,
+      "axe": []
+    },
+    {
+      "name": "pricing",
+      "width": 360,
+      "status": 200,
+      "overflow": false,
+      "axe": []
+    },
+    {
+      "name": "login",
+      "width": 360,
+      "status": 200,
+      "overflow": false,
+      "axe": []
+    },
+    {
+      "name": "report",
+      "width": 360,
+      "status": 200,
+      "overflow": false,
+      "axe": []
+    },
+    {
+      "name": "new",
+      "width": 360,
+      "status": 200,
+      "overflow": false,
+      "axe": []
+    },
+    {
+      "name": "locked",
+      "width": 360,
+      "status": 200,
+      "overflow": false,
+      "axe": []
+    },
+    {
+      "name": "radar",
+      "width": 360,
+      "status": 200,
+      "overflow": false,
+      "axe": []
+    },
+    {
+      "name": "features",
+      "width": 360,
+      "status": 200,
+      "overflow": false,
+      "axe": []
+    },
+    {
+      "name": "channels",
+      "width": 360,
+      "status": 200,
+      "overflow": false,
+      "axe": []
+    },
+    {
+      "name": "failed",
+      "width": 360,
+      "status": 200,
+      "overflow": false,
+      "axe": []
+    }
+  ],
+  "errors": [],
+  "interactions": {
+    "clipboard": "Find out why trials don’t convert—before next month’s churn report.",
+    "faqOpened": true,
+    "themePersisted": true
+  }
+}

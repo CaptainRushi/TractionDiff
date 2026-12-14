@@ -1,0 +1,52 @@
+const { chromium } = require('playwright');
+const fs = require('node:fs');
+const path = require('node:path');
+
+(async () => {
+  const browser = await chromium.launch({ channel: 'chrome', headless: true });
+  const context = await browser.newContext({ permissions: ['clipboard-read', 'clipboard-write'], reducedMotion: 'reduce' });
+  const page = await context.newPage();
+  const results = [];
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  const cases = [['landing', '/'], ['pricing', '/pricing'], ['login', '/login'], ['report', '/design-check'], ['new', '/design-check?view=new'], ['locked', '/design-check?view=locked'], ['radar', '/design-check?view=radar'], ['features', '/design-check?view=features'], ['channels', '/design-check?view=channels'], ['failed', '/design-check?view=failed']];
+  for (const width of [1440, 360]) {
+    await page.setViewportSize({ width, height: 1000 });
+    for (const [name, url] of cases) {
+      const response = await page.goto(`http://127.0.0.1:3000${url}`, { waitUntil: 'networkidle' });
+      await page.evaluate(() => document.fonts.ready);
+      await page.screenshot({ path: `.impeccable/review/${name}-${width}.png`, fullPage: true });
+      await page.addScriptTag({ path: require.resolve('axe-core') });
+      const axe = await page.evaluate(async () => {
+        const result = await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag22aa'] } });
+        return result.violations.map(item => ({ id: item.id, impact: item.impact, nodes: item.nodes.map(node => ({ target: node.target, summary: node.failureSummary })) }));
+      });
+      results.push({ name, width, status: response.status(), overflow: await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), axe });
+    }
+  }
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto('http://127.0.0.1:3000', { waitUntil: 'networkidle' });
+  for (const tab of ['Product', 'Channels', 'Buyer Radar', 'Copy']) {
+    await page.getByRole('tab', { name: tab, exact: true }).click();
+    if (await page.getByRole('tab', { name: tab, exact: true }).getAttribute('aria-selected') !== 'true') throw new Error(`Tab failed: ${tab}`);
+  }
+  await page.getByRole('button', { name: 'Copy hero', exact: true }).click();
+  const clipboard = await page.evaluate(() => navigator.clipboard.readText());
+  await page.getByText('Does TractionDiff write to my repo?', { exact: true }).click();
+  const faq = await page.locator('details[open]').count();
+  await page.getByRole('button', { name: 'Toggle light and dark theme' }).click();
+  await page.screenshot({ path: '.impeccable/review/light-1440.png', fullPage: true });
+  await page.reload({ waitUntil: 'networkidle' });
+  const themePersisted = await page.evaluate(() => !document.documentElement.classList.contains('dark'));
+  await page.getByRole('button', { name: 'Toggle light and dark theme' }).click();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Home');
+  await page.evaluate(() => { document.activeElement?.blur(); window.scrollTo(0, 0); });
+  await page.screenshot({ path: '.impeccable/review/desktop.png', fullPage: true });
+  await page.setViewportSize({ width: 360, height: 1000 });
+  await page.screenshot({ path: '.impeccable/review/mobile.png', fullPage: true });
+  const report = { results, errors, interactions: { clipboard, faqOpened: faq === 1, themePersisted } };
+  fs.writeFileSync(path.join('.impeccable/review', 'checks.json'), JSON.stringify(report, null, 2));
+  console.log(JSON.stringify(report));
+  await browser.close();
+})().catch(error => { console.error(error); process.exitCode = 1; });

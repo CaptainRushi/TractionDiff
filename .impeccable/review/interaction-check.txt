@@ -1,0 +1,47 @@
+const { chromium } = require('playwright');
+const fs = require('node:fs');
+(async () => {
+  const browser = await chromium.launch({ channel: 'chrome', headless: true });
+  const context = await browser.newContext({ viewport: { width: 360, height: 640 }, reducedMotion: 'reduce' });
+  const page = await context.newPage();
+  await page.goto('http://127.0.0.1:3000', { waitUntil: 'networkidle' });
+  await page.keyboard.press('Tab');
+  const skipLinkFocused = await page.evaluate(() => document.activeElement?.textContent === 'Skip to content');
+  const ctaAndTrustVisible = await page.getByText('Read-only scan. Nothing is posted.', { exact: false }).first().evaluate(el => el.getBoundingClientRect().bottom <= innerHeight);
+  const font = await page.locator('body').evaluate(el => getComputedStyle(el).fontFamily);
+  await page.getByRole('tab', { name: 'Product', exact: true }).focus();
+  await page.keyboard.press('ArrowRight');
+  const keyboardTabsWork = await page.getByRole('tab', { name: 'Copy', exact: true }).getAttribute('aria-selected') === 'true';
+  await page.getByRole('tab', { name: 'Buyer Radar', exact: true }).focus();
+  await page.keyboard.press('Enter');
+  const scroll = await page.getByRole('tablist').evaluate(el => ({ scrollLeft: el.scrollLeft, clientWidth: el.clientWidth, scrollWidth: el.scrollWidth }));
+  const tabTargets = await page.getByRole('tab').evaluateAll(els => els.map(el => ({ name: el.textContent, height: el.getBoundingClientRect().height })));
+  await page.goto('http://127.0.0.1:3000/design-check?view=channels', { waitUntil: 'networkidle' });
+  const stack = page.getByRole('region', { name: 'Recommended tool stack' });
+  await stack.focus();
+  await page.keyboard.press('ArrowRight');
+  const keyboardScrollFocusable = await stack.evaluate(el => document.activeElement === el && el.tabIndex === 0);
+  const lightAxe = [];
+  await page.goto('http://127.0.0.1:3000', { waitUntil: 'networkidle' });
+  await page.getByRole('button', { name: 'Toggle light and dark theme' }).click();
+  for (const width of [360, 1440]) {
+    await page.setViewportSize({ width, height: 1000 });
+    for (const url of ['/', '/pricing', '/login']) {
+      await page.goto(`http://127.0.0.1:3000${url}`, { waitUntil: 'networkidle' });
+      await page.addScriptTag({ path: require.resolve('axe-core') });
+      const violations = await page.evaluate(async () => (await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag22aa'] } })).violations.map(x => ({ id: x.id, nodes: x.nodes.map(n => n.target) })));
+      lightAxe.push({ url, width, violations });
+    }
+  }
+  await page.goto('http://127.0.0.1:3000/pricing', { waitUntil: 'networkidle' });
+  await page.getByRole('button', { name: 'Join waitlist', exact: true }).click();
+  const waitlistValidation = await page.locator('#waitlist-email').evaluate(el => !el.validity.valid);
+  await page.goto('http://127.0.0.1:3000/app', { waitUntil: 'networkidle' });
+  const protectedRedirect = page.url().endsWith('/login');
+  const result = { skipLinkFocused, ctaAndTrustVisible, font, keyboardTabsWork, tabScroll: scroll, tabTargets, keyboardScrollFocusable, lightAxe, waitlistValidation, protectedRedirect };
+  const checks = JSON.parse(fs.readFileSync('.impeccable/review/checks.json', 'utf8'));
+  checks.additional = result;
+  fs.writeFileSync('.impeccable/review/checks.json', JSON.stringify(checks, null, 2));
+  console.log(JSON.stringify(result));
+  await browser.close();
+})().catch(error => { console.error(error); process.exitCode = 1; });
