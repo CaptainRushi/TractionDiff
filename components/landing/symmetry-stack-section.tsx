@@ -76,9 +76,8 @@ function GraphicsStageScene({ scene }: { scene: (typeof STACK_CARDS)[number]['id
   }, []);
 
   const scale = Math.max(0.44, Math.min(1, size.width / 680));
-  const scaledHeight = Math.round(440 * scale);
   const offsetX = Math.round((size.width - 680 * scale) / 2);
-  const offsetY = Math.max(0, Math.round((size.height - scaledHeight) / 2));
+  const offsetY = Math.max(0, Math.round((size.height - 440 * scale) / 2));
   const gridRange = [-210, -160, -110, -60, -10, 40, 90, 140, 190];
 
   return (
@@ -289,7 +288,7 @@ function GraphicsStageScene({ scene }: { scene: (typeof STACK_CARDS)[number]['id
               { label: 'Evaluator · 8 pillars', pos: gfxIso(-155, -75), edge: '#E5E0D8', dot: 'bg-foreground', highlight: false, phase: '0s' },
               { label: 'Rival gap: setup time', pos: gfxIso(45, -165), edge: '#F3DFAF', dot: 'bg-warning', highlight: true, phase: '-1.5s' },
               { label: 'Pain Scraper · r/SaaS', pos: gfxIso(175, -45), edge: '#F5C6BC', dot: 'bg-danger', highlight: false, phase: '-3.1s' },
-              { label: 'Tools Critic · 31 tools', pos: gfxIso(155, 95), edge: '#B8DDD7', dot: 'bg-success', highlight: false, phase: '-4.2s' },
+              { label: `Tools Critic · ${TOOLS_CATALOG.length} tools`, pos: gfxIso(155, 95), edge: '#B8DDD7', dot: 'bg-success', highlight: false, phase: '-4.2s' },
               { label: 'Copywriter · JSX Diff', pos: gfxIso(-45, 165), edge: '#C7D4F0', dot: 'bg-info', highlight: false, phase: '-2.1s' },
               { label: 'Required vs. Waste', pos: gfxIso(-155, 75), edge: '#E5E0D8', dot: 'bg-foreground', highlight: false, phase: '-5.0s' },
             ].map((node) => (

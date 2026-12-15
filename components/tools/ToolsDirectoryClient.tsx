@@ -31,8 +31,11 @@ export function ToolsDirectoryClient() {
         const q = search.toLowerCase();
         return (
           tool.name.toLowerCase().includes(q) ||
+          tool.domain.toLowerCase().includes(q) ||
           tool.freeTierSummary.toLowerCase().includes(q) ||
-          tool.directoryCategory.toLowerCase().includes(q)
+          tool.whyForThisSaas.toLowerCase().includes(q) ||
+          tool.directoryCategory.toLowerCase().includes(q) ||
+          tool.repoGapTriggers.some((trigger) => trigger.toLowerCase().includes(q))
         );
       }
       return true;
@@ -50,7 +53,7 @@ export function ToolsDirectoryClient() {
           </span>
         </div>
         <p className="type-body-md mt-3 max-w-2xl text-muted-foreground">
-          Browse tools by category and price to find what fits your stack.
+          Browse {TOOLS_CATALOG.length} tools across auth, databases, background jobs, payments, monitoring, AI ops, and distribution.
         </p>
 
         <div className="mt-7 grid grid-cols-2 gap-3 rounded-[24px] border border-border bg-muted p-3 sm:p-4 lg:grid-cols-[minmax(0,1fr)_14rem_12rem]">
@@ -116,6 +119,9 @@ export function ToolsDirectoryClient() {
                   <div>
                     <h2 className="type-h4 text-foreground">{tool.name}</h2>
                     <p className="type-caption mt-1 text-muted-foreground">{tool.freeTierSummary}</p>
+                    <p className="mt-2 rounded-xl bg-muted/60 px-2.5 py-1.5 text-[11px] leading-snug text-foreground">
+                      {tool.whyForThisSaas}
+                    </p>
                   </div>
                 </div>
 
