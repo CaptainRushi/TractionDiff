@@ -53,8 +53,8 @@ export function MobbinRedactedGate({
             Get All 12 Blocks + Live Buyers — $29 One-Time
           </Link>
         )}
-        <p className="type-caption rounded-full bg-success-tint px-3 py-2 text-success-text">
-          10 Live Buyers or Full Refund · Zero subscription
+        <p className="type-caption rounded-full bg-muted px-3 py-2 text-muted-foreground">
+          One-time payment · Zero subscription
         </p>
       </div>
     </div>

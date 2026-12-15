@@ -44,6 +44,11 @@ export const MOBBIN_SPACING = {
 
 export const MOBBIN_EASE = [0, 0, 0.2, 1] as const;
 
+export const SYMMETRY_EASE_EXPO = [0.16, 1, 0.3, 1] as const;
+export const SYMMETRY_EASE_QUINT = [0.22, 1, 0.36, 1] as const;
+export const SYMMETRY_EASE_OVERSHOOT = [0.34, 1.56, 0.64, 1] as const;
+export const SYMMETRY_EASE_POINTER = [0.45, 0, 0.2, 1] as const;
+
 export const MOBBIN_MOTION = {
   fast: { duration: 0.15, ease: MOBBIN_EASE },
   snap: { duration: 0.16, ease: MOBBIN_EASE },

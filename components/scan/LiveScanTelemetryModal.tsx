@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Lock, ShieldCheck, X } from 'lucide-react';
 import { z } from 'zod';
+import { PipAgentFace } from '@/components/brand/pip-agent-face';
 import { ScanPipelineTree } from '@/components/scan/ScanBranchedTree';
 import { MOBBIN_EASE } from '@/lib/design/tokens';
 
@@ -169,13 +170,21 @@ export function LiveScanTelemetryModal({
           >
             {/* Top Header */}
             <div className="flex items-center justify-between gap-3">
-              <div className="min-w-0">
-                <span className="text-[11px] font-mono uppercase tracking-[0.06em] text-ink-muted">
-                  Live Telemetry Scan
-                </span>
-                <h2 className="text-[18px] font-semibold text-foreground truncate">
-                  {projectName}
-                </h2>
+              <div className="flex min-w-0 items-center gap-3">
+                <PipAgentFace
+                  mood={telemetry.status === 'ready' ? 'success' : telemetry.status === 'failed' ? 'idle' : 'working'}
+                  color={telemetry.status === 'ready' ? 'emerald' : telemetry.status === 'failed' ? 'coral' : 'cobalt'}
+                  size={62}
+                  interactive
+                />
+                <div className="min-w-0">
+                  <span className="text-[11px] font-mono uppercase tracking-[0.06em] text-ink-muted">
+                    Live Telemetry Scan
+                  </span>
+                  <h2 className="text-[18px] font-semibold text-foreground truncate">
+                    {projectName}
+                  </h2>
+                </div>
               </div>
 
               <div className="flex items-center gap-2 shrink-0">

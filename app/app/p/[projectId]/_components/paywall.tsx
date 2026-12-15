@@ -74,7 +74,6 @@ export function Paywall({
               Checkout not configured
             </Button>
           )}
-          <Badge className="bg-success-tint text-success-text">10 Live Buyers or Full Refund</Badge>
           <Button asChild variant="ghost" size="lg">
             <Link href="/app">Keep the free scan</Link>
           </Button>

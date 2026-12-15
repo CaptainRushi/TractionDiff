@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { SourceChip } from '@/components/shared/source-chip';
+import { PipAgentFace } from '@/components/brand/pip-agent-face';
 import { TwelveBlockStepsTree } from '@/components/scan/ScanBranchedTree';
 import type { AgentActivity } from '@/components/scan/active-agents';
 import { ScanActivity } from '@/components/scan/scan-activity';
@@ -142,7 +143,15 @@ export function ReportWorkspace({ initial, checkoutUrl, sample = false }: { init
   return <div className="space-y-6">
     <header className="glass-card relative overflow-hidden rounded-[28px] p-6 sm:p-7">
       <div className="flex flex-wrap items-start justify-between gap-5">
-        <div className="min-w-0 space-y-3">
+        <div className="flex min-w-0 items-start gap-4">
+          <PipAgentFace
+            mood={scanning ? 'working' : report.project.scan_status === 'failed' ? 'idle' : 'success'}
+            color={scanning ? 'cobalt' : report.project.scan_status === 'failed' ? 'coral' : 'emerald'}
+            size={68}
+            interactive
+            className="hidden sm:inline-flex"
+          />
+          <div className="min-w-0 space-y-3">
           <div className="flex flex-wrap items-center gap-2">
             <Badge
               variant="secondary"
@@ -175,6 +184,7 @@ export function ReportWorkspace({ initial, checkoutUrl, sample = false }: { init
           <div className="flex flex-wrap items-center gap-2">
             {source && <SourceChip source={source} />}
             {report.project.github_repo && report.project.live_url && <SourceChip source={`https://github.com/${report.project.github_repo}`} />}
+          </div>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
