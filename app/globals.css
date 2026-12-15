@@ -952,7 +952,9 @@
   }
   .landing-icon-track, .agent-scan-line, .agent-status-dot,
   .sym-drift, .sym-breathe, .sym-dk-turn, .sym-pulse-ring, .sym-node-pulse, .sym-dash-flow, .sym-scene-float,
-  .sym-pulse-wire, .sym-scan-sweep {
+  .sym-pulse-wire, .sym-scan-sweep,
+  .sym-nav-drop, .sym-hero-line-1, .sym-hero-line-2, .sym-hero-sub, .sym-hero-cta,
+  .sym-hero-arrive, .sym-hero-rise, .sym-dk-pop, .sym-dwell-fill, .sym-rl-item, .sym-rl-dot {
     animation: none;
   }
   .landing-icon-track {

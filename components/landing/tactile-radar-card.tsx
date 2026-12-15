@@ -45,6 +45,7 @@ const AGENT_PIPELINE_STEPS: ReadonlyArray<{
 }> = [
   { agent: 'Evaluator', label: 'Auditing 100 points & codebase X-ray', badge: 'Blocks 01–02', color: 'cobalt' },
   { agent: 'Competitor Scout', label: 'Mapping rival pricing & feature gaps', badge: 'Block 12', color: 'coral' },
+  { agent: 'Tools Critic', label: 'Matching 31 catalog tools to gaps', badge: 'Block 10', color: 'emerald' },
   { agent: 'Strategy Architect', label: 'Ranking required vs. waste work', badge: 'Blocks 03, 05–07', color: 'teal' },
   { agent: 'Pain Scraper', label: 'Scoring high-intent buyer threads', badge: 'Block 09', color: 'marigold' },
   { agent: 'Copywriter', label: 'Drafting zero-buzzword hero & peer replies', badge: 'Blocks 04, 08', color: 'indigo' },
@@ -119,16 +120,21 @@ export function TactileRadarCard() {
       if (event.defaultPrevented || event.repeat || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
       if (target instanceof Element && target.closest('input, textarea, select, [contenteditable="true"], [role="dialog"]')) return;
       const key = event.key.toLowerCase();
-      if (!['r', 'd', 'x', 'a'].includes(key)) return;
+      if (key === 'a') {
+        event.preventDefault();
+        router.push('/app/new');
+        return;
+      }
+      // R/D/X act on the radar card, which the pipeline stages replace.
+      if (mode !== 'cards' || !['r', 'd', 'x'].includes(key)) return;
       event.preventDefault();
       if (key === 'r') void copy('reply', true);
       if (key === 'd') void copy('dm', true);
       if (key === 'x') dismiss('dismiss', true);
-      if (key === 'a') router.push('/app/new');
     }
     window.addEventListener('keydown', shortcut);
     return () => window.removeEventListener('keydown', shortcut);
-  }, [copy, dismiss, router]);
+  }, [copy, dismiss, mode, router]);
 
   // Symmetry Deck auto-demo choreography (simulated pointer + card transitions + working pipeline)
   useEffect(() => {
@@ -165,13 +171,15 @@ export function TactileRadarCard() {
         }
       }, 2600);
     } else if (mode === 'working') {
-      AGENT_PIPELINE_STEPS.forEach((_, stepIdx) => {
-        schedule(() => setActiveAgentStep(stepIdx), stepIdx * 650);
+      // Resume from the paused step instead of replaying finished agents.
+      const remaining = AGENT_PIPELINE_STEPS.slice(activeAgentStep);
+      remaining.forEach((_, offset) => {
+        schedule(() => setActiveAgentStep(activeAgentStep + offset), offset * 650);
       });
       schedule(() => {
         setActiveAgentStep(AGENT_PIPELINE_STEPS.length);
         setMode('done');
-      }, AGENT_PIPELINE_STEPS.length * 650 + 250);
+      }, remaining.length * 650 + 250);
     } else if (mode === 'done') {
       schedule(() => {
         setMode('cards');
@@ -180,7 +188,7 @@ export function TactileRadarCard() {
     }
 
     return () => timers.forEach(clearTimeout);
-  }, [held, reduceMotion, mode, index, dismiss]);
+  }, [held, reduceMotion, mode, index, activeAgentStep, dismiss]);
 
   const pointerPos = POINTER_COORDS[pointerTarget];
 
@@ -450,7 +458,7 @@ export function TactileRadarCard() {
       {/* Symmetry Deck progress + Pause/Resume morphing control */}
       <div className="mt-2 flex flex-wrap items-center justify-between gap-3 px-1">
         <p className="text-[10px] text-foreground/80">
-          Interactive preview · Sample data, not live results · Shortcuts R / D / X / A
+          Interactive preview · Sample data, not live results · {mode === 'cards' ? 'Shortcuts R / D / X / A' : 'Shortcut A'}
         </p>
 
         <button

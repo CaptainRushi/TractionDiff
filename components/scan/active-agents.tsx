@@ -1,4 +1,3 @@
-import { Blocks, Compass, GitCompareArrows, PenLine, Radio, ScanLine } from 'lucide-react';
 import type { AgentName } from '@/lib/ai/schemas';
 import { AGENT_PIP_COLOR, PipAgentFace } from '@/components/brand/pip-agent-face';
 import { AGENT_TONES } from '@/lib/design/theme';
@@ -6,13 +5,13 @@ import { AGENT_TONES } from '@/lib/design/theme';
 export type AgentActivity = { tool: string | null; target: string | null; eventId?: number };
 
 const AGENTS = {
-  evaluator_agent: { name: 'Evaluator', icon: ScanLine, working: 'Reading product evidence' },
-  competitor_agent: { name: 'Competitor', icon: GitCompareArrows, working: 'Comparing products' },
-  strategist_agent: { name: 'Strategist', icon: Compass, working: 'Prioritizing growth actions' },
-  scraper_agent: { name: 'Buyer radar', icon: Radio, working: 'Finding buyer signals' },
-  copywriter_agent: { name: 'Copywriter', icon: PenLine, working: 'Writing report drafts' },
-  tools_critic_agent: { name: 'Tools critic', icon: Blocks, working: 'Matching tools to gaps' },
-} satisfies Record<AgentName, { name: string; icon: typeof ScanLine; working: string }>;
+  evaluator_agent: { name: 'Evaluator', working: 'Reading product evidence' },
+  competitor_agent: { name: 'Competitor', working: 'Comparing products' },
+  strategist_agent: { name: 'Strategist', working: 'Prioritizing growth actions' },
+  scraper_agent: { name: 'Buyer radar', working: 'Finding buyer signals' },
+  copywriter_agent: { name: 'Copywriter', working: 'Writing report drafts' },
+  tools_critic_agent: { name: 'Tools critic', working: 'Matching tools to gaps' },
+} satisfies Record<AgentName, { name: string; working: string }>;
 
 const TOOL_LABELS: Record<string, string> = {
   read_repo_artifact: 'Reading a repository file',

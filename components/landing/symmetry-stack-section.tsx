@@ -84,8 +84,7 @@ function GraphicsStageScene({ scene }: { scene: (typeof STACK_CARDS)[number]['id
   return (
     <div
       ref={wrapRef}
-      className="relative h-full w-full overflow-hidden rounded-[22px] border border-border bg-muted/75"
-      style={{ minHeight: scaledHeight }}
+      className="relative aspect-[680/440] w-full overflow-hidden rounded-[22px] border border-border bg-muted/75"
     >
       <div
         className="absolute origin-top-left"
@@ -433,8 +432,8 @@ function StackCardItem({
       <motion.article
         style={{
           scale,
+          y: reduceMotion ? 0 : index * 16,
           transformOrigin: '50% 0%',
-          transform: reduceMotion ? undefined : `translate3d(0, ${index * 16}px, 0)`,
         }}
         className={cn(
           'relative grid min-h-[460px] gap-6 overflow-hidden rounded-[28px] border border-border bg-card p-6 sm:p-9 lg:h-[500px] lg:grid-cols-[0.88fr_1.12fr] lg:items-stretch',

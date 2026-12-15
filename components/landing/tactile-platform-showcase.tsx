@@ -373,6 +373,7 @@ export function TactilePlatformShowcase() {
                     size={116}
                     showMoodBadge
                     interactive
+                    onMoodChange={setManualMood}
                   />
                 </div>
 

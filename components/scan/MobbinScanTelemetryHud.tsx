@@ -318,25 +318,25 @@ export function MobbinScanTelemetryHud({
       <div className="mx-auto max-w-[920px]">
         {/* Top Status Header */}
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5">
+          <div className="flex min-w-0 max-w-full items-center gap-3.5">
             <PipAgentFace
               mood={status === 'ready' ? 'success' : status === 'failed' ? 'idle' : 'working'}
               color={status === 'ready' ? 'emerald' : status === 'failed' ? 'coral' : 'cobalt'}
               size={68}
               interactive
             />
-            <div className="space-y-2">
+            <div className="min-w-0 space-y-2">
               <h1 className="type-h3 text-foreground">
                 {status === 'failed' ? 'Scan interrupted' : project.name}
               </h1>
               <div className="flex flex-wrap gap-2">
                 {project.githubRepo ? (
-                  <span className="rounded-full bg-muted px-3 py-1 font-mono type-caption text-muted-foreground">
+                  <span className="max-w-full truncate rounded-full bg-muted px-3 py-1 font-mono type-caption text-muted-foreground">
                     github.com/{project.githubRepo}
                   </span>
                 ) : null}
                 {project.liveUrl ? (
-                  <span className="rounded-full bg-muted px-3 py-1 font-mono type-caption text-muted-foreground">
+                  <span className="max-w-full truncate rounded-full bg-muted px-3 py-1 font-mono type-caption text-muted-foreground">
                     {project.liveUrl}
                   </span>
                 ) : null}

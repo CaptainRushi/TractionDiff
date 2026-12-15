@@ -226,6 +226,7 @@ export function SymmetryRoutingAndMatrixSections() {
   const stageInView = useInView(stageOuterRef, { once: false, amount: 'some' });
   const [stageWidth, setStageWidth] = useState(1040);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [previewCycle, setPreviewCycle] = useState(0);
   const [phase, setPhase] = useState<'lift' | 'travel' | 'absorb'>('lift');
 
   useEffect(() => {
@@ -252,7 +253,7 @@ export function SymmetryRoutingAndMatrixSections() {
     );
 
     return () => timers.forEach(clearTimeout);
-  }, [activeIndex, reduceMotion, stageInView]);
+  }, [activeIndex, previewCycle, reduceMotion, stageInView]);
 
   const activeSource = ISO_SOURCES[activeIndex];
   const activeStartPt = iso(activeSource.gx, activeSource.gy);
@@ -357,7 +358,7 @@ export function SymmetryRoutingAndMatrixSections() {
                       {/* Active drawn wire when source fires */}
                       {isLive && !reduceMotion && (
                         <motion.path
-                          key={`active-wire-${source.id}-${activeIndex}`}
+                          key={`active-wire-${source.id}-${activeIndex}-${previewCycle}`}
                           d={pathD}
                           fill="none"
                           stroke={source.color}
@@ -385,10 +386,11 @@ export function SymmetryRoutingAndMatrixSections() {
                     onClick={() => {
                       setPhase('lift');
                       setActiveIndex(idx);
+                      setPreviewCycle((cycle) => cycle + 1);
                     }}
                     aria-label={`Preview signal from ${source.label}`}
                     style={{ left: pos.x, top: pos.y }}
-                    className="group absolute z-10 -translate-x-1/2 -translate-y-1/2 cursor-pointer focus-visible:outline-none"
+                    className="group absolute z-10 -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-2xl focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                   >
                     <div
                       className="sym-drift relative"
@@ -475,7 +477,7 @@ export function SymmetryRoutingAndMatrixSections() {
               {/* Floating 3D Extruded Isometric Signal Pill + Detached Cast Shadow (z-30 so text never clips behind hub) */}
               {!reduceMotion && (
                 <motion.div
-                  key={`iso-pill-${activeSource.id}-${activeIndex}`}
+                  key={`iso-pill-${activeSource.id}-${activeIndex}-${previewCycle}`}
                   initial={{
                     left: activeStartPt.x,
                     top: activeStartPt.y,
