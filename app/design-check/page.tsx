@@ -1,3 +1,4 @@
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { Logo } from '@/components/shared/logo';
 import { ThemeToggle } from '@/components/shared/theme-toggle';
@@ -6,10 +7,15 @@ import { SampleReport } from '@/components/shared/sample-report';
 import { CopyDiff } from '@/app/app/p/[projectId]/_components/copy-diff';
 import { FeatureInventory } from '@/app/app/p/[projectId]/_components/feature-inventory';
 import { Guardrails } from '@/app/app/p/[projectId]/_components/guardrails';
-import { Paywall } from '@/app/app/p/[projectId]/_components/paywall';
 import { RadarList } from '@/app/app/p/[projectId]/_components/radar-list';
-import { ScanProgress } from '@/app/app/p/[projectId]/_components/scan-progress';
 import NewProjectPage from '@/app/app/new/page';
+
+const Paywall = dynamic(() =>
+  import('@/app/app/p/[projectId]/_components/paywall').then((mod) => mod.Paywall),
+);
+const ScanProgress = dynamic(() =>
+  import('@/app/app/p/[projectId]/_components/scan-progress').then((mod) => mod.ScanProgress),
+);
 
 export const instant = false;
 

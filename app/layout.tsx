@@ -1,12 +1,15 @@
 import type { Metadata } from 'next';
-import { ClerkProvider } from '@clerk/nextjs';
-import { shadcn } from '@clerk/ui/themes';
+import dynamic from 'next/dynamic';
 import { Bricolage_Grotesque, JetBrains_Mono, Newsreader, Plus_Jakarta_Sans } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { ThemeProvider } from '@/components/shared/theme-provider';
 import { Toaster } from '@/components/ui/sonner';
 import { PaperGrainFilter } from '@/components/brand/paper-grain-filter';
 import './globals.css';
+
+const AppClerkProvider = dynamic(() =>
+  import('@/components/shared/clerk-provider').then((mod) => mod.AppClerkProvider),
+);
 
 // Geometric sans fallback mapped to --font-saans until local saans .woff2 files are provided.
 const saansFallback = Plus_Jakarta_Sans({
@@ -31,6 +34,7 @@ const newsreaderSerif = Newsreader({
   subsets: ['latin'],
   weight: ['400', '500', '600'],
   style: ['normal', 'italic'],
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -69,18 +73,7 @@ export default function RootLayout({
         suppressHydrationWarning
         className="min-h-full flex flex-col bg-background text-foreground"
       >
-        {clerkConfigured ? (
-          <ClerkProvider
-            signInUrl="/login"
-            signUpUrl="/sign-up"
-            afterSignOutUrl="/"
-            appearance={{ theme: shadcn }}
-          >
-            {content}
-          </ClerkProvider>
-        ) : (
-          content
-        )}
+        {clerkConfigured ? <AppClerkProvider>{content}</AppClerkProvider> : content}
       </body>
     </html>
   );

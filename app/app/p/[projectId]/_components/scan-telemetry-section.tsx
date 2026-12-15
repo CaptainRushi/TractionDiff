@@ -22,6 +22,7 @@ import { SuggestedPostsShowcase } from '@/components/scan/suggested-posts-showca
 import { BLOCKS } from '@/lib/blocks/catalog';
 import type { BlockKey, TelemetrySchema } from '@/lib/ai/schemas';
 import type { ReportSnapshot } from '@/lib/blocks/view';
+import '@/app/astryx.css';
 
 type TelemetryFrame = z.infer<typeof TelemetrySchema>;
 

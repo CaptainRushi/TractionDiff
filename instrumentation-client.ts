@@ -1,6 +1,17 @@
-import * as Sentry from '@sentry/nextjs';
 import { sentryOptions } from './lib/observability/sentry-options';
 
-Sentry.init(sentryOptions());
+const dsn = process.env.NEXT_PUBLIC_SENTRY_DSN;
+let sentry: typeof import('@sentry/nextjs') | undefined;
 
-export const onRouterTransitionStart = Sentry.captureRouterTransitionStart;
+if (dsn) {
+  void import('@sentry/nextjs')
+    .then((Sentry) => {
+      sentry = Sentry;
+      Sentry.init({ ...sentryOptions(), dsn, enabled: true });
+    })
+    .catch(() => undefined);
+}
+
+export function onRouterTransitionStart(href: string, navigationType: string): void {
+  sentry?.captureRouterTransitionStart(href, navigationType);
+}
