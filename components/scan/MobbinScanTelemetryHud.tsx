@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { TriangleAlert } from 'lucide-react';
+import { PipAgentFace } from '@/components/brand/pip-agent-face';
 import { ScanPipelineTree } from '@/components/scan/ScanBranchedTree';
 import { ToolBrandIcon } from '@/components/shared/tool-icon';
 import { track } from '@/lib/analytics/client';
@@ -317,21 +318,29 @@ export function MobbinScanTelemetryHud({
       <div className="mx-auto max-w-[920px]">
         {/* Top Status Header */}
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-          <div className="space-y-2">
-            <h1 className="type-h3 text-foreground">
-              {status === 'failed' ? 'Scan interrupted' : project.name}
-            </h1>
-            <div className="flex flex-wrap gap-2">
-              {project.githubRepo ? (
-                <span className="rounded-full bg-muted px-3 py-1 font-mono type-caption text-muted-foreground">
-                  github.com/{project.githubRepo}
-                </span>
-              ) : null}
-              {project.liveUrl ? (
-                <span className="rounded-full bg-muted px-3 py-1 font-mono type-caption text-muted-foreground">
-                  {project.liveUrl}
-                </span>
-              ) : null}
+          <div className="flex items-center gap-3.5">
+            <PipAgentFace
+              mood={status === 'ready' ? 'success' : status === 'failed' ? 'idle' : 'working'}
+              color={status === 'ready' ? 'emerald' : status === 'failed' ? 'coral' : 'cobalt'}
+              size={68}
+              interactive
+            />
+            <div className="space-y-2">
+              <h1 className="type-h3 text-foreground">
+                {status === 'failed' ? 'Scan interrupted' : project.name}
+              </h1>
+              <div className="flex flex-wrap gap-2">
+                {project.githubRepo ? (
+                  <span className="rounded-full bg-muted px-3 py-1 font-mono type-caption text-muted-foreground">
+                    github.com/{project.githubRepo}
+                  </span>
+                ) : null}
+                {project.liveUrl ? (
+                  <span className="rounded-full bg-muted px-3 py-1 font-mono type-caption text-muted-foreground">
+                    {project.liveUrl}
+                  </span>
+                ) : null}
+              </div>
             </div>
           </div>
 

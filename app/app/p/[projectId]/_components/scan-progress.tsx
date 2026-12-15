@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
+import { PipAgentFace } from '@/components/brand/pip-agent-face';
 import { ScanPipelineTree } from '@/components/scan/ScanBranchedTree';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -156,7 +157,15 @@ export function ScanProgress({ project }: { project: ProjectProgress }) {
     <Card className="mx-auto max-w-[580px] bg-background">
       <CardHeader>
         <div className="flex items-center justify-between gap-3">
-          <CardTitle className="text-xl">{project.name}</CardTitle>
+          <div className="flex items-center gap-3 min-w-0">
+            <PipAgentFace
+              mood={status === 'ready' ? 'success' : status === 'failed' ? 'idle' : 'working'}
+              color={status === 'ready' ? 'emerald' : status === 'failed' ? 'coral' : 'cobalt'}
+              size={64}
+              interactive
+            />
+            <CardTitle className="truncate text-xl">{project.name}</CardTitle>
+          </div>
           <Badge variant={status === 'failed' ? 'destructive' : 'secondary'}>{status}</Badge>
         </div>
       </CardHeader>

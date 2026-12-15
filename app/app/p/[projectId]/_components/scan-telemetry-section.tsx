@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useSyncExternalStore } from 'react';
+import { useSyncExternalStore } from 'react';
 import { useTheme } from 'next-themes';
 import type { z } from 'zod';
 import { Theme } from '@astryxdesign/core/theme';
@@ -17,7 +17,7 @@ import { StatusDot } from '@astryxdesign/core/StatusDot';
 import { Text } from '@astryxdesign/core/Text';
 import { Timer } from '@astryxdesign/core/Timer';
 import { VStack } from '@astryxdesign/core/VStack';
-import { HairlineScanbedCanvas } from '@/components/scan/hairline-scanbed-canvas';
+import { AGENT_PIP_COLOR, PipAgentFace } from '@/components/brand/pip-agent-face';
 import { SuggestedPostsShowcase } from '@/components/scan/suggested-posts-showcase';
 import { BLOCKS } from '@/lib/blocks/catalog';
 import type { BlockKey, TelemetrySchema } from '@/lib/ai/schemas';
@@ -50,7 +50,6 @@ export function ScanTelemetrySection({
     () => true,
     () => false,
   );
-  const readoutRef = useRef<HTMLSpanElement | null>(null);
 
   const activeTheme = forcedTheme ?? resolvedTheme;
   const mode: 'light' | 'dark' = mounted && activeTheme === 'dark' ? 'dark' : 'light';
@@ -63,6 +62,8 @@ export function ScanTelemetrySection({
     (block) => block.status === 'ready' || block.status === 'partial',
   ).length;
   const runningBlock = blocks.find((block) => block.status === 'running');
+  const activePipColor = telemetry?.agent_name ? AGENT_PIP_COLOR[telemetry.agent_name] : 'cobalt';
+  const activePipMood = readyCount === BLOCKS.length ? 'success' : runningBlock ? 'working' : sample ? 'playful' : 'idle';
   const runningDefinition = runningBlock
     ? BLOCKS.find((item) => item.key === runningBlock.key)
     : undefined;
@@ -188,26 +189,18 @@ export function ScanTelemetrySection({
                   <Badge variant="purple" label={phaseLabel} />
                 </HStack>
 
-                <Card variant="default" padding={3} elevation="none">
-                  <VStack gap={1.5}>
-                    <HStack hAlign="between" vAlign="center" paddingInline={1}>
-                      <Text type="code" size="2xs" color="secondary">
-                        scanbed · optical carriage
-                      </Text>
-                      <span
-                        ref={readoutRef}
-                        className="inline-flex h-5 w-[88px] items-center justify-center overflow-hidden rounded-full border border-slate-200/80 bg-slate-100/80 px-2 font-mono text-[10px] font-medium tabular-nums text-slate-700 [contain:strict]"
-                      >
-                        rest
-                      </span>
-                    </HStack>
-                    <HairlineScanbedCanvas
-                      mode={mode}
-                      autoPlay
-                      onReadoutChange={(next) => {
-                        if (readoutRef.current) readoutRef.current.textContent = next;
-                      }}
+                <Card variant="muted" padding={5} elevation="none">
+                  <VStack gap={3} hAlign="center" vAlign="center">
+                    <PipAgentFace
+                      mood={activePipMood}
+                      color={activePipColor}
+                      size={128}
+                      showMoodBadge
+                      interactive
                     />
+                    <Text type="supporting" color="secondary">
+                      Move cursor over Pip to inspect agent reactions as blocks complete.
+                    </Text>
                   </VStack>
                 </Card>
 
@@ -220,7 +213,7 @@ export function ScanTelemetrySection({
                     <Badge variant="green" label="Auto-saving" />
                   </HStack>
                   <Text type="supporting" className="font-serif italic text-[14px] text-[#475569]">
-                    Hover the scanner platen to scrub passes while draft posts prepare below.
+                    Agents stream verified evidence into each report block below.
                   </Text>
                 </VStack>
               </VStack>

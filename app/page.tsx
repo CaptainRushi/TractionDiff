@@ -1,11 +1,16 @@
-import Link from 'next/link';
 import { Suspense } from 'react';
 import { TactileHeroSection } from '@/components/landing/tactile-hero-section';
 import { MeetTractionDiffBanner } from '@/components/landing/meet-traction-diff-banner';
+import { SymmetryRoutingAndMatrixSections } from '@/components/landing/symmetry-routing-section';
+import { SymmetryStackAndToolsSections } from '@/components/landing/symmetry-stack-section';
 import { TactilePlatformShowcase } from '@/components/landing/tactile-platform-showcase';
+import {
+  SymmetryAnimatedFooter,
+  SymmetryFinalCtaSection,
+  SymmetryTrustSections,
+} from '@/components/landing/symmetry-trust-cta-footer';
 import { PricingFaqSection } from '@/components/landing/PricingFaqSection';
 import { MobbinNavbar } from '@/components/nav/MobbinNavbar';
-import { Logo } from '@/components/shared/logo';
 import { getAuthUser } from '@/lib/auth/session';
 
 async function AuthAwareNavbar() {
@@ -20,19 +25,14 @@ export default function Home() {
       <main id="main-content">
         <TactileHeroSection />
         <MeetTractionDiffBanner />
+        <SymmetryRoutingAndMatrixSections />
+        <SymmetryStackAndToolsSections />
         <TactilePlatformShowcase />
+        <SymmetryTrustSections />
         <PricingFaqSection />
+        <SymmetryFinalCtaSection />
       </main>
-      <footer className="border-t border-border py-9">
-        <div className="mx-auto flex max-w-[1120px] flex-col items-start justify-between gap-6 px-5 sm:flex-row sm:items-center sm:px-8">
-          <Link href="/" aria-label="TractionDiff home"><Logo /></Link>
-          <div className="flex flex-wrap gap-6 text-xs text-muted-foreground">
-            <Link href="/tools" className="hover:text-foreground">Tools Directory</Link>
-            <Link href="/pricing" className="hover:text-foreground">Pricing</Link>
-            <Link href="/app" className="hover:text-foreground">Workspace</Link>
-          </div>
-        </div>
-      </footer>
+      <SymmetryAnimatedFooter />
     </div>
   );
 }

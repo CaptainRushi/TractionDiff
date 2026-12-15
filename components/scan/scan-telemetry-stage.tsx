@@ -1,5 +1,6 @@
 import { Check, FileCode2, GitCompareArrows, Layers, ShieldCheck } from 'lucide-react';
 import type { z } from 'zod';
+import { PipAgentFace } from '@/components/brand/pip-agent-face';
 import type { TelemetrySchema } from '@/lib/ai/schemas';
 import type { BlockView } from '@/lib/blocks/view';
 
@@ -29,7 +30,15 @@ export function ScanTelemetryStage({ animation, artifact, blocks }: {
           </div>
         ) : (
           <div className="flex w-full max-w-[440px] flex-col items-center gap-4">
-            <span aria-hidden="true" className={`relative grid size-14 place-items-center overflow-hidden rounded-[18px] ${tone}`}><Icon className="size-7" strokeWidth={1.5} /><span className="agent-scan-line absolute inset-x-1 top-1/2 h-px bg-current opacity-60" /></span>
+            <div className="flex items-center gap-3">
+              <PipAgentFace
+                mood={radar ? 'playful' : 'working'}
+                color={radar ? 'marigold' : critical ? 'coral' : 'cobalt'}
+                size={76}
+                interactive
+              />
+              <span aria-hidden="true" className={`relative grid size-14 place-items-center overflow-hidden rounded-[18px] ${tone}`}><Icon className="size-7" strokeWidth={1.5} /><span className="agent-scan-line absolute inset-x-1 top-1/2 h-px bg-current opacity-60" /></span>
+            </div>
             <p className={`max-w-full break-all rounded-full px-4 py-2 text-center font-mono text-[11px] ${tone}`}>{artifact || 'Waiting for source evidence'}</p>
           </div>
         )}

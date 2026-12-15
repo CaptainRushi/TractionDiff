@@ -40,8 +40,8 @@ const FAQ_ITEMS = [
     a: 'Repo-only scans run normally. We inspect your routes, package dependencies, and README to map your first 3 Micro-ICPs, generate your launch hero copy, and surface buyers actively asking for what you built.',
   },
   {
-    q: 'How does the 10 Live Buyers refund guarantee work?',
-    a: 'If our Buyer Radar surfaces fewer than 10 verifiable pain threads from the last 30 days for your product category, email us within 14 days for a full 100% refund.',
+    q: 'How does the Buyer Radar find and verify threads?',
+    a: 'Our Buyer Radar queries public Reddit, Hacker News, and X discussions using your extracted pain keywords and ranks each thread on urgency and intent with direct source links.',
   },
 ] as const;
 
@@ -125,10 +125,6 @@ export function MobbinPricingAndFaq() {
                   </li>
                 ))}
               </ul>
-
-              <div className="rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] p-3.5 text-[12.5px] leading-relaxed text-[#047857]">
-                <strong className="font-semibold">10 Live Buyers or Full Refund</strong> — if our radar finds fewer than 10 verifiable pain threads from the last 30 days, get 100% back.
-              </div>
             </div>
 
             <Link

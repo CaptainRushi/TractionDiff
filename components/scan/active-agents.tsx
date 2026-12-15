@@ -1,5 +1,6 @@
 import { Blocks, Compass, GitCompareArrows, PenLine, Radio, ScanLine } from 'lucide-react';
 import type { AgentName } from '@/lib/ai/schemas';
+import { AGENT_PIP_COLOR, PipAgentFace } from '@/components/brand/pip-agent-face';
 import { AGENT_TONES } from '@/lib/design/theme';
 
 export type AgentActivity = { tool: string | null; target: string | null; eventId?: number };
@@ -36,13 +37,12 @@ export function ActiveAgents({ agents }: { agents: Partial<Record<AgentName, Age
       <h3 id="active-agents-title" className="mb-3 text-sm font-semibold text-foreground">Active agents</h3>
       <ul aria-live="polite" aria-relevant="additions text" className="grid gap-2 sm:grid-cols-2">
         {active.map((name) => {
-          const { name: label, icon: Icon, working } = AGENTS[name];
+          const { name: label, working } = AGENTS[name];
           const { tool, target, eventId } = agents[name]!;
           return (
             <li key={name} className="flex min-w-0 items-start gap-3 rounded-[18px] bg-muted/60 p-3 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-300">
-              <span className={`relative grid size-9 shrink-0 place-items-center overflow-hidden rounded-xl ${AGENT_TONES[name]}`} aria-hidden="true">
-                <Icon className="size-4" />
-                <span className="agent-scan-line absolute inset-x-1.5 top-1/2 h-px rounded-full bg-current opacity-70" />
+              <span className={`relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-2xl ${AGENT_TONES[name]}`}>
+                <PipAgentFace mood="working" color={AGENT_PIP_COLOR[name]} size={60} interactive />
               </span>
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold text-foreground">{label}</p>
