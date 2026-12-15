@@ -249,6 +249,7 @@ export function SymmetryRoutingAndMatrixSections() {
       setTimeout(() => {
         setPhase('lift');
         setActiveIndex((prev) => (prev + 1) % ISO_SOURCES.length);
+        setPreviewCycle((c) => c + 1);
       }, 2750),
     );
 
