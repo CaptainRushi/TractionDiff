@@ -242,9 +242,11 @@ function AnimationStage({
 export function MobbinScanTelemetryHud({
   project,
   onEnterWorkspaceLive,
+  useStream = false,
 }: {
   project: ScanProjectInfo;
   onEnterWorkspaceLive?: () => void;
+  useStream?: boolean;
 }) {
   const router = useRouter();
   const shouldReduceMotion = useReducedMotion();
@@ -252,6 +254,9 @@ export function MobbinScanTelemetryHud({
   const [step, setStep] = useState<string | null>(project.scanStep);
   const [error, setError] = useState<string | null>(project.scanError);
   const [warnings, setWarnings] = useState<string[]>([]);
+  const [streamMessage, setStreamMessage] = useState<string | null>(null);
+  const [streamProgress, setStreamProgress] = useState<number | null>(null);
+  const [streamBlocksUnlocked, setStreamBlocksUnlocked] = useState(0);
   const [elapsed, setElapsed] = useState(0);
   const readyTracked = useRef(false);
 
@@ -267,7 +272,50 @@ export function MobbinScanTelemetryHud({
   }, [project.startedAt, done]);
 
   useEffect(() => {
-    if (done) return;
+    if (done || !useStream) return;
+    const stream = new EventSource(`/api/scans/${project.id}/stream`);
+    const onTelemetry = (event: MessageEvent<string>) => {
+      try {
+        const data = JSON.parse(event.data) as {
+          phase_code?: string;
+          message?: string;
+          progress_pct?: number;
+          animation_type?: string;
+          unlocked_block_key?: string | null;
+        };
+        if (typeof data.message === 'string') setStreamMessage(data.message);
+        if (typeof data.progress_pct === 'number') {
+          setStreamProgress((prev) => Math.max(prev ?? 0, data.progress_pct ?? 0));
+        }
+        if (data.unlocked_block_key) {
+          setStreamBlocksUnlocked((prev) => Math.max(prev, data.unlocked_block_key === 'block_02_audit_100' ? 2 : 1));
+        }
+        if (data.phase_code === 'completed') {
+          setStatus('ready');
+          if (!readyTracked.current) {
+            readyTracked.current = true;
+            track('scan_ready', { projectId: project.id });
+          }
+          onEnterWorkspaceLive?.();
+          router.refresh();
+        }
+      } catch {
+        // Ignore malformed telemetry frame.
+      }
+    };
+    const onTerminal = () => {
+      stream.close();
+      setStatus('ready');
+      onEnterWorkspaceLive?.();
+      router.refresh();
+    };
+    stream.addEventListener('telemetry', onTelemetry);
+    stream.addEventListener('terminal', onTerminal);
+    return () => stream.close();
+  }, [done, onEnterWorkspaceLive, project.id, router, useStream]);
+
+  useEffect(() => {
+    if (done || useStream) return;
 
     const poll = async () => {
       try {
@@ -305,12 +353,16 @@ export function MobbinScanTelemetryHud({
     void poll();
     const timer = setInterval(poll, 2000);
     return () => clearInterval(timer);
-  }, [done, project.id, router]);
+  }, [done, project.id, router, useStream]);
 
   const mappedIndex =
     status === 'ready' ? 6 : step && step in V01_STAGE_INDEX ? V01_STAGE_INDEX[step] : 1;
   const activeTelemetry = TELEMETRY_SCRIPT[mappedIndex] ?? TELEMETRY_SCRIPT[0];
-  const unlockedThreshold = mappedIndex >= 3 ? 6 : mappedIndex >= 2 ? 2 : 0;
+  const unlockedThreshold = Math.max(
+    streamBlocksUnlocked,
+    mappedIndex >= 3 ? 6 : mappedIndex >= 2 ? 2 : 0,
+  );
+  const progressDisplay = streamProgress ?? activeTelemetry.progressPct;
   const elapsedFormatted = `${String(Math.floor(elapsed / 60)).padStart(2, '0')}:${String(elapsed % 60).padStart(2, '0')}s`;
 
   return (
@@ -349,7 +401,7 @@ export function MobbinScanTelemetryHud({
               {elapsedFormatted}
             </span>
             <span className="rounded-full bg-foreground px-3.5 py-1.5 type-label-sm tabular-nums text-card">
-              {status === 'failed' ? 'Stopped' : `${activeTelemetry.progressPct}%`}
+              {status === 'failed' ? 'Stopped' : `${progressDisplay}%`}
             </span>
           </div>
         </div>
@@ -362,9 +414,14 @@ export function MobbinScanTelemetryHud({
                 <p role="alert" className="type-body-sm font-semibold text-foreground">
                   {error ?? 'The scan could not finish. Review your sources and try again.'}
                 </p>
-                <Link href="/app/new" className="button-primary">
-                  Edit sources &amp; retry →
-                </Link>
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  <Link href={`/app/new?projectId=${project.id}`} className="button-primary">
+                    Retry Scan →
+                  </Link>
+                  <Link href="/app" className="button-ghost px-4">
+                    Back to Dashboard
+                  </Link>
+                </div>
               </div>
             ) : (
               <AnimatePresence mode="wait">
@@ -391,7 +448,7 @@ export function MobbinScanTelemetryHud({
             )}
 
             <p className="type-caption absolute bottom-4 left-5 right-5 truncate text-muted-foreground">
-              {activeTelemetry.message}
+              {streamMessage ?? activeTelemetry.message}
             </p>
           </div>
         </div>
