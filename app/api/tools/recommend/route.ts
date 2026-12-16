@@ -1,6 +1,5 @@
 import { z } from 'zod';
 import { ToolCategorySchema, ToolSchema } from '@/lib/ai/schemas';
-import { getAuthUserId } from '@/lib/auth/session';
 import { LIMITS } from '@/lib/config/limits';
 import { createClient } from '@/lib/supabase/server';
 import { resolveToolIcon } from '@/lib/config/icon-resolver';
@@ -14,11 +13,12 @@ const Input = z.object({
 });
 
 export async function GET(request: Request) {
-  const userId = await getAuthUserId();
-  if (!userId) return Response.json({ error: 'Sign in required' }, { status: 401 });
-  const supabase = await createClient();
   const parsed = Input.safeParse(Object.fromEntries(new URL(request.url).searchParams));
   if (!parsed.success) return Response.json({ error: 'Invalid tool filters' }, { status: 400 });
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+    return Response.json({ error: 'Tool catalog unavailable' }, { status: 503 });
+  }
+  const supabase = await createClient();
   const input = parsed.data;
   let query = supabase.from('tools_catalog').select(TOOL_FIELDS, { count: 'exact' }).order('popularity_rank').order('slug').range(input.offset, input.offset + input.limit - 1);
   if (input.category && input.category !== 'all') query = query.eq('category', input.category);
@@ -28,5 +28,16 @@ export async function GET(request: Request) {
   const { data, count, error } = await query;
   const tools = ToolSchema.array().safeParse(data);
   if (error || !tools.success) return Response.json({ error: 'Tool catalog unavailable' }, { status: 503 });
-  return Response.json({ totalMatching: count ?? 0, offset: input.offset, tools: tools.data.map((tool) => ({ ...tool, icon: resolveToolIcon(tool.icon_slug, tool.domain, tool.icon_color_hex) })), animation_ms: 240 }, { headers: { 'Cache-Control': 'private, no-store' } });
+  return Response.json(
+    {
+      totalMatching: count ?? 0,
+      offset: input.offset,
+      tools: tools.data.map((tool) => ({
+        ...tool,
+        icon: resolveToolIcon(tool.icon_slug, tool.domain, tool.icon_color_hex),
+      })),
+      animation_ms: 240,
+    },
+    { headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600' } },
+  );
 }

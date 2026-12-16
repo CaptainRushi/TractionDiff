@@ -33,6 +33,7 @@ export async function createProject(formData: FormData) {
     intake = parsedIntake.data;
   }
   const input = CreateScanSchema.safeParse({
+    projectId: field(formData.get('projectId')),
     name: field(formData.get('name')),
     liveUrl: normalizeLiveUrlInput(field(formData.get('liveUrl'))),
     githubRepo: normalizeGithubRepoInput(field(formData.get('githubRepo'))),

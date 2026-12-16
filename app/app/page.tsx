@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { FolderKanban, Layers } from 'lucide-react';
+import { ReportExportMenu } from '@/components/workspace/ReportExportMenu';
 import { getAuthUser } from '@/lib/auth/session';
 import { createClient } from '@/lib/supabase/server';
 import { DeleteProjectButton } from './_components/delete-project-button';
@@ -21,7 +22,7 @@ export default async function AppPage({
   const { data: projects, error } = await supabase
     .from('projects')
     .select(
-      'id, name, live_url, github_repo, scan_status, clarity_score, scan_completed_at, created_at',
+      'id, name, live_url, github_repo, scan_status, scan_error, clarity_score, overall_score, plan_tier, scan_completed_at, created_at',
     )
     .order('created_at', { ascending: false });
 
@@ -29,9 +30,14 @@ export default async function AppPage({
     <div className="min-h-screen bg-background">
 
       <main id="main-content" className="mx-auto max-w-[1280px] space-y-7 px-4 py-8 sm:px-8 sm:py-12">
-        <header className="border-b border-border pb-6">
-          <h1 className="text-4xl font-[650] tracking-[-0.045em] text-foreground">Your audits</h1>
-          <p className="mt-2 text-sm text-muted-foreground">Open a report or check a scan in progress.</p>
+        <header className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-6">
+          <div>
+            <h1 className="text-4xl font-[650] tracking-[-0.045em] text-foreground">Your audits</h1>
+            <p className="mt-2 text-sm text-muted-foreground">Open a report or check a scan in progress.</p>
+          </div>
+          <Link href="/app/new" className="button-primary px-5">
+            New Audit
+          </Link>
         </header>
 
         {warning === 'github_token_not_saved' ? (
@@ -79,6 +85,14 @@ export default async function AppPage({
                 'Discovery intake';
               const readyCount =
                 project.scan_status === 'ready' ? 'Report ready' : project.scan_status;
+              const score = project.overall_score ?? project.clarity_score;
+              const paid = project.plan_tier !== 'free';
+              const tierLabel =
+                project.plan_tier === 'radar_pro'
+                  ? 'Radar Pro'
+                  : paid
+                    ? 'Validation Pass'
+                    : 'Free';
               return (
                 <div
                   key={project.id}
@@ -90,10 +104,13 @@ export default async function AppPage({
                         <Layers className="size-6 text-foreground" aria-hidden="true" />
                       </span>
                       <div className="min-w-0 space-y-1.5">
-                        <div className="flex flex-wrap items-center gap-2.5">
+                        <div className="flex flex-wrap items-center gap-2">
                           <h2 className="type-h3 break-words text-foreground">{project.name}</h2>
                           <span className="rounded-full bg-muted px-3 py-1 type-caption font-semibold text-foreground">
                             {readyCount}
+                          </span>
+                          <span className="rounded-full border border-border bg-card px-3 py-1 type-caption font-semibold text-muted-foreground">
+                            {tierLabel}
                           </span>
                         </div>
                         <p className="break-all font-mono text-xs text-muted-foreground">{source}</p>
@@ -103,14 +120,19 @@ export default async function AppPage({
                             project.scan_completed_at ?? project.created_at,
                           ).toLocaleString()}
                         </p>
+                        {project.scan_status === 'failed' && project.scan_error ? (
+                          <p role="alert" className="type-caption text-danger-text">
+                            {project.scan_error}
+                          </p>
+                        ) : null}
                       </div>
                     </div>
 
-                    {project.clarity_score !== null ? (
+                    {score !== null ? (
                       <div className="rounded-[24px] bg-muted px-5 py-3 text-right">
-                        <span className="type-caption text-muted-foreground">Clarity score</span>
+                        <span className="type-caption text-muted-foreground">Overall score</span>
                         <p className="type-h3 tabular-nums text-foreground">
-                          {project.clarity_score}/100
+                          {score}/100
                         </p>
                       </div>
                     ) : null}
@@ -118,8 +140,27 @@ export default async function AppPage({
 
                   <div className="flex flex-wrap items-center justify-between gap-3 border-t border-foreground/[0.06] pt-5">
                     <div className="flex flex-wrap items-center gap-2">
-                      <Link href={`/app/p/${project.id}`} className="button-primary px-5">
-                        Open report
+                      {project.scan_status === 'pending' || project.scan_status === 'scanning' ? (
+                        <Link href={`/app/p/${project.id}`} className="button-primary px-5">
+                          View Live Scan →
+                        </Link>
+                      ) : project.scan_status === 'failed' ? (
+                        <Link href={`/app/new?projectId=${project.id}`} className="button-primary px-5">
+                          Retry Scan
+                        </Link>
+                      ) : (
+                        <>
+                          <Link href={`/app/p/${project.id}`} className="button-primary px-5">
+                            Open 12-Block Report →
+                          </Link>
+                          <ReportExportMenu projectId={project.id} paid={paid} compact />
+                        </>
+                      )}
+                      <Link
+                        href={`/app/new?projectId=${project.id}`}
+                        className="button-ghost h-[44px] px-4"
+                      >
+                        Edit Answers
                       </Link>
                     </div>
 

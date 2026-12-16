@@ -5,13 +5,20 @@ import { SignIn } from '@clerk/nextjs';
 import { Logo } from '@/components/shared/logo';
 import { getAuthUserId, isClerkConfigured } from '@/lib/auth/session';
 
-async function RedirectIfSignedIn() {
+function safeReturnPath(raw: string | undefined, fallback = '/app'): string {
+  if (!raw) return fallback;
+  const trimmed = raw.trim();
+  if (!trimmed.startsWith('/') || trimmed.startsWith('//')) return fallback;
+  return trimmed;
+}
+
+async function RedirectIfSignedIn({ redirectTo }: { redirectTo: string }) {
   const userId = await getAuthUserId();
-  if (userId) redirect('/app');
+  if (userId) redirect(redirectTo);
   return null;
 }
 
-function ClerkSignInCard() {
+function ClerkSignInCard({ redirectTo }: { redirectTo: string }) {
   if (!isClerkConfigured()) {
     return (
       <div className="w-full max-w-[440px] rounded-[28px] bg-card p-6 sm:p-9 text-center shadow-[inset_0_0_0_1px_var(--border)]">
@@ -51,7 +58,7 @@ function ClerkSignInCard() {
           path="/login"
           routing="path"
           signUpUrl="/sign-up"
-          forceRedirectUrl="/app"
+          fallbackRedirectUrl={redirectTo}
           appearance={{
             elements: {
               rootBox: 'w-full',
@@ -76,17 +83,34 @@ function ClerkSignInCard() {
   );
 }
 
-export default function LoginPage() {
+async function LoginContent({
+  searchParams,
+}: {
+  searchParams: Promise<{ redirect_url?: string }>;
+}) {
+  const { redirect_url } = await searchParams;
+  const redirectTo = safeReturnPath(redirect_url, '/app');
+
+  return (
+    <>
+      <RedirectIfSignedIn redirectTo={redirectTo} />
+      <ClerkSignInCard redirectTo={redirectTo} />
+    </>
+  );
+}
+
+export default function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ redirect_url?: string }>;
+}) {
   return (
     <main id="main-content" className="relative flex min-h-screen flex-col items-center justify-center bg-background px-4 pb-10 pt-24 sm:px-8">
       <Link href="/" className="absolute left-4 top-4 inline-flex min-h-11 items-center rounded-full border border-border bg-white px-4 text-sm font-semibold text-foreground hover:bg-muted sm:left-8 sm:top-6">Back to home</Link>
       <div aria-hidden="true" className="pointer-events-none absolute right-8 top-28 size-20 rounded-full bg-success/10 sm:size-32" />
       <div aria-hidden="true" className="pointer-events-none absolute bottom-12 left-8 size-16 rounded-l-full bg-warning/20 sm:size-24" />
-      <Suspense fallback={null}>
-        <RedirectIfSignedIn />
-      </Suspense>
       <Suspense fallback={<div className="h-[420px] w-full max-w-[440px] rounded-[32px] bg-muted" />}>
-        <ClerkSignInCard />
+        <LoginContent searchParams={searchParams} />
       </Suspense>
     </main>
   );

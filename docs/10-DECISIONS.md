@@ -181,3 +181,10 @@
 **Decision:** Install `@astryxdesign/core@0.7.24`, `@astryxdesign/theme-neutral@0.7.24`, `@astryxdesign/cli@0.7.24`, and `@stylexjs/stylex`, wire the Tailwind v4 cascade-layer order (`@layer reset, theme, base, astryx-base, astryx-theme, components, utilities`) in `app/globals.css`, and build the live scanning section (`ScanTelemetrySection`) with Astryx components (`Theme`, `Card`, `ClickableCard`, `Badge`, `StatusDot`, `Timer`, `ProgressBar`, `Grid`, `HStack`, `VStack`, `Heading`, `Text`, `Divider`) paired with a verified isometric Hairline scanner figure (`scanbed`) mounted on the `@lucasmarkes/hairline` kernel (`public/hairline/kernel.js` + `lib/hairline/scanbed.ts`).  
 **Reason:** Owner requested Astryx components and a Hairline scanning animation for the scanning section while keeping existing Tailwind v4 / shadcn routes unaffected.  
 **Trade-off:** Adds `@astryxdesign/*` and `@stylexjs/stylex` dependencies plus a self-contained Hairline SVG engine in `lib/hairline/` and `public/hairline/`.
+
+## ADR-024 — Pure-Node report export (`pdf-lib` + `@pdf-lib/fontkit`)
+
+**Status:** Accepted  
+**Decision:** Install `pdf-lib` and `@pdf-lib/fontkit` with bundled static `.ttf` fonts (`Plus Jakarta Sans` and `JetBrains Mono` in `lib/export/fonts/`) to generate multi-page editorial + AI-agent-readable PDF report downloads server-side in `lib/export/pdf.ts` alongside Markdown and JSON formatters (`lib/export/markdown.ts`, `lib/export/json.ts`), always reading exclusively from the paywall-redacted `ReportSnapshot` DTO.  
+**Reason:** Pure JavaScript with zero native Chromium/Puppeteer binaries ensures Vercel serverless compatibility while guaranteeing unpaid exports never leak locked blocks or buyer threads.  
+**Trade-off:** Embeds static `.ttf` font subsets cached in module memory with deterministic Unicode/emoji sanitization (`sanitizeTextForPdf`) in `lib/export/sanitize.ts`.

@@ -5,10 +5,14 @@ import { NextResponse } from 'next/server';
 const clerkHandler = clerkMiddleware();
 
 export default function proxy(request: NextRequest, event: NextFetchEvent) {
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set('x-pathname', `${request.nextUrl.pathname}${request.nextUrl.search}`);
+
   if (!process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY || !process.env.CLERK_SECRET_KEY) {
-    return NextResponse.next();
+    return NextResponse.next({ request: { headers: requestHeaders } });
   }
-  return clerkHandler(request, event);
+  const forwarded = new Request(request, { headers: requestHeaders }) as unknown as NextRequest;
+  return clerkHandler(forwarded, event);
 }
 
 export const config = {

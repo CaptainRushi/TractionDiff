@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { ArrowUpRight, Lock } from 'lucide-react';
 import { CopyPillButton } from '@/components/shared/copy-pill-button';
+import { PlatformIcon } from '@/components/shared/platform-icon';
 import { ToolBrandIcon } from '@/components/shared/tool-icon';
 import type { Block09Payload } from '@/lib/design/v2-types';
 import { cn } from '@/lib/utils';
@@ -125,13 +126,14 @@ export function Block09LivePainRadar({
               type="button"
               onClick={() => setPlatform(item)}
               className={cn(
-                'h-8 rounded-full px-3 type-caption font-semibold transition duration-150 cursor-pointer',
+                'inline-flex h-8 items-center gap-1.5 rounded-full px-3 type-caption font-semibold transition duration-150 cursor-pointer',
                 platform === item
                   ? 'bg-foreground text-card'
                   : 'bg-muted text-foreground hover:bg-foreground/10',
               )}
             >
-              {PLATFORM_LABEL[item]}
+              {item !== 'All Platforms' ? <PlatformIcon platform={item} inverted={platform === item} /> : null}
+              <span>{PLATFORM_LABEL[item]}</span>
             </button>
           ))}
         </div>

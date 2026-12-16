@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { resolveLocalLogoPath } from '@/lib/config/icon-resolver';
 import type { Block12Payload } from '@/lib/design/v2-types';
 import { cn } from '@/lib/utils';
 
@@ -29,7 +30,10 @@ export function Block12Competitors({ data }: { data: Block12Payload }) {
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={`https://www.google.com/s2/favicons?domain=${comp.domain}&sz=128`}
+              src={
+                resolveLocalLogoPath(null, null, comp.domain) ??
+                `https://www.google.com/s2/favicons?domain=${comp.domain}&sz=128`
+              }
               alt=""
               width={24}
               height={24}

@@ -18,7 +18,7 @@ export function TactileHeroSection() {
     if (!value) { router.push('/app/new'); return; }
     const repo = /^(?:https?:\/\/)?(?:www\.)?github\.com\//i.test(value) || /^[\w-]+\/[\w.-]+$/.test(value);
     const normalized = repo ? normalizeGithubRepoInput(value) : normalizeLiveUrlInput(value);
-    router.push(`/app/new?${repo ? 'repo' : 'url'}=${encodeURIComponent(normalized ?? value)}`);
+    router.push(`/app/new?source=${encodeURIComponent(normalized ?? value)}`);
   }
 
   return (
