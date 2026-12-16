@@ -1,47 +1,47 @@
-# Graph Report - TractionDiff  (2026-12-15)
+# Graph Report - TractionDiff  (2026-12-16)
 
 ## Corpus Check
-- 336 files · ~319,175 words
+- 337 files · ~319,811 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 23 file(s) not represented in the graph (top: (none) 14, .css 7, .example 1)
 
 ## Summary
-- 1730 nodes · 4489 edges · 105 communities (76 shown, 29 thin omitted)
-- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 102 edges (avg confidence: 0.87)
+- 1731 nodes · 4493 edges · 107 communities (78 shown, 29 thin omitted)
+- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 104 edges (avg confidence: 0.87)
 - Token cost: 72,033 input · 2,437 output
 
 ## Graph Freshness
-- Built from commit: `006ef20d`
+- Built from commit: `36899e7f`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - Badge
-- package.json
+- session.ts
 - Architecture Decisions & Rules
 - System Architecture Overview
-- Hacker News Scanner
-- refresh-radar.ts
+- limits.ts
+- ai.ts
 - Agent Reach Bridge Deps
 - redact.ts
 - Backend Architecture Concepts
 - Website Scanning (Firecrawl)
 - Agent Reach Client
 - schemas.ts
-- serper.ts
-- [projectId]/page.tsx
+- dialog.tsx
+- admin.ts
 - GitHub CI Workflow
 - scraper-agent.ts
-- Payments Webhook Tests
+- payments.ts
 - v2-types.ts
 - ElevenBlock Workspace
-- project-blocks.ts
+- read.ts
 - GitHub Client
 - utils.ts
 - shadcn Config
 - package.json
-- next
-- tactile-platform-showcase.tsx
+- getAuthUserId
+- react
 - TypeScript Config
 - lucide-react
 - full-platform-scan.ts
@@ -55,16 +55,16 @@
 - block-content.tsx
 - MobbinLandingClient.tsx
 - Repo Rules (AGENTS.md)
-- catalog-engine.ts
+- questions.ts
 - vitest
-- report/page.tsx
-- scan-telemetry-section.tsx
+- report-workspace.tsx
+- view.ts
 - Dev Dependencies
 - Product Positioning & Principles
-- tactile-hero-section.tsx
-- read.ts
+- ShowcaseGrid.tsx
+- openrouter.ts
 - Button
-- Live Scan Telemetry Modal
+- v2-adapter.ts
 - Database Tables & RLS
 - symmetry-stack-section.tsx
 - Radar Refresh Actions
@@ -79,7 +79,7 @@
 - Agent Reach Bridge
 - RLS Verification Script
 - Cost Limits & Budgets
-- payments/route.test.ts
+- suggested-posts-showcase.tsx
 - app/page.tsx
 - Feature Roadmap Status
 - ScanBranchedTree.tsx
@@ -107,11 +107,14 @@
 - Debug Prompt
 - Refactor Guard Prompt
 - cn
-- resend.ts
+- SaasDiscoveryWizard.tsx
+- track
 - Aurora.jsx
+- full-platform-scan.test.ts
+- proxy.ts
 - BranchedMenu.d.ts
-- text.ts
 - Lightfall.jsx
+- astryx.config.mjs
 
 ## God Nodes (most connected - your core abstractions)
 1. `react` - 84 edges
@@ -154,15 +157,15 @@
 - **Server-side paywall redaction** — docs_01_architecture_server_side_redaction, docs_10_decisions_adr_006, docs_06_ui_spec_paywall, docs_19_modular_reports_read_report, docs_12_security_threat_model [INFERRED 0.85]
 - **Two-Day Agent Build Workflow** — proofgate_2_day_ai_agent_build_kit_prd_architecture_rules_phases_memory_phase_plan_2day, proofgate_2_day_ai_agent_build_kit_prd_architecture_rules_phases_memory_scope_gates, proofgate_2_day_ai_agent_build_kit_prd_architecture_rules_phases_memory_definition_of_done, proofgate_2_day_ai_agent_build_kit_prd_architecture_rules_phases_memory_memory_file, proofgate_2_day_ai_agent_build_kit_prd_architecture_rules_phases_memory_agents_md_rules, proofgate_2_day_ai_agent_build_kit_prd_architecture_rules_phases_memory_agent_working_model [INFERRED 0.85]
 
-## Communities (105 total, 29 thin omitted)
+## Communities (107 total, 29 thin omitted)
 
 ### Community 0 - "Badge"
-Cohesion: 0.14
-Nodes (34): NewProjectPage(), BREAKDOWN, CopyDiff(), Feature, FeatureInventory(), GROUPS, Guardrails(), SECTIONS (+26 more)
+Cohesion: 0.18
+Nodes (26): NewProjectPage(), BREAKDOWN, CopyDiff(), Feature, FeatureInventory(), GROUPS, Guardrails(), SECTIONS (+18 more)
 
-### Community 1 - "package.json"
-Cohesion: 0.10
-Nodes (19): @astryxdesign/cli@0.7.24, @astryxdesign/theme-neutral@0.7.24, @paper-design/shaders@^0.0.84, posthog-js@^1.458.0, react-dom@19.3.1, resend@^6.43.0, @supabase/ssr@^0.12.7, tw-animate-css@^1.4.0 (+11 more)
+### Community 1 - "session.ts"
+Cohesion: 0.19
+Nodes (15): AppLayout(), instant, ClerkSignInCard(), LoginPage(), RedirectIfSignedIn(), ClerkSignUpCard(), RedirectIfSignedIn(), SignUpPage() (+7 more)
 
 ### Community 2 - "Architecture Decisions & Rules"
 Cohesion: 0.06
@@ -172,45 +175,45 @@ Nodes (31): ADR Log (docs/10-DECISIONS.md), AGENTS.md Non-Negotiable Rules, AI S
 Cohesion: 0.05
 Nodes (34): Inngest v4 durable functions, Model routing per job, Observability stack, Nine-step scan pipeline, Supabase Postgres with RLS, System shape: Next.js + Supabase + Inngest, user_integrations table, createProject server action (+26 more)
 
-### Community 4 - "Hacker News Scanner"
-Cohesion: 0.17
-Nodes (16): ERRORS, instant, IntentScore, LIMITS, QualifiedSignal, selectQualified(), hits, buildRadarQueries() (+8 more)
+### Community 4 - "limits.ts"
+Cohesion: 0.11
+Nodes (26): key, platforms, recentCandidates(), AgentToolName, REPLY_SYSTEM, IntentScore, IntentScoresSchema, ReplyDraftBatchSchema (+18 more)
 
-### Community 5 - "refresh-radar.ts"
-Cohesion: 0.12
-Nodes (26): GET, maxDuration, POST, PUT, POST(), INTENT_SYSTEM, AiUsageMetrics, OpenRouterMetaSchema (+18 more)
+### Community 5 - "ai.ts"
+Cohesion: 0.43
+Nodes (6): AiUsageMetrics, OpenRouterMetaSchema, parseUsageMetrics(), recordUsageEvent(), runStructured(), UsageSchema
 
 ### Community 6 - "Agent Reach Bridge Deps"
 Cohesion: 0.09
 Nodes (13): _fetch_reddit_public_json(), health(), _parse_doctor_output(), RedditSearchRequest, _require_bearer_auth(), _sanitize_query(), scrape_reddit(), scrape_reddit_thread() (+5 more)
 
 ### Community 7 - "redact.ts"
-Cohesion: 0.08
-Nodes (26): ADR-0006, ChannelItemSchema, DeadZoneChannelSchema, JargonFlagSchema, MicroICPSchema, MoneyTrapSchema, ScoreBreakdownSchema, SpendRuleSchema (+18 more)
+Cohesion: 0.10
+Nodes (18): ChannelItemSchema, DeadZoneChannelSchema, JargonFlagSchema, MoneyTrapSchema, ScoreBreakdownSchema, SpendRuleSchema, ToolStackItemSchema, ChannelItem (+10 more)
 
 ### Community 8 - "Backend Architecture Concepts"
 Cohesion: 0.09
 Nodes (31): Animation Event Bus, assertSafePublicUrl, BANNED_JARGON List, Block Separation Matrix, Server-Side Redacted Blocks Fetch Route (/api/scans/[projectId]/blocks), Eleven Typed Output Blocks, emitTelemetry, fetchLiveBuyerSignals (+23 more)
 
 ### Community 9 - "Website Scanning (Firecrawl)"
-Cohesion: 0.15
-Nodes (17): fetchJinaReader(), cleanText(), HEADER_NAMES, HOSTED_SUBDOMAINS, pageEvidence(), pinnedFetch(), probeUrlExists(), probeWebsite() (+9 more)
+Cohesion: 0.13
+Nodes (22): fetchJinaReader(), client(), FirecrawlQuotaError, isQuotaError(), mapSite(), scrapePages(), cleanText(), HEADER_NAMES (+14 more)
 
 ### Community 10 - "Agent Reach Client"
-Cohesion: 0.20
-Nodes (23): BridgeHealthSchema, BridgePostSchema, BridgeSearchResponseSchema, BridgeThreadResponseSchema, BridgeWebResponseSchema, callBridge(), checkHealth(), getBridgeConfig() (+15 more)
+Cohesion: 0.16
+Nodes (27): BridgeHealthSchema, BridgePostSchema, BridgeSearchResponseSchema, BridgeThreadResponseSchema, BridgeWebResponseSchema, callBridge(), checkHealth(), getBridgeConfig() (+19 more)
 
 ### Community 11 - "schemas.ts"
 Cohesion: 0.06
-Nodes (35): lib/inngest/functions, lib/supabase/admin.ts service role, key, GENERIC_CHANNELS, GuardrailValidation, isGenericChannel(), base, validateGuardrails() (+27 more)
+Nodes (37): GET(), Input, lib/inngest/functions, lib/supabase/admin.ts service role, key, Block01XRaySchema, Block03FeatureTriageSchema, Block05StrategySchema (+29 more)
 
-### Community 12 - "serper.ts"
-Cohesion: 0.36
-Nodes (8): normalizeSerperResults(), platformForSite(), publishedAt(), requestSearch(), searchRecent(), searchWeb(), SerperError, SerperResponse
+### Community 12 - "dialog.tsx"
+Cohesion: 0.24
+Nodes (13): AccountPage(), instant, AccountAuthControls(), DeleteConfirmationControls(), Dialog(), DialogContent(), DialogDescription(), DialogFooter() (+5 more)
 
-### Community 13 - "[projectId]/page.tsx"
+### Community 13 - "admin.ts"
 Cohesion: 0.26
-Nodes (10): instant, ProjectPage(), buildCheckoutUrl(), buildTwelveBlocksFromV01(), baseProject, baseSignals, redactCopy(), redactGuardrails() (+2 more)
+Nodes (12): POST(), instant, ProjectPage(), ProjectWorkspaceClient(), buildTwelveBlocksFromV01(), hasValidationPass(), isPaymentBypassed(), redactCopy() (+4 more)
 
 ### Community 14 - "GitHub CI Workflow"
 Cohesion: 0.08
@@ -218,59 +221,59 @@ Nodes (24): env, runs-on, steps, timeout-minutes, concurrency, cancel-in-progres
 
 ### Community 15 - "scraper-agent.ts"
 Cohesion: 0.14
-Nodes (20): findBuyerPain(), key, platforms, recentCandidates(), buildReplyPrompt(), REPLY_SYSTEM, buildExtractPrompt(), EXTRACT_SYSTEM (+12 more)
+Nodes (18): GET, maxDuration, POST, PUT, buildExtractPrompt(), EXTRACT_SYSTEM, wrapUntrusted(), buildGuardrailsPrompt() (+10 more)
 
-### Community 16 - "Payments Webhook Tests"
-Cohesion: 0.18
-Nodes (15): hmac(), LemonSchema, parseLemon(), parseStripe(), PaymentEvent, PaymentProvider, ProjectIdSchema, provider() (+7 more)
+### Community 16 - "payments.ts"
+Cohesion: 0.09
+Nodes (31): POST(), body, { record, send, after, revalidatePath }, signature, buildCheckoutUrl(), hmac(), LemonSchema, parseLemon() (+23 more)
 
 ### Community 17 - "v2-types.ts"
-Cohesion: 0.06
-Nodes (64): GALLERY_CATEGORIES, GALLERY_SEGMENTS, GalleryCategory, GallerySegment, GallerySort, GalleryToolbar(), BlockCardGlyph(), PreviewFrame() (+56 more)
+Cohesion: 0.10
+Nodes (41): ShowcaseInspectorModal(), CopyPillButton(), Block01XRay(), CATEGORY_SYMBOL, Block02Audit(), Block03RequiredWaste(), Block04CopyDiff(), Block05Strategy() (+33 more)
 
 ### Community 18 - "ElevenBlock Workspace"
 Cohesion: 0.10
 Nodes (20): AuditPayloadSchema, BlockContent(), BlockEnvelopeSchema, CopyDiffPayloadSchema, ElevenBlockResponse, ElevenBlockResponseSchema, ElevenBlockWorkspace(), ElevenBlockWorkspaceProps (+12 more)
 
-### Community 19 - "project-blocks.ts"
-Cohesion: 0.15
-Nodes (15): Block02Audit100Schema, Block04GapsDiffSchema, BLOCK_SCHEMAS, BlockKey, BLOCKS, PILLAR_WEIGHTS, buildBlockPrompt(), firstValue (+7 more)
+### Community 19 - "read.ts"
+Cohesion: 0.17
+Nodes (13): BLOCK_SCHEMAS, BLOCKS, PILLAR_WEIGHTS, getRadarTeasers(), readReport(), redactBlocks(), firstValue, refs (+5 more)
 
 ### Community 20 - "GitHub Client"
-Cohesion: 0.16
-Nodes (23): getGitHubOAuthToken(), client(), fetchRepoFiles(), GitHubAuthError, isAuthError(), isSafeRepoArtifact(), listRepoTree(), parseRepo() (+15 more)
+Cohesion: 0.18
+Nodes (21): client(), fetchRepoFiles(), GitHubAuthError, isAuthError(), isSafeRepoArtifact(), listRepoTree(), parseRepo(), PATH_SCORES (+13 more)
 
 ### Community 21 - "utils.ts"
-Cohesion: 0.15
-Nodes (15): TractionDiffMark(), iso(), ISO_SOURCES, isoPath(), PILLAR_CARDS, SymmetryRoutingAndMatrixSections(), SECURITY_PILLARS, WORDMARK_LETTERS (+7 more)
+Cohesion: 0.20
+Nodes (11): TractionDiffMark(), SECURITY_PILLARS, WORDMARK_LETTERS, WORKFLOW_NODES, PUBLIC_LINKS, WORKSPACE_LINKS, Logo(), LiquidMetalButtonProps (+3 more)
 
 ### Community 22 - "shadcn Config"
 Cohesion: 0.09
 Nodes (21): aliases, components, hooks, lib, ui, utils, iconLibrary, menuAccent (+13 more)
 
 ### Community 23 - "package.json"
-Cohesion: 0.08
-Nodes (26): dependencies, @ai-sdk/anthropic@^4.0.118, class-variance-authority@^0.7.1, @clerk/nextjs@^7.15.0, cn@^0.5.2, firecrawl@^4.58.0, framer-motion@^15.0.2, inngest@^4.27.0 (+18 more)
-
-### Community 24 - "next"
 Cohesion: 0.05
-Nodes (71): DELETE(), access(), GET(), Params, POST(), GET(), GET(), POST() (+63 more)
+Nodes (49): dependencies, @ai-sdk/anthropic@^4.0.118, @astryxdesign/cli@0.7.24, @astryxdesign/core@0.7.24, @astryxdesign/theme-neutral@0.7.24, class-variance-authority@^0.7.1, @clerk/ui@^1.47.5, cn@^0.5.2 (+41 more)
 
-### Community 25 - "tactile-platform-showcase.tsx"
-Cohesion: 0.13
-Nodes (15): AGENT_PIP_COLOR, MOOD_LABELS, MOOD_ORDER, PIP_PALETTES, PipAgentFace(), PipColor, PipMood, AGENTS (+7 more)
+### Community 24 - "getAuthUserId"
+Cohesion: 0.15
+Nodes (19): DELETE(), GET(), GET(), GET(), maxDuration, mock, params, deleteAccountData() (+11 more)
+
+### Community 25 - "react"
+Cohesion: 0.08
+Nodes (23): TelemetryFrame, AGENT_PIP_COLOR, MOOD_LABELS, MOOD_ORDER, PIP_PALETTES, PipAgentFace(), PipColor, PipMood (+15 more)
 
 ### Community 26 - "TypeScript Config"
 Cohesion: 0.11
 Nodes (18): compilerOptions, allowJs, esModuleInterop, incremental, isolatedModules, jsx, lib, module (+10 more)
 
 ### Community 27 - "lucide-react"
-Cohesion: 0.14
-Nodes (18): featured, LandingIconRail(), rows, looksLikeRepo(), MobbinHero(), STRIP_LINE_ONE_EXTRA_IDS, STRIP_LINE_TWO_IDS, ToolBrandIcon() (+10 more)
+Cohesion: 0.10
+Nodes (27): featured, LandingIconRail(), rows, looksLikeRepo(), MobbinHero(), STRIP_LINE_ONE_EXTRA_IDS, STRIP_LINE_TWO_IDS, AnimationStage() (+19 more)
 
 ### Community 28 - "full-platform-scan.ts"
-Cohesion: 0.09
-Nodes (43): AGGREGATORS, compareCompetitors(), CompetitorResearch, hostname(), key, own(), blocks, writeConversionCopy() (+35 more)
+Cohesion: 0.08
+Nodes (57): AGGREGATORS, compareCompetitors(), CompetitorResearch, hostname(), key, own(), blocks, writeConversionCopy() (+49 more)
 
 ### Community 29 - "GlassSurface.jsx"
 Cohesion: 0.09
@@ -281,52 +284,52 @@ Cohesion: 0.18
 Nodes (9): onRequestError, register(), ALLOWED_CONTEXTS, ScrubbableEvent, scrubSentryEvent(), ScrubUser, sentryOptions(), @sentry/nextjs@^11.24.0 (+1 more)
 
 ### Community 31 - "models.ts"
-Cohesion: 0.13
-Nodes (25): createOpenRouterClient(), DEFAULT_CHEAP_MODEL, DEFAULT_COPY_MODEL, DEFAULT_EMBED_MODEL, DEFAULT_EXTRACT_MODEL, embeddingModel(), FALLBACK_PAIRS, getFallbackModels() (+17 more)
+Cohesion: 0.27
+Nodes (13): createOpenRouterClient(), DEFAULT_CHEAP_MODEL, DEFAULT_COPY_MODEL, DEFAULT_EMBED_MODEL, DEFAULT_EXTRACT_MODEL, embeddingModel(), FALLBACK_PAIRS, getFallbackModels() (+5 more)
 
 ### Community 32 - "Master Build Prompts"
 Cohesion: 0.22
 Nodes (17): TractionDiff Master Build Prompts, Prompt 02 - SaaS Discovery Questions System, Prompt 04 - Category Competitor Engine, Prompt 06 - Tools Catalog & Brand Icons, Prompt 07 - 12-Block Zod Schemas & Anti-Slop Prompts, Prompt 08 - Inngest Orchestrator & SSE Stream, Prompt 09 - Paywall Redaction & Payment Webhooks, Prompt 13 - 12-Block Workspace UI (+9 more)
 
 ### Community 33 - "Root Layout & Theme"
-Cohesion: 0.13
-Nodes (15): AppClerkProvider, bricolageDisplay, jetbrainsMono, metadata, newsreaderSerif, RootLayout(), saansFallback, PaperGrainFilter() (+7 more)
+Cohesion: 0.19
+Nodes (10): AppClerkProvider, bricolageDisplay, jetbrainsMono, metadata, newsreaderSerif, RootLayout(), saansFallback, PaperGrainFilter() (+2 more)
 
 ### Community 34 - "tokens.ts"
-Cohesion: 0.11
-Nodes (19): ShortcutPillButton(), QUADRANT_PIECES, AGENT_PIPELINE_STEPS, DemoTarget, EXIT_VARIANTS, ExitDirection, POINTER_COORDS, SAMPLE_LEADS (+11 more)
+Cohesion: 0.10
+Nodes (20): QUADRANT_PIECES, FAQ_ITEMS, FREE_FEATURES, PASS_FEATURES, FloatingMobbinNavbarProps, NAV_ITEMS, MOBBIN_COLORS, MOBBIN_EASE (+12 more)
 
 ### Community 35 - "Workspace Showcase"
 Cohesion: 0.19
 Nodes (11): PreviewTab, SAMPLE_FEATURES, SAMPLE_RADAR, SourceMode, WorkspaceShowcase(), BrandMark(), FooterStage(), LETTERS (+3 more)
 
 ### Community 36 - "block-content.tsx"
-Cohesion: 0.26
-Nodes (21): AdsPlaybook(), AiPlaybookBlock(), Audit(), BlockContent(), Communities(), Competitors(), CopyDiffBlock(), GrowthRetentionBlock() (+13 more)
+Cohesion: 0.28
+Nodes (20): AdsPlaybook(), AiPlaybookBlock(), Audit(), BlockContent(), Communities(), Competitors(), CopyDiffBlock(), GrowthRetentionBlock() (+12 more)
 
 ### Community 37 - "MobbinLandingClient.tsx"
-Cohesion: 0.07
-Nodes (43): AuditInspectorModal(), AuditInspectorModalProps, defaultBlockForVariant(), INSPECTOR_BLOCKS, POST_TABS, PostChannel, AuditPreviewCard(), AuditPreviewCardProps (+35 more)
+Cohesion: 0.09
+Nodes (37): AuditInspectorModal(), AuditInspectorModalProps, defaultBlockForVariant(), INSPECTOR_BLOCKS, POST_TABS, PostChannel, AuditPreviewCard(), AuditPreviewCardProps (+29 more)
 
 ### Community 38 - "Repo Rules (AGENTS.md)"
 Cohesion: 0.14
 Nodes (3): AGENTS.md Repository Rules, MVP v0.1 Launch Status, Prompt 00 - Master Agent Rules & Mobbin Design Tokens
 
-### Community 39 - "catalog-engine.ts"
-Cohesion: 0.13
-Nodes (14): AdaptiveQuestionsSchema, Block10ToolsStackSchema, CreativeToolCategorySchema, BusinessModel, COMMON_SAAS_QUESTIONS, Intake, Stage, Database (+6 more)
+### Community 39 - "questions.ts"
+Cohesion: 0.22
+Nodes (10): access(), GET(), Params, POST(), AdaptiveQuestionsSchema, BusinessModel, COMMON_SAAS_QUESTIONS, Intake (+2 more)
 
 ### Community 40 - "vitest"
-Cohesion: 0.27
-Nodes (3): BANNED_TERMS, flagJargon(), vitest
+Cohesion: 0.14
+Nodes (13): GENERIC_CHANNELS, GuardrailValidation, isGenericChannel(), base, validateGuardrails(), Block02Audit100Schema, BlockKey, Guardrails (+5 more)
 
-### Community 41 - "report/page.tsx"
-Cohesion: 0.38
-Nodes (6): Loading(), ReportPreview(), ReportPreviewContent(), ThemeToggle(), Skeleton(), sampleReport()
+### Community 41 - "report-workspace.tsx"
+Cohesion: 0.14
+Nodes (19): ReportWorkspace(), Loading(), ReportPreview(), ReportPreviewContent(), ActiveAgents(), AgentActivity, AGENTS, TOOL_LABELS (+11 more)
 
-### Community 42 - "scan-telemetry-section.tsx"
-Cohesion: 0.12
-Nodes (20): ScanTelemetrySection(), ScanTelemetrySectionProps, TelemetryFrame, Animation, ScanTelemetryStage(), CopyDraftButton(), SuggestedPostsShowcase(), SuggestedPostsShowcaseProps (+12 more)
+### Community 42 - "view.ts"
+Cohesion: 0.20
+Nodes (9): Animation, ScanTelemetryStage(), BlockKeySchema, TelemetrySchema, BlockView, BlockViewSchema, RadarCardSchema, RadarTeaserSchema (+1 more)
 
 ### Community 43 - "Dev Dependencies"
 Cohesion: 0.11
@@ -336,37 +339,37 @@ Nodes (19): eslintConfig, devDependencies, eslint@^10, eslint-config-next@16.5.1
 Cohesion: 0.18
 Nodes (10): Direction Contract, Code-Grounded GTM Diagnostics, Shipped, Stuck Persona, ProofGate Product Blueprint, 14-Day MVP Build Plan, Channel Truth & Money Guardrails, Competitor Gap Matrix, Pricing Tripwire ($0 / $29 / $59) (+2 more)
 
-### Community 45 - "tactile-hero-section.tsx"
-Cohesion: 0.39
-Nodes (6): driftStyle(), PaperSculpture(), riseStyle(), SymWashButton(), TactileHeroSection(), TactileRadarCard()
+### Community 45 - "ShowcaseGrid.tsx"
+Cohesion: 0.17
+Nodes (14): GALLERY_CATEGORIES, GALLERY_SEGMENTS, GalleryCategory, GallerySegment, GallerySort, GalleryToolbar(), BlockCardGlyph(), PreviewFrame() (+6 more)
 
-### Community 46 - "read.ts"
-Cohesion: 0.39
-Nodes (6): getRadarTeasers(), readReport(), redactBlocks(), redactRadar(), isWithinDays(), now
+### Community 46 - "openrouter.ts"
+Cohesion: 0.22
+Nodes (12): resolveOpenRouterApiKey(), InvalidAgentEvidence, model(), Request, researchWithOpenRouter(), synthesizeWithOpenRouter(), call, chat (+4 more)
 
 ### Community 47 - "Button"
-Cohesion: 0.17
-Nodes (13): DeleteAccountButton(), setSignalStatus(), CopyButton(), RadarFeed(), GlobalError(), SubmitButton(), AuroraProps, Button() (+5 more)
+Cohesion: 0.19
+Nodes (14): DeleteAccountButton(), setSignalStatus(), CopyButton(), RadarFeed(), age(), PLATFORMS, RadarFilters, STATUSES (+6 more)
 
-### Community 48 - "Live Scan Telemetry Modal"
-Cohesion: 0.14
-Nodes (15): formatElapsed(), LiveScanTelemetryModal(), LiveScanTelemetryModalProps, ORBIT_TOOLS, PIPELINE_STAGES, ScanTelemetryEvent, ScanTelemetryEventSchema, TelemetryAnimationType (+7 more)
+### Community 48 - "v2-adapter.ts"
+Cohesion: 0.15
+Nodes (11): ADR-0006, MicroICPSchema, FeatureRow, MicroIcpArraySchema, ProjectRow, baseProject, baseSignals, Block02Payload (+3 more)
 
 ### Community 49 - "Database Tables & RLS"
 Cohesion: 0.18
 Nodes (9): channel_guardrails table, competitors table, copy_audits table, project_features table, projects table, radar_signals table, scan_events table, RLS matrix (+1 more)
 
 ### Community 50 - "symmetry-stack-section.tsx"
-Cohesion: 0.39
-Nodes (7): FIELD_ROW_1, FIELD_ROW_2, gfxIso(), gfxPath(), GraphicsStageScene(), STACK_CARDS, StackCardItem()
+Cohesion: 0.20
+Nodes (12): driftStyle(), PaperSculpture(), riseStyle(), FIELD_ROW_1, FIELD_ROW_2, gfxIso(), gfxPath(), GraphicsStageScene() (+4 more)
 
 ### Community 51 - "Radar Refresh Actions"
-Cohesion: 0.26
-Nodes (10): queueRadarRefresh(), retryRadar(), RetryRadarSchema, SetStatusSchema, hasValidationPass(), isPaymentBypassed(), isUnlimitedAccount(), canTransition() (+2 more)
+Cohesion: 0.27
+Nodes (8): queueRadarRefresh(), retryRadar(), RetryRadarSchema, SetStatusSchema, isUnlimitedAccount(), canTransition(), SignalStatus, TRANSITIONS
 
 ### Community 52 - "tools.ts"
-Cohesion: 0.10
-Nodes (24): GET(), Input, createAgentTools(), postPaths, postSites, queryInput, RepoArtifact, ResearchLink (+16 more)
+Cohesion: 0.12
+Nodes (23): checkJargonAndSlop(), createAgentTools(), postPaths, postSites, queryInput, RepoArtifact, ResearchLink, SearchPlatform (+15 more)
 
 ### Community 54 - "Payments & Entitlements"
 Cohesion: 0.22
@@ -385,8 +388,8 @@ Cohesion: 0.25
 Nodes (8): Playwright Design Check Script, axe-core WCAG 2.2 AA Audit, /design-check Fixture Routes, Finish Review Verdict, Material Fixes (Truth, Contrast, Hit Areas, DESIGN.md), Interaction Check Script, Keyboard Navigation Verification, Light-Theme Contrast Audit
 
 ### Community 58 - "sample-report.tsx"
-Cohesion: 0.19
-Nodes (15): Posts(), IntentMeter(), HeroReport(), sampleCopy, SampleReport(), ScoreRing(), Alert(), AlertDescription() (+7 more)
+Cohesion: 0.27
+Nodes (12): Posts(), IntentMeter(), HeroReport(), sampleCopy, SampleReport(), ScoreRing(), Tabs(), TabsContent() (+4 more)
 
 ### Community 59 - "Package Scripts"
 Cohesion: 0.22
@@ -397,32 +400,32 @@ Cohesion: 0.25
 Nodes (6): Live Buyer & Pain-Point Radar, Agent Reach Bridge README, Serper/HN Algolia/Firecrawl/Jina Fallback, Bridge Python Dependencies, Prompt 05 - Multi-Platform Pain Radar, Live Pain-Point Radar (Block 09)
 
 ### Community 61 - "RLS Verification Script"
-Cohesion: 0.28
-Nodes (7): admin, check(), passwordA, passwordB, readDenied(), stamp, writeDenied()
+Cohesion: 0.24
+Nodes (8): @supabase/supabase-js, admin, check(), passwordA, passwordB, readDenied(), stamp, writeDenied()
 
 ### Community 62 - "Cost Limits & Budgets"
 Cohesion: 0.25
 Nodes (8): regenerateReply server action, Context trimming limits, Rate limits and abuse controls, Firecrawl capacity, Gross-margin measurement, LIMITS cost guard object, Per-audit request budget, Spend alarms
 
-### Community 63 - "payments/route.test.ts"
-Cohesion: 0.40
-Nodes (3): body, { record, send, after, revalidatePath }, signature
+### Community 63 - "suggested-posts-showcase.tsx"
+Cohesion: 0.29
+Nodes (9): ScanTelemetrySection(), ScanTelemetrySectionProps, CopyDraftButton(), SuggestedPostsShowcase(), SuggestedPostsShowcaseProps, VerifiedBadgeIcon(), Block08SamplePostsSchema, Text (+1 more)
 
 ### Community 64 - "app/page.tsx"
-Cohesion: 0.18
-Nodes (24): AuthAwareNavbar(), Home(), AuthAwareNavbar(), instant, PricingPage(), WAITLIST_MSG, AuthAwareNavbar(), ToolsPage() (+16 more)
+Cohesion: 0.15
+Nodes (29): AuthAwareNavbar(), Home(), AuthAwareNavbar(), instant, PricingPage(), WAITLIST_MSG, AuthAwareNavbar(), ToolsPage() (+21 more)
 
 ### Community 65 - "Feature Roadmap Status"
 Cohesion: 0.33
 Nodes (3): Live Buyer Radar + Reply Composer (F4), Validation Pass pricing tier, Paywall card
 
 ### Community 66 - "ScanBranchedTree.tsx"
-Cohesion: 0.23
-Nodes (9): BLOCK_ICONS, ScanPipelineStage, STAGE_ICONS, BranchedMenu(), DEFAULT_ITEMS, renderIcon(), toSet(), @hugeicons/core-free-icons@^4.5.0 (+1 more)
+Cohesion: 0.13
+Nodes (18): formatElapsed(), LiveScanTelemetryModal(), LiveScanTelemetryModalProps, ORBIT_TOOLS, PIPELINE_STAGES, ScanTelemetryEvent, ScanTelemetryEventSchema, TelemetryAnimationType (+10 more)
 
 ### Community 67 - "redact.test.ts"
-Cohesion: 0.29
-Nodes (5): audit, CopyRow, GuardrailRow, guardrails, SignalRow
+Cohesion: 0.20
+Nodes (7): audit, CopyRow, GuardrailRow, guardrails, SignalRow, Database, TableDef
 
 ### Community 68 - "Working Model & Phases"
 Cohesion: 0.33
@@ -437,24 +440,32 @@ Cohesion: 0.50
 Nodes (4): Branch protection, Deployment flow, Pull-request CI checks, Rollback plan
 
 ### Community 96 - "cn"
-Cohesion: 0.13
-Nodes (12): ToolIcon(), Tools(), Input(), Select(), SelectContent(), SelectItem(), SelectScrollDownButton(), SelectScrollUpButton() (+4 more)
+Cohesion: 0.12
+Nodes (13): ToolIcon(), Tools(), Input(), Progress(), Select(), SelectContent(), SelectItem(), SelectScrollDownButton() (+5 more)
 
-### Community 97 - "resend.ts"
-Cohesion: 0.23
-Nodes (13): getUserEmailById(), captureServerEvent(), auditReadyEmail(), client(), EmailError, EmailMessage, escapeHtml(), from() (+5 more)
+### Community 97 - "SaasDiscoveryWizard.tsx"
+Cohesion: 0.17
+Nodes (19): POST(), createProject(), field(), ERRORS, instant, AdaptiveQuestion, CATEGORIES, CHANNELS (+11 more)
+
+### Community 98 - "track"
+Cohesion: 0.43
+Nodes (4): MobbinRedactedGate(), loadPostHog(), PostHog, track()
 
 ### Community 99 - "Aurora.jsx"
 Cohesion: 0.52
 Nodes (6): Aurora(), clamp(), compile(), link(), toOklch(), unwrapHues()
 
+### Community 100 - "full-platform-scan.test.ts"
+Cohesion: 0.40
+Nodes (3): activeAgents, agentTimeline, projectUpdates
+
+### Community 101 - "proxy.ts"
+Cohesion: 0.67
+Nodes (3): clerkHandler, config, proxy()
+
 ### Community 102 - "BranchedMenu.d.ts"
 Cohesion: 0.33
 Nodes (5): BranchedMenuChildItem, BranchedMenuItem, BranchedMenuProps, @hugeicons/react@^1.1.11, @hugeicons/react
-
-### Community 103 - "text.ts"
-Cohesion: 0.30
-Nodes (8): client(), FirecrawlQuotaError, isQuotaError(), mapSite(), scrapePages(), deriveHeroCopy(), firstHeading(), SECRET_PATTERNS
 
 ### Community 104 - "Lightfall.jsx"
 Cohesion: 0.70
@@ -466,24 +477,24 @@ Nodes (4): clamp(), compile(), Lightfall(), link()
 
 ## Knowledge Gaps
 - **86 isolated node(s):** `ADR-0006`, `lib/supabase/admin.ts service role`, `Clarity Score (0-100)`, `Ten Dogfood Audits`, `HN Algolia Search` (+81 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 563 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 564 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **29 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `react` connect `Button` to `Badge`, `package.json`, `v2-types.ts`, `ElevenBlock Workspace`, `utils.ts`, `package.json`, `next`, `tactile-platform-showcase.tsx`, `lucide-react`, `GlassSurface.jsx`, `Root Layout & Theme`, `tokens.ts`, `Workspace Showcase`, `block-content.tsx`, `MobbinLandingClient.tsx`, `report/page.tsx`, `scan-telemetry-section.tsx`, `tactile-hero-section.tsx`, `Live Scan Telemetry Modal`, `symmetry-stack-section.tsx`, `sample-report.tsx`, `app/page.tsx`, `ScanBranchedTree.tsx`, `cn`, `Aurora.jsx`, `BranchedMenu.d.ts`, `Lightfall.jsx`?**
-  _High betweenness centrality (0.129) - this node is a cross-community bridge._
+- **Why does `react` connect `react` to `Badge`, `session.ts`, `dialog.tsx`, `v2-types.ts`, `ElevenBlock Workspace`, `utils.ts`, `package.json`, `lucide-react`, `GlassSurface.jsx`, `Root Layout & Theme`, `tokens.ts`, `Workspace Showcase`, `block-content.tsx`, `MobbinLandingClient.tsx`, `report-workspace.tsx`, `ShowcaseGrid.tsx`, `Button`, `symmetry-stack-section.tsx`, `sample-report.tsx`, `suggested-posts-showcase.tsx`, `app/page.tsx`, `ScanBranchedTree.tsx`, `cn`, `SaasDiscoveryWizard.tsx`, `Aurora.jsx`, `BranchedMenu.d.ts`, `Lightfall.jsx`?**
+  _High betweenness centrality (0.121) - this node is a cross-community bridge._
 - **What connects `ADR-0006`, `lib/supabase/admin.ts service role`, `Clarity Score (0-100)` to the rest of the system?**
   _86 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `Badge` be split into smaller, more focused modules?**
-  _Cohesion score 0.14153561517113783 - nodes in this community are weakly interconnected._
-- **Why does `zod` connect `schemas.ts` to `Badge`, `package.json`, `Hacker News Scanner`, `refresh-radar.ts`, `redact.ts`, `Agent Reach Client`, `serper.ts`, `scraper-agent.ts`, `Payments Webhook Tests`, `ElevenBlock Workspace`, `project-blocks.ts`, `GitHub Client`, `package.json`, `next`, `full-platform-scan.ts`, `models.ts`, `block-content.tsx`, `catalog-engine.ts`, `scan-telemetry-section.tsx`, `Live Scan Telemetry Modal`, `Radar Refresh Actions`, `tools.ts`, `resend.ts`?**
-  _High betweenness centrality (0.087) - this node is a cross-community bridge._
-- **Should `package.json` be split into smaller, more focused modules?**
-  _Cohesion score 0.1 - nodes in this community are weakly interconnected._
-- **Why does `next` connect `next` to `Badge`, `package.json`, `refresh-radar.ts`, `[projectId]/page.tsx`, `v2-types.ts`, `ElevenBlock Workspace`, `utils.ts`, `package.json`, `tactile-platform-showcase.tsx`, `lucide-react`, `Root Layout & Theme`, `tokens.ts`, `Workspace Showcase`, `block-content.tsx`, `MobbinLandingClient.tsx`, `report/page.tsx`, `tactile-hero-section.tsx`, `Button`, `Live Scan Telemetry Modal`, `symmetry-stack-section.tsx`, `Radar Refresh Actions`, `app/page.tsx`?**
-  _High betweenness centrality (0.056) - this node is a cross-community bridge._
+- **Should `Architecture Decisions & Rules` be split into smaller, more focused modules?**
+  _Cohesion score 0.057004830917874394 - nodes in this community are weakly interconnected._
+- **Why does `zod` connect `full-platform-scan.ts` to `limits.ts`, `ai.ts`, `redact.ts`, `Agent Reach Client`, `schemas.ts`, `admin.ts`, `scraper-agent.ts`, `payments.ts`, `ElevenBlock Workspace`, `GitHub Client`, `package.json`, `getAuthUserId`, `react`, `block-content.tsx`, `questions.ts`, `report-workspace.tsx`, `view.ts`, `openrouter.ts`, `Radar Refresh Actions`, `tools.ts`, `ScanBranchedTree.tsx`, `SaasDiscoveryWizard.tsx`?**
+  _High betweenness centrality (0.077) - this node is a cross-community bridge._
+- **Should `System Architecture Overview` be split into smaller, more focused modules?**
+  _Cohesion score 0.049494949494949494 - nodes in this community are weakly interconnected._
+- **Why does `next` connect `utils.ts` to `Badge`, `session.ts`, `dialog.tsx`, `admin.ts`, `payments.ts`, `v2-types.ts`, `ElevenBlock Workspace`, `package.json`, `getAuthUserId`, `react`, `lucide-react`, `Root Layout & Theme`, `tokens.ts`, `Workspace Showcase`, `block-content.tsx`, `MobbinLandingClient.tsx`, `questions.ts`, `report-workspace.tsx`, `Button`, `symmetry-stack-section.tsx`, `Radar Refresh Actions`, `app/page.tsx`, `SaasDiscoveryWizard.tsx`, `track`, `proxy.ts`?**
+  _High betweenness centrality (0.068) - this node is a cross-community bridge._
 
 ### Low-confidence Hints
 _AMBIGUOUS edges — the extractor was unsure. Verify before acting on these._

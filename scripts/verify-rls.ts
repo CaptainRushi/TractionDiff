@@ -279,6 +279,28 @@ try {
     } else readDenied(`anonymous cannot read ${table}`, error, data);
   }
 
+  // 0006 granted table-level SELECT on tools_catalog; 0015 must expose every public column except embedding.
+  const { error: catalogEmbeddingError } = await anon
+    .from('tools_catalog')
+    .select('slug,embedding')
+    .limit(1);
+  check(
+    'anonymous cannot select tools_catalog.embedding',
+    Boolean(catalogEmbeddingError) &&
+      (catalogEmbeddingError?.code === '42501' ||
+        /permission denied/i.test(catalogEmbeddingError?.message ?? '')),
+    catalogEmbeddingError?.message ?? 'query succeeded',
+  );
+  const { data: publicCatalog, error: publicCatalogError } = await anon
+    .from('tools_catalog')
+    .select('slug,name,category')
+    .limit(1);
+  check(
+    'anonymous reads public tools_catalog columns',
+    !publicCatalogError && (publicCatalog?.length ?? 0) > 0,
+    publicCatalogError?.message ?? 'no rows',
+  );
+
   const { error: waitlistInsertError } = await anon
     .from('waitlist')
     .insert({ email: waitlistEmail });

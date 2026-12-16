@@ -312,10 +312,10 @@
     "semantic_hash": ""
   },
   "scripts/verify-rls.ts": {
-    "mtime": 1797140826.7747314,
-    "seen": 1797254203.927023,
-    "ast_hash": "e00ea30d9dbee136e2770595410f2f3c",
-    "semantic_hash": "e00ea30d9dbee136e2770595410f2f3c"
+    "mtime": 1797425076.1885571,
+    "seen": 1797425294.3100352,
+    "ast_hash": "4355db174b1a5ba400c2bd9a3bae8d61",
+    "semantic_hash": ""
   },
   "supabase/migrations/0001_init.sql": {
     "mtime": 1796808602.8483107,
@@ -432,9 +432,9 @@
     "semantic_hash": "80b89d7c5bebdb828e3f1399048d3d39"
   },
   "docs/09-MEMORY.md": {
-    "mtime": 1797342250.6313686,
-    "seen": 1797342284.0918088,
-    "ast_hash": "58eaf7290e4cf920cd1764328abdbbc0",
+    "mtime": 1797425247.9085913,
+    "seen": 1797425294.3131576,
+    "ast_hash": "5551d8f78552ee4b037ddc10564d101d",
     "semantic_hash": ""
   },
   "docs/10-DECISIONS.md": {
@@ -1572,16 +1572,16 @@
     "semantic_hash": ""
   },
   "lib/scanners/radar.test.ts": {
-    "mtime": 1797141380.1580718,
-    "seen": 1797254203.9228046,
-    "ast_hash": "42d914b0a186e86b678a794b2d055faf",
-    "semantic_hash": "42d914b0a186e86b678a794b2d055faf"
+    "mtime": 1797425089.477834,
+    "seen": 1797425294.3075662,
+    "ast_hash": "70652bd02c4138d7d9c4d3600c84c2a4",
+    "semantic_hash": ""
   },
   "lib/scanners/radar.ts": {
-    "mtime": 1797141380.1580718,
-    "seen": 1797254203.922807,
-    "ast_hash": "1ddf4cd9bf2bd7b244cf23e8652c5bfa",
-    "semantic_hash": "1ddf4cd9bf2bd7b244cf23e8652c5bfa"
+    "mtime": 1797425076.2168007,
+    "seen": 1797425294.3075686,
+    "ast_hash": "bb1d7caae727d61042c89b24939c3913",
+    "semantic_hash": ""
   },
   "lib/scanners/website.test.ts": {
     "mtime": 1797254506.14672,
@@ -1722,9 +1722,9 @@
     "semantic_hash": ""
   },
   "astryx.config.mjs": {
-    "mtime": 1797254505.9684083,
-    "seen": 1797342121.614802,
-    "ast_hash": "23b358b89d0d84747f39d4a7f28d796c",
+    "mtime": 1797418529.5987022,
+    "seen": 1797425294.2796996,
+    "ast_hash": "eb81a573965df8812e66fcd3df0b5cd3",
     "semantic_hash": ""
   },
   "components/brand/paper-grain-filter.tsx": {
@@ -1980,9 +1980,9 @@
     "semantic_hash": ""
   },
   "lib/agents/tools.ts": {
-    "mtime": 1797254506.105225,
-    "seen": 1797342121.618824,
-    "ast_hash": "e1eaecb28479824c7dcf2320644b0c10",
+    "mtime": 1797418591.4494185,
+    "seen": 1797425294.2928665,
+    "ast_hash": "399714937b2f65511a226cdc12a66c31",
     "semantic_hash": ""
   },
   "lib/clients/agent-web.ts": {

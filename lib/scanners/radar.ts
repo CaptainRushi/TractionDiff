@@ -38,41 +38,56 @@ const RedditListingSchema = z.object({
 export async function searchRedditPublicJson(query: string): Promise<SearchHit[]> {
   const clean = query.trim().slice(0, 120);
   if (!clean) return [];
+  const url = `https://www.reddit.com/search.json?q=${encodeURIComponent(clean)}&sort=new&t=week&limit=10`;
+  let response: Response;
   try {
-    const url = `https://www.reddit.com/search.json?q=${encodeURIComponent(clean)}&sort=new&t=week&limit=10`;
-    const response = await fetch(url, {
+    response = await fetch(url, {
       headers: { 'User-Agent': 'TractionDiff/1.0 (+https://tractiondiff.dev)' },
       signal: AbortSignal.timeout(10_000),
     });
-    if (!response.ok) return [];
-    const parsed = RedditListingSchema.safeParse(await response.json());
-    if (!parsed.success) return [];
-
-    return (parsed.data.data?.children ?? []).flatMap(({ data }) => {
-      if (!data.permalink) return [];
-      const canonical = normalizeExternalUrl(`https://www.reddit.com${data.permalink}`);
-      if (!canonical) return [];
-      return [
-        {
-          platform: 'reddit' as const,
-          communityName: data.subreddit ?? null,
-          url: canonical,
-          title: data.title ? truncate(redactSecrets(data.title), 240) : null,
-          snippet: truncate(
-            redactSecrets(data.selftext?.trim() || data.title || ''),
-            LIMITS.MAX_SNIPPET_CHARS,
-          ),
-          author: data.author ?? null,
-          publishedAt:
-            typeof data.created_utc === 'number'
-              ? new Date(data.created_utc * 1000).toISOString()
-              : null,
-        },
-      ];
-    });
-  } catch {
-    return [];
+  } catch (error) {
+    throw new Error(
+      `Reddit Public JSON request failed: ${error instanceof Error ? error.message : String(error)}`,
+    );
   }
+  if (!response.ok) {
+    throw new Error(`Reddit Public JSON returned HTTP ${response.status}`);
+  }
+  let payload: unknown;
+  try {
+    payload = await response.json();
+  } catch (error) {
+    throw new Error(
+      `Reddit Public JSON returned invalid JSON: ${error instanceof Error ? error.message : String(error)}`,
+    );
+  }
+  const parsed = RedditListingSchema.safeParse(payload);
+  if (!parsed.success) {
+    throw new Error('Reddit Public JSON returned an unexpected response shape');
+  }
+
+  return (parsed.data.data?.children ?? []).flatMap(({ data }) => {
+    if (!data.permalink) return [];
+    const canonical = normalizeExternalUrl(`https://www.reddit.com${data.permalink}`);
+    if (!canonical) return [];
+    return [
+      {
+        platform: 'reddit' as const,
+        communityName: data.subreddit ?? null,
+        url: canonical,
+        title: data.title ? truncate(redactSecrets(data.title), 240) : null,
+        snippet: truncate(
+          redactSecrets(data.selftext?.trim() || data.title || ''),
+          LIMITS.MAX_SNIPPET_CHARS,
+        ),
+        author: data.author ?? null,
+        publishedAt:
+          typeof data.created_utc === 'number'
+            ? new Date(data.created_utc * 1000).toISOString()
+            : null,
+      },
+    ];
+  });
 }
 
 export interface RadarCollectorDeps {
@@ -181,10 +196,18 @@ export async function collectRadarCandidates(
   if (terms.length && !rawHits.some((hit) => hit.platform === 'reddit')) {
     backends.push('Reddit Public JSON');
     const results = await Promise.allSettled(terms.map((term) => deps.searchRedditFallback(term)));
+    const fallbackWarnings = new Set<string>();
     for (const result of results) {
       if (result.status === 'fulfilled') rawHits.push(...result.value);
-      else failures += 1;
+      else {
+        failures += 1;
+        const reason = result.reason instanceof Error ? result.reason.message : String(result.reason);
+        fallbackWarnings.add(
+          `Reddit Public JSON unavailable (${reason}); continued with remaining radar sources.`,
+        );
+      }
     }
+    warnings.push(...fallbackWarnings);
   }
 
   const cutoff = radarWindowStart();

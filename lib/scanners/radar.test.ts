@@ -2,7 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('server-only', () => ({}));
 
-import { collectRadarCandidates } from './radar';
+import { collectRadarCandidates, searchRedditPublicJson } from './radar';
+import { searchHN } from '@/lib/clients/hackernews';
 
 const recentIso = () => new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString();
 const staleIso = () => new Date(Date.now() - 14 * 24 * 60 * 60 * 1000).toISOString();
@@ -109,5 +110,68 @@ describe('collectRadarCandidates', () => {
     expect(result.backends).toEqual(['HN Algolia', 'Reddit Public JSON']);
     expect(result.candidates).toHaveLength(1);
     expect(result.failures).toBe(0);
+  });
+
+  it('surfaces a Reddit Public JSON 403 as a failure and warning while keeping HN Algolia hits', async () => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.includes('reddit.com')) return new Response('Blocked', { status: 403 });
+      if (url.includes('hn.algolia.com')) {
+        return new Response(
+          JSON.stringify({
+            hits: [
+              {
+                objectID: '4242',
+                title: 'Ask HN: pricing page copy audit?',
+                story_text: 'Need help with positioning',
+                author: 'founder',
+                created_at_i: Math.floor(Date.now() / 1000) - 60,
+              },
+            ],
+          }),
+          { status: 200, headers: { 'content-type': 'application/json' } },
+        );
+      }
+      throw new Error(`Unexpected fetch: ${url}`);
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    try {
+      const result = await collectRadarCandidates(
+        { keywords: ['pricing audit'] },
+        {
+          hasAgentReach: () => false,
+          hasSerper: () => false,
+          searchX: vi.fn(async () => []),
+          searchRedditBridge: vi.fn(async () => []),
+          searchSerper: vi.fn(async () => []),
+          searchHn: searchHN,
+          searchRedditFallback: searchRedditPublicJson,
+        },
+      );
+
+      expect(result.candidates.length).toBeGreaterThan(0);
+      expect(result.failures).toBeGreaterThanOrEqual(1);
+      expect(result.warnings.some((warning) => /Reddit Public JSON unavailable.*403/.test(warning))).toBe(true);
+      expect(result.backends).toContain('Reddit Public JSON');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('throws explicit errors for Reddit Public JSON schema failures and network errors', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(JSON.stringify({ data: { children: 'not-an-array' } }), { status: 200 })),
+    );
+    await expect(searchRedditPublicJson('pricing audit')).rejects.toThrow(/unexpected response/i);
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        throw new Error('network down');
+      }),
+    );
+    await expect(searchRedditPublicJson('pricing audit')).rejects.toThrow(/Reddit Public JSON request failed.*network down/i);
+    vi.unstubAllGlobals();
   });
 });
