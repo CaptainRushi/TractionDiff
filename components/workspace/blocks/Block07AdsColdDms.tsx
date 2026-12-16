@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { CopyPillButton } from '@/components/shared/copy-pill-button';
+import { PlatformIcon } from '@/components/shared/platform-icon';
 import type { Block07Payload } from '@/lib/design/v2-types';
 import { cn } from '@/lib/utils';
 
@@ -74,7 +75,12 @@ export function Block07AdsColdDms({ data }: { data: Block07Payload }) {
             <tbody className="divide-y divide-foreground/[0.06]">
               {data.paidBlueprints.map((row) => (
                 <tr key={row.network} className="align-top">
-                  <td className="px-5 py-4 type-label-sm text-foreground">{row.network}</td>
+                  <td className="px-5 py-4 type-label-sm text-foreground">
+                    <span className="inline-flex items-center gap-2">
+                      <PlatformIcon platform={row.network} />
+                      <span>{row.network}</span>
+                    </span>
+                  </td>
                   <td className="px-5 py-4 type-caption text-muted-foreground">{row.prerequisiteGate}</td>
                   <td className="px-5 py-4 type-caption font-semibold tabular-nums text-foreground">
                     {row.maxStarterBudget}
@@ -97,13 +103,14 @@ export function Block07AdsColdDms({ data }: { data: Block07Payload }) {
                 type="button"
                 onClick={() => setDmPlatform(dm.platform)}
                 className={cn(
-                  'h-9 rounded-full px-4 type-caption font-semibold transition duration-150 cursor-pointer',
+                  'inline-flex h-9 items-center gap-1.5 rounded-full px-4 type-caption font-semibold transition duration-150 cursor-pointer',
                   dmPlatform === dm.platform
                     ? 'bg-foreground text-card'
                     : 'bg-muted text-foreground hover:bg-foreground/10',
                 )}
               >
-                {dm.platform}
+                <PlatformIcon platform={dm.platform} inverted={dmPlatform === dm.platform} />
+                <span>{dm.platform}</span>
               </button>
             ))}
           </div>

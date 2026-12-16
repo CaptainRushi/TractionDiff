@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Boxes } from 'lucide-react';
+import { resolveLocalLogoPath } from '@/lib/config/icon-resolver';
 import { cn } from '@/lib/utils';
 
 export function ToolBrandIcon({
@@ -19,8 +20,16 @@ export function ToolBrandIcon({
   className?: string;
   decorative?: boolean;
 }) {
-  const [stage, setStage] = useState<'primary' | 'fallback' | 'monogram'>('primary');
-  const src = stage === 'primary' ? primarySvgUrl : fallbackFaviconUrl;
+  const localSrc = resolveLocalLogoPath(primarySvgUrl, fallbackFaviconUrl);
+  const [stage, setStage] = useState<'local' | 'primary' | 'fallback' | 'monogram'>(
+    localSrc ? 'local' : 'primary',
+  );
+  const src =
+    stage === 'local'
+      ? localSrc ?? primarySvgUrl
+      : stage === 'primary'
+        ? primarySvgUrl
+        : fallbackFaviconUrl;
   const padding = size <= 36 ? 6 : size <= 48 ? 9 : 11;
   const radius = size <= 36 ? 10 : size <= 48 ? 14 : 16;
 
@@ -47,9 +56,9 @@ export function ToolBrandIcon({
           width={size - padding * 2}
           height={size - padding * 2}
           className="h-full w-full object-contain"
-          loading="lazy"
           onError={() => {
-            if (stage === 'primary') setStage('fallback');
+            if (stage === 'local') setStage('primary');
+            else if (stage === 'primary') setStage('fallback');
             else setStage('monogram');
           }}
         />

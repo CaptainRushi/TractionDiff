@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { CopyPillButton } from '@/components/shared/copy-pill-button';
+import { PlatformIcon } from '@/components/shared/platform-icon';
 import type { Block08Payload } from '@/lib/design/v2-types';
 import { cn } from '@/lib/utils';
 
@@ -20,13 +21,14 @@ export function Block08SamplePosts({ data }: { data: Block08Payload }) {
             type="button"
             onClick={() => setSelectedChannel(post.channel)}
             className={cn(
-              'h-9 rounded-full px-4 type-caption font-semibold transition duration-150 cursor-pointer',
+              'inline-flex h-9 items-center gap-1.5 rounded-full px-4 type-caption font-semibold transition duration-150 cursor-pointer',
               active.channel === post.channel
                 ? 'bg-foreground text-card'
                 : 'bg-muted text-foreground hover:bg-foreground/10',
             )}
           >
-            {post.channel}
+            <PlatformIcon platform={post.channel} inverted={active.channel === post.channel} />
+            <span>{post.channel}</span>
           </button>
         ))}
       </div>
