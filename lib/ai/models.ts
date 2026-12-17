@@ -38,6 +38,9 @@ export function resolveOpenRouterApiKey(): string | null {
 
 export function getFallbackModels(primary: string): string[] {
   if (primary === 'openrouter/free') return ['openrouter/free'];
+  if (primary.endsWith(':free')) {
+    return [...new Set([primary, 'z-ai/glm-5.3:free', 'google/gemma-4-31b-it:free'])];
+  }
   const fallback = FALLBACK_PAIRS[primary] ?? (primary === 'openai/gpt-4o' ? DEFAULT_EXTRACT_MODEL : 'openai/gpt-4o');
   return [...new Set([primary, fallback])];
 }

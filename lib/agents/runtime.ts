@@ -151,6 +151,7 @@ export async function runSpecializedAgent<S extends z.ZodType, T>(config: Config
 
   let output: z.infer<S> | null = null;
   let notes = '';
+  let lastDiagnostic: string | null = null;
   try {
     primaryModel = chooseModel(config.model);
     currentModel = primaryModel;
@@ -168,7 +169,9 @@ ${untrusted('source references and evidence', JSON.stringify({ refs: context.sou
           prepareStep: config.prepareStep?.(research),
         });
       } catch (err) {
-        console.error(`[agent:${name}] research error:`, err instanceof Error ? `${err.name}: ${err.message}` : err);
+        const msg = err instanceof Error ? `${err.name}: ${err.message}` : String(err);
+        lastDiagnostic = truncate(redactSecrets(msg), 180);
+        console.error(`[agent:${name}] research error:`, msg);
         warn(title + ' research ended early. Synthesis used the evidence collected.');
       }
     }
@@ -182,7 +185,9 @@ ${untrusted('research notes', truncate(notes, LIMITS.MAX_COMPETITOR_EVIDENCE_CHA
       validate: config.validate ? (value) => config.validate!(value, research) : undefined,
     });
   } catch (err) {
-    console.error(`[agent:${name}] synthesis error:`, err instanceof Error ? `${err.name}: ${err.message}` : err);
+    const msg = err instanceof Error ? `${err.name}: ${err.message}` : String(err);
+    lastDiagnostic = truncate(redactSecrets(msg), 180);
+    console.error(`[agent:${name}] synthesis error:`, msg);
     warn(title + ' could not synthesize a validated report.');
   }
   await traceWrites;
@@ -200,7 +205,7 @@ ${untrusted('research notes', truncate(notes, LIMITS.MAX_COMPETITOR_EVIDENCE_CHA
     if (update.error) throw update.error;
   }
   const status = produced.length === 0 ? 'failed' : warnings.size || produced.length < config.blocks.length ? 'partial' : 'completed';
-  const errorMessage = [...warnings].join(' ');
+  const errorMessage = [...warnings, ...(lastDiagnostic ? [`[${lastDiagnostic}]`] : [])].join(' ');
   const complete = await db.from('agent_runs').update({
     ...totals, status, error_message: errorMessage || null, blocks_produced: produced, completed_at: new Date().toISOString(),
   }).eq('id', id);
