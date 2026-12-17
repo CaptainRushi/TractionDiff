@@ -35,22 +35,30 @@ export function compareCompetitors(job: AgentJob, input: { ownUrl: string | null
       untrusted('verified competitor links', JSON.stringify([...links.values()])),
     validate: (result, { links }) => {
       const domains = new Set<string>();
+      const linkUrls = [...links.keys()];
       const matrix = result[key];
       for (const rival of matrix.competitors) {
         const website = normalizeExternalUrl(rival.website_url);
         const domain = website && hostname(website);
-        if (!website || !domain || !links.has(website) || own(domain, ownDomain) || domains.has(domain) ||
-            AGGREGATORS.some((aggregator) => own(domain, aggregator))) throw new Error('Unverified rival');
-        if (![...rival.evidence_urls, ...rival.what_they_do_poorly.map((item) => item.source_ref),
-          ...rival.features_they_have_you_dont.map((item) => item.source_ref)].every((url) => {
+        const domainInLinks = Boolean(domain && linkUrls.some((url) => own(hostname(url), domain)));
+        if (!website || !domain || (!links.has(website) && !domainInLinks) || own(domain, ownDomain) || domains.has(domain) ||
+            AGGREGATORS.some((aggregator) => own(domain, aggregator))) {
+          throw new Error(`Unverified rival: ${rival.website_url}`);
+        }
+        const baseName = rival.name.toLowerCase().replace(/\.\w+$/, '').trim();
+        const refs = [...rival.evidence_urls, ...rival.what_they_do_poorly.map((item) => item.source_ref),
+          ...rival.features_they_have_you_dont.map((item) => item.source_ref)];
+        for (const url of refs) {
           const hit = links.get(url);
-          return hit && (own(hostname(url), domain) || (hit.title + ' ' + hit.snippet).toLowerCase().includes(rival.name.toLowerCase()));
-        })) throw new Error('Unverified rival evidence');
+          if (!hit || (!own(hostname(url), domain) && !(baseName && (hit.title + ' ' + hit.snippet).toLowerCase().includes(baseName)))) {
+            throw new Error(`Unverified rival evidence (${rival.name}): ${url}`);
+          }
+        }
         rival.domain = domain;
-        rival.website_url = website;
+        rival.website_url = links.has(website) ? website : (linkUrls.find((url) => own(hostname(url), domain)) ?? website);
         domains.add(domain);
       }
-      return { [key]: Block12CompetitorMatrixSchema.parse(verifyBlock(key, matrix, job, [...links.keys()])) };
+      return { [key]: Block12CompetitorMatrixSchema.parse(verifyBlock(key, matrix, job, linkUrls)) };
     },
     persist: async (result, { research, save, warn }): Promise<CompetitorResearch> => {
       const searchBudget = { ...research.searchBudget };
