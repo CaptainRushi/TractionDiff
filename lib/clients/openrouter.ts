@@ -7,10 +7,12 @@ import { LIMITS } from '@/lib/config/limits';
 function model(id: string) {
   const key = resolveOpenRouterApiKey();
   if (!key) throw new Error('Missing OPENROUTER_API_KEY');
+  const isFree = id === 'openrouter/free' || id.endsWith(':free');
   return createOpenRouterClient(key).chat(id, {
     parallelToolCalls: false,
     usage: { include: true },
     extraBody: { models: getFallbackModels(id) },
+    ...(isFree ? { reasoning: { enabled: false, exclude: true, effort: 'none' } } : {}),
   });
 }
 

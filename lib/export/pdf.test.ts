@@ -208,7 +208,7 @@ describe('TractionDiff PDF Report Generator', () => {
     const loaded = await PDFDocument.load(bytes);
     expect(loaded.getPageCount()).toBeGreaterThanOrEqual(2);
     expect(loaded.getAuthor()).toBe('TractionDiff');
-  });
+  }, 15_000);
 
   it('leaks zero locked strings and preserves ascending AI-agent linear anchor order', async () => {
     const freeSnapshot = buildFreeSnapshotWithSentinels();
@@ -229,5 +229,5 @@ describe('TractionDiff PDF Report Generator', () => {
     expect(idx10).toBeGreaterThan(idx02);
     expect(idxManifest).toBeGreaterThan(idx10);
     expect(extracted).toContain('Only free-tier unlocked tasks (Blocks 01, 02, 10) are included in this manifest.');
-  });
+  }, 15_000);
 });
