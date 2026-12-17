@@ -214,23 +214,29 @@ export async function scanWebsite(
     };
     const origin = new URL(usable?.url ?? url).origin;
     const probeFirst = async (paths: string[]) => {
-      for (const path of paths) {
-        const candidate = `${origin}${path}`;
-        if (await probeUrlExists(candidate)) {
-          refs.push(candidate);
-          return true;
-        }
+      const hits = await Promise.all(
+        paths.map(async (path) => {
+          const candidate = `${origin}${path}`;
+          return (await probeUrlExists(candidate)) ? candidate : null;
+        }),
+      );
+      const found = hits.find((item): item is string => Boolean(item));
+      if (found) {
+        refs.push(found);
+        return true;
       }
       return false;
     };
-    const hasTerms =
-      legal.some((link) => /terms/i.test(legalPath(link))) ||
-      (await probeFirst(['/terms', '/terms-of-service']));
-    const hasPrivacy =
-      legal.some((link) => /privacy/i.test(legalPath(link))) ||
-      (await probeFirst(['/privacy', '/privacy-policy']));
-    if (!hasTerms) gaps.push('terms_missing');
-    if (!hasPrivacy) gaps.push('privacy_missing');
+    const [probedTerms, probedPrivacy] = await Promise.all([
+      legal.some((link) => /terms/i.test(legalPath(link)))
+        ? Promise.resolve(true)
+        : probeFirst(['/terms', '/terms-of-service']),
+      legal.some((link) => /privacy/i.test(legalPath(link)))
+        ? Promise.resolve(true)
+        : probeFirst(['/privacy', '/privacy-policy']),
+    ]);
+    if (!probedTerms) gaps.push('terms_missing');
+    if (!probedPrivacy) gaps.push('privacy_missing');
   }
 
   return {

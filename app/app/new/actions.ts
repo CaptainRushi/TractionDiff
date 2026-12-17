@@ -47,8 +47,9 @@ export async function createProject(formData: FormData) {
   let result;
   try {
     result = await createScan(supabase, userId, input.data);
-  } catch {
-    redirect('/app/new?error=BACKEND_UNAVAILABLE');
+  } catch (error) {
+    console.error('[createProject] createScan failed:', error instanceof Error ? error.message : error);
+    redirect('/app/new?error=SCAN_CREATE_FAILED');
   }
   if ('error' in result) redirect(`/app/new?error=${result.error}`);
   if (result.queued) await captureServerEvent(userId, 'scan_started', { projectId: result.projectId });

@@ -18,6 +18,7 @@ const ERRORS: Record<string, string> = {
   INVALID_INPUT: 'Check the URL or repository format and try again.',
   ALREADY_HAVE_PROJECT:
     'You already have an active project. Delete it from /app before creating another.',
+  SCAN_CREATE_FAILED: 'Could not reserve this scan in the database. Please try again.',
   BACKEND_UNAVAILABLE: 'The scan worker is unavailable. Try again once it is online.',
 };
 

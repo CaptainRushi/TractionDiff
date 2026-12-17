@@ -33,5 +33,8 @@ export async function POST(request: Request) {
     }
     if (result.queued) await captureServerEvent(userId, 'scan_started', { projectId: result.projectId });
     return Response.json({ ...result, streamUrl: `/api/scans/${result.projectId}/stream` }, { status: result.queued ? 202 : 503 });
-  } catch { return Response.json({ error: 'Could not start the scan' }, { status: 503 }); }
+  } catch (error) {
+    console.error('[POST /api/scans] createScan failed:', error instanceof Error ? error.message : error);
+    return Response.json({ error: 'Could not start the scan' }, { status: 503 });
+  }
 }
