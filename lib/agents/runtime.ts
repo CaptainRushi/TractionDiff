@@ -167,7 +167,10 @@ ${untrusted('source references and evidence', JSON.stringify({ refs: context.sou
           exhausted: () => calls >= LIMITS.MAX_AGENT_TOOL_CALLS_PER_RUN || (!config.critical && overBudget()),
           prepareStep: config.prepareStep?.(research),
         });
-      } catch { warn(title + ' research ended early. Synthesis used the evidence collected.'); }
+      } catch (err) {
+        console.error(`[agent:${name}] research error:`, err instanceof Error ? `${err.name}: ${err.message}` : err);
+        warn(title + ' research ended early. Synthesis used the evidence collected.');
+      }
     }
     const evidence = config.synthesisPrompt?.(research) ?? '';
     output = await synthesize({
@@ -178,7 +181,10 @@ ${evidence}
 ${untrusted('research notes', truncate(notes, LIMITS.MAX_COMPETITOR_EVIDENCE_CHARS))}`,
       validate: config.validate ? (value) => config.validate!(value, research) : undefined,
     });
-  } catch { warn(title + ' could not synthesize a validated report.'); }
+  } catch (err) {
+    console.error(`[agent:${name}] synthesis error:`, err instanceof Error ? `${err.name}: ${err.message}` : err);
+    warn(title + ' could not synthesize a validated report.');
+  }
   await traceWrites;
   let data: T | null = null;
   try { data = await config.persist(output, { research, synthesize, save, warn }); }

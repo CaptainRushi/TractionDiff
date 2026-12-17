@@ -14,6 +14,7 @@ import { LIMITS } from '@/lib/config/limits';
 import { dedupeHits, normalizeExternalUrl } from '@/lib/radar/search';
 import type { RadarPlatform, SearchHit } from '@/lib/radar/types';
 import { readWebsiteMultiTier } from '@/lib/scanners/website';
+import { searchRedditPublicJson } from '@/lib/scanners/radar';
 import type { createAdminClient } from '@/lib/supabase/admin';
 import { TOOL_FIELDS } from '@/lib/tools/catalog-engine';
 import { redactSecrets, truncate } from '@/lib/utils/text';
@@ -74,12 +75,20 @@ export function createAgentTools(config: {
   };
   const searchPosts = async (platform: keyof typeof postSites, query: string) => {
     spend(platform);
+    const cleaned = cleanQuery(query);
     const search = platform === 'x' ? searchXPosts : platform === 'reddit' ? searchRedditPosts : null;
     if (search) {
-      const found = await search(cleanQuery(query)).catch(() => []);
+      const found = await search(cleaned).catch(() => []);
       if (found.length) return collectPosts(found);
     }
-    return collectPosts(await searchRecent(cleanQuery(query), postSites[platform]));
+    if (process.env.SERPER_API_KEY?.trim()) {
+      const serperHits = await searchRecent(cleaned, postSites[platform]).catch(() => []);
+      if (serperHits.length || platform !== 'reddit') return collectPosts(serperHits);
+    }
+    if (platform === 'reddit') {
+      return collectPosts(await searchRedditPublicJson(cleaned));
+    }
+    return collectPosts([]);
   };
   const postTool = (name: string, platform: keyof typeof postSites) => tool({
     description: 'Search recent public ' + platform + ' posts for buyer complaints or feature requests.',
