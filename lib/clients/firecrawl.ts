@@ -19,9 +19,16 @@ function isQuotaError(error: unknown): boolean {
   return status === 402 || status === 429;
 }
 
+function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise<T> {
+  return Promise.race([
+    promise,
+    new Promise<T>((_, reject) => setTimeout(() => reject(new Error(`${label} timed out`)), ms)),
+  ]);
+}
+
 export async function mapSite(url: string): Promise<string[]> {
   try {
-    const data = await client().map(url);
+    const data = await withTimeout(client().map(url), 6_000, 'Firecrawl map');
     return data.links.map((link) => link.url);
   } catch (error) {
     if (isQuotaError(error)) throw new FirecrawlQuotaError('Firecrawl quota or rate limit');
@@ -35,7 +42,11 @@ export async function scrapePages(
 ): Promise<{ url: string; markdown: string }[]> {
   const results = await Promise.allSettled(
     urls.slice(0, LIMITS.MAX_WEB_PAGES).map(async (url) => {
-      const document = await client().scrape(url, { formats: ['markdown'], onlyMainContent: true });
+      const document = await withTimeout(
+        client().scrape(url, { formats: ['markdown'], onlyMainContent: true }),
+        12_000,
+        'Firecrawl scrape',
+      );
       return { url, markdown: truncate(document.markdown ?? '', LIMITS.MAX_WEB_PAGE_CHARS) };
     }),
   );

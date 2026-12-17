@@ -40,9 +40,6 @@ export function ReportWorkspace({ initial, checkoutUrl, sample = false }: { init
   const scanning = report.project.scan_status === 'pending' || report.project.scan_status === 'scanning';
   const finished = report.blocks.filter((block) => ['ready', 'partial', 'failed'].includes(block.status)).length;
   const available = report.blocks.filter((block) => block.status === 'ready' || block.status === 'partial').length;
-  const firstTwoUnlocked = report.blocks
-    .filter((b) => b.key === 'block_01_xray' || b.key === 'block_02_audit_100')
-    .every((b) => b.status === 'ready' || b.status === 'partial');
 
   const refresh = useCallback(async () => {
     if (sample) return;
@@ -160,7 +157,20 @@ export function ReportWorkspace({ initial, checkoutUrl, sample = false }: { init
           </Link>
         </div>
         <MobbinScanTelemetryHud
-          useStream
+          streamManaged
+          externalTelemetry={
+            telemetry
+              ? {
+                  phaseCode: telemetry.phase_code,
+                  message: telemetry.message,
+                  progressPct: telemetry.progress_pct,
+                  animationType: telemetry.animation_type,
+                  activeArtifact: telemetry.active_artifact,
+                }
+              : null
+          }
+          externalProgress={progress}
+          externalBlocksUnlocked={finished}
           project={{
             id: report.project.id,
             name: report.project.name,
@@ -169,19 +179,12 @@ export function ReportWorkspace({ initial, checkoutUrl, sample = false }: { init
             scanStatus: report.project.scan_status,
             scanStep: telemetry?.message ?? null,
             scanError: report.project.scan_error,
-            startedAt: null,
+            startedAt: report.project.scan_started_at ?? report.project.created_at ?? null,
           }}
-          onEnterWorkspaceLive={
-            firstTwoUnlocked || !scanning
-              ? () => {
-                  setEnteredLive(true);
-                  void refresh();
-                }
-              : () => {
-                  setEnteredLive(true);
-                  void refresh();
-                }
-          }
+          onEnterWorkspaceLive={() => {
+            setEnteredLive(true);
+            void refresh();
+          }}
         />
       </div>
     );
