@@ -128,10 +128,10 @@ function drawCoverAndSummary(
   const sourceLine =
     [
       snapshot.project.live_url ? `URL: ${snapshot.project.live_url}` : null,
-      snapshot.project.github_repo ? `REPO: github.com/${snapshot.project.github_repo}` : null,
+      snapshot.project.github_repo ? `GitHub: github.com/${snapshot.project.github_repo}` : null,
     ]
       .filter(Boolean)
-      .join('   |   ') || 'SOURCE: Discovery intake';
+      .join('   |   ') || 'Source: Discovery intake';
   const wrappedSource = b.wrapText(sourceLine, b.fonts.monoRegular, 8.2, PDF_CONTENT_WIDTH - 32)[0] ?? '';
   b.page.drawText(sanitizeTextForPdf(wrappedSource, b.fonts.monoRegular), {
     x: PDF_MARGIN + 16,
@@ -141,7 +141,7 @@ function drawCoverAndSummary(
     color: PDF_COLORS.slate,
   });
 
-  const metaLine = `SCAN_DATE: ${scanDate}   |   STACK: ${detectedStack.length ? detectedStack.join(', ') : 'General SaaS'}`;
+  const metaLine = `Scan Date: ${scanDate}   |   Stack: ${detectedStack.length ? detectedStack.join(', ') : 'General SaaS'}`;
   const wrappedMeta = b.wrapText(metaLine, b.fonts.monoRegular, 8, PDF_CONTENT_WIDTH - 32)[0] ?? '';
   b.page.drawText(sanitizeTextForPdf(wrappedMeta, b.fonts.monoRegular), {
     x: PDF_MARGIN + 16,
@@ -273,18 +273,18 @@ function drawCoverAndSummary(
         ? '$0 Bootstrap'
         : `$${intake.monthly_marketing_budget_usd}/mo`;
     b.drawCalloutCard({
-      monoPrefix: '[FOUNDER_DISCOVERY_INTAKE]',
+      monoPrefix: 'DISCOVERY INTAKE',
       title: 'Founder Context & Constraints',
       accentColor: PDF_COLORS.cobalt,
       fillColor: PDF_COLORS.ivory,
       lines: [
-        `PITCH: ${intake.platform_elevator_pitch}`,
-        `TARGET_USERS: ${intake.target_users}`,
-        `CORE_PAIN: ${intake.core_problem_solved}`,
-        `MODEL_STAGE: ${intake.business_model} | ${intake.current_stage} | BUDGET: ${budgetLabel}`,
-        ...(intake.pricing_summary ? [`PRICING: ${intake.pricing_summary}`] : []),
-        `BOTTLENECK: ${intake.biggest_bottleneck}`,
-        ...(intake.known_competitors.length ? [`KNOWN_COMPETITORS: ${intake.known_competitors.join(', ')}`] : []),
+        `Pitch: ${intake.platform_elevator_pitch}`,
+        `Target Users: ${intake.target_users}`,
+        `Core Problem: ${intake.core_problem_solved}`,
+        `Model & Stage: ${intake.business_model.replaceAll('_', ' ')} | ${intake.current_stage.replaceAll('_', ' ')} | Budget: ${budgetLabel}`,
+        ...(intake.pricing_summary ? [`Pricing: ${intake.pricing_summary}`] : []),
+        `Biggest Bottleneck: ${intake.biggest_bottleneck}`,
+        ...(intake.known_competitors.length ? [`Known Competitors: ${intake.known_competitors.join(', ')}`] : []),
       ],
     });
   }
@@ -305,12 +305,29 @@ function drawRecommendations(
       title: item.title,
       accentColor,
       lines: [
-        `REASON: ${item.reason}`,
-        `FIX_ACTION: ${item.action}`,
-        `SOURCE_REF: ${item.source_refs.join(', ')}`,
+        `Why: ${item.reason}`,
+        `Action: ${item.action}`,
+        `Evidence: ${item.source_refs.join(', ')}`,
       ],
     });
   }
+}
+
+function formatPricingModel(pricing: string): string {
+  if (pricing === 'open_source') return 'Open Source';
+  return pricing.charAt(0).toUpperCase() + pricing.slice(1);
+}
+
+function formatToolPriority(priority: 'essential_now' | 'recommended_next' | 'scale_later'): string {
+  if (priority === 'essential_now') return 'Essential';
+  if (priority === 'recommended_next') return 'Recommended';
+  return 'Later';
+}
+
+function formatBudgetMode(mode: 'free_first_bootstrap' | 'within_budget' | 'unknown' | undefined): string {
+  if (mode === 'free_first_bootstrap') return 'Free-first bootstrap';
+  if (mode === 'within_budget') return 'Within budget';
+  return 'Standard';
 }
 
 function renderBlockContent(b: PdfDocumentBuilder, key: BlockKey, payload: unknown, snapshot: ReportSnapshot) {
@@ -318,13 +335,13 @@ function renderBlockContent(b: PdfDocumentBuilder, key: BlockKey, payload: unkno
     case 'block_01_xray': {
       const data = parseBlock('block_01_xray', payload);
       if (!data) return;
-      b.drawParagraph(`SUMMARY: ${data.product_summary}`);
-      b.drawParagraph(`PRICE_POINT: ${data.price_point}`, { font: b.fonts.monoRegular, size: 8.5, color: PDF_COLORS.slate });
+      b.drawParagraph(data.product_summary);
+      b.drawParagraph(`Price Point: ${data.price_point.replaceAll('_', '-')}`, { font: b.fonts.monoRegular, size: 8.5, color: PDF_COLORS.slate });
       if (data.features.length) {
         b.drawSubHeading('Extracted Feature Matrix', PDF_COLORS.cobalt);
         b.drawTable(
-          ['Feature', 'SOURCE_REF', 'Buyer Value'],
-          data.features.map((f) => [`${f.feature_name} (${f.category}, ${f.confidence}%)`, f.source_ref, f.buyer_outcome]),
+          ['Feature', 'Source', 'Buyer Value'],
+          data.features.map((f) => [`${f.feature_name} (${f.category.replaceAll('_', ' ')}, ${f.confidence}%)`, f.source_ref, f.buyer_outcome]),
           [0.32, 0.28, 0.4],
           PDF_COLORS.cobalt,
         );
@@ -335,14 +352,14 @@ function renderBlockContent(b: PdfDocumentBuilder, key: BlockKey, payload: unkno
           title: `${icp.job_title} (${icp.budget_band_usd_month})`,
           accentColor: PDF_COLORS.cobalt,
           lines: [
-            `DAILY_PAIN: ${icp.daily_pain_trigger}`,
-            `CHANNELS: ${icp.where_they_hang_out.join(', ')}`,
-            `SEARCH_PHRASE: ${icp.search_phrase}`,
+            `Daily Pain: ${icp.daily_pain_trigger}`,
+            `Channels: ${icp.where_they_hang_out.join(', ')}`,
+            `Search Phrase: ${icp.search_phrase}`,
           ],
         });
       }
       if (data.radar_keywords.length) {
-        b.drawParagraph(`RADAR_KEYWORDS: ${data.radar_keywords.join(', ')}`, {
+        b.drawParagraph(`Radar Keywords: ${data.radar_keywords.join(', ')}`, {
           font: b.fonts.monoRegular,
           size: 8.5,
           color: PDF_COLORS.slate,
@@ -356,7 +373,7 @@ function renderBlockContent(b: PdfDocumentBuilder, key: BlockKey, payload: unkno
       if (!data) return;
       b.drawSubHeading('Pillar Breakdown & Concrete Fixes', PDF_COLORS.cobalt);
       b.drawTable(
-        ['Pillar', 'Score', 'Evidence', 'FIX_ACTION'],
+        ['Pillar', 'Score', 'Evidence', 'Recommended Fix'],
         Object.entries(data.pillar_scores).map(([k, v]) => [
           k.replaceAll('_', ' '),
           `${v.score}/${PILLAR_WEIGHTS[k as keyof typeof PILLAR_WEIGHTS]}`,
@@ -366,17 +383,17 @@ function renderBlockContent(b: PdfDocumentBuilder, key: BlockKey, payload: unkno
         [0.18, 0.1, 0.36, 0.36],
         PDF_COLORS.cobalt,
       );
-      b.drawSubHeading('WHY THIS SAAS FAILS — Root Causes', PDF_COLORS.coralText);
+      b.drawSubHeading('Why This SaaS Fails — Root Causes', PDF_COLORS.coralText);
       for (const rc of data.root_causes) {
         b.drawCalloutCard({
-          monoPrefix: 'SEVERITY: HIGH',
+          monoPrefix: 'HIGH PRIORITY',
           title: rc.title,
           accentColor: PDF_COLORS.coral,
           fillColor: PDF_COLORS.coralTint,
           lines: [
-            `EVIDENCE: ${rc.source_refs.join(', ')}`,
-            `CONSEQUENCE: ${rc.reason}`,
-            `FIX_ACTION: ${rc.action}`,
+            `Evidence: ${rc.source_refs.join(', ')}`,
+            `Impact: ${rc.reason}`,
+            `Fix: ${rc.action}`,
           ],
         });
       }
@@ -386,19 +403,19 @@ function renderBlockContent(b: PdfDocumentBuilder, key: BlockKey, payload: unkno
     case 'block_03_feature_triage': {
       const data = parseBlock('block_03_feature_triage', payload);
       if (!data) return;
-      drawRecommendations(b, '+ REQUIRED TO WIN', data.required_to_win, PDF_COLORS.teal);
-      drawRecommendations(b, 'KEEP & POLISH', data.keep_and_polish, PDF_COLORS.cobalt);
-      b.drawSubHeading('- WASTE TO BUILD NOW', PDF_COLORS.coralText);
+      drawRecommendations(b, 'Required to Win', data.required_to_win, PDF_COLORS.teal);
+      drawRecommendations(b, 'Keep & Polish', data.keep_and_polish, PDF_COLORS.cobalt);
+      b.drawSubHeading('Avoid Building Now', PDF_COLORS.coralText);
       for (const item of data.waste_to_implement_now) {
         b.drawCalloutCard({
-          monoPrefix: `HOURS_SAVED: ${item.estimated_hours_saved}h`,
+          monoPrefix: `EST. ${item.estimated_hours_saved}H SAVED`,
           title: item.title,
           accentColor: PDF_COLORS.coral,
           fillColor: PDF_COLORS.coralTint,
           lines: [
-            `REASON: ${item.reason}`,
-            `FIX_ACTION: ${item.action}`,
-            `SOURCE_REF: ${item.source_refs.join(', ')}`,
+            `Why: ${item.reason}`,
+            `Action: ${item.action}`,
+            `Evidence: ${item.source_refs.join(', ')}`,
           ],
         });
       }
@@ -408,28 +425,28 @@ function renderBlockContent(b: PdfDocumentBuilder, key: BlockKey, payload: unkno
     case 'block_04_gaps_diff': {
       const data = parseBlock('block_04_gaps_diff', payload);
       if (!data) return;
-      b.drawParagraph(`CLARITY_DELTA: ${data.clarity_before}/100 [->] ${data.clarity_after}/100`, {
+      b.drawParagraph(`Clarity Score: ${data.clarity_before}/100 -> ${data.clarity_after}/100`, {
         font: b.fonts.monoMedium,
         size: 9,
         color: PDF_COLORS.teal,
       });
       b.drawCalloutCard({
-        monoPrefix: 'DIFF_BEFORE',
+        monoPrefix: 'CURRENT COPY',
         accentColor: PDF_COLORS.coral,
         fillColor: PDF_COLORS.coralTint,
         lines: [
-          `HERO: ${data.original_hero}`,
-          ...(data.original_subheadline ? [`SUBHEADLINE: ${data.original_subheadline}`] : []),
+          `Headline: ${data.original_hero}`,
+          ...(data.original_subheadline ? [`Subheadline: ${data.original_subheadline}`] : []),
         ],
       });
       b.drawCalloutCard({
-        monoPrefix: 'DIFF_AFTER',
+        monoPrefix: 'RECOMMENDED COPY',
         accentColor: PDF_COLORS.teal,
         fillColor: PDF_COLORS.tealTint,
         lines: [
-          `HERO: ${data.rewritten_hero}`,
-          `SUBHEADLINE: ${data.rewritten_subheadline}`,
-          ...data.rewritten_bullets.map((bullet, idx) => `BULLET_${idx + 1}: ${bullet}`),
+          `Headline: ${data.rewritten_hero}`,
+          `Subheadline: ${data.rewritten_subheadline}`,
+          ...data.rewritten_bullets.map((bullet, idx) => `${idx + 1}. ${bullet}`),
         ],
       });
       if (data.jargon_flags.length) {
@@ -462,7 +479,7 @@ function renderBlockContent(b: PdfDocumentBuilder, key: BlockKey, payload: unkno
       const data = parseBlock('block_05_strategy', payload);
       if (!data) return;
       b.drawCalloutCard({
-        monoPrefix: 'POSITIONING_STATEMENT',
+        monoPrefix: 'POSITIONING STATEMENT',
         accentColor: PDF_COLORS.cobalt,
         fillColor: PDF_COLORS.cobaltTint,
         lines: [data.positioning_statement],
@@ -473,10 +490,10 @@ function renderBlockContent(b: PdfDocumentBuilder, key: BlockKey, payload: unkno
         title: 'Pricing Ladder, Guarantee & Side-Car Lead Magnet',
         accentColor: PDF_COLORS.teal,
         lines: [
-          `PRICING_LADDER: ${data.pricing_and_offer.pricing_ladder}`,
-          `RISK_REVERSAL: ${data.pricing_and_offer.risk_reversal}`,
-          `FREE_LEAD_MAGNET: ${data.pricing_and_offer.lead_magnet}`,
-          `FEEDBACK_LOOP: ${data.market_feedback_loop}`,
+          `Pricing Ladder: ${data.pricing_and_offer.pricing_ladder}`,
+          `Risk Reversal: ${data.pricing_and_offer.risk_reversal}`,
+          `Lead Magnet: ${data.pricing_and_offer.lead_magnet}`,
+          `Feedback Loop: ${data.market_feedback_loop}`,
         ],
       });
       break;
@@ -498,10 +515,10 @@ function renderBlockContent(b: PdfDocumentBuilder, key: BlockKey, payload: unkno
         accentColor: PDF_COLORS.teal,
         fillColor: PDF_COLORS.tealTint,
         lines: [
-          `DAY_1: ${data.retention.day_1}`,
-          `DAY_7: ${data.retention.day_7}`,
-          `DAY_30: ${data.retention.day_30}`,
-          `CHURN_TRIGGERS: ${data.retention.churn_recovery_triggers.join(' | ')}`,
+          `Day 1: ${data.retention.day_1}`,
+          `Day 7: ${data.retention.day_7}`,
+          `Day 30: ${data.retention.day_30}`,
+          `Churn Recovery Triggers: ${data.retention.churn_recovery_triggers.join(' | ')}`,
         ],
       });
       break;
@@ -521,13 +538,13 @@ function renderBlockContent(b: PdfDocumentBuilder, key: BlockKey, payload: unkno
       b.drawSubHeading('Cold DM Rules & Templates', PDF_COLORS.cobalt);
       for (const rule of data.cold_dm_rules) b.drawParagraph(`* ${rule}`, { size: 9 });
       for (const script of data.scripts) {
-        b.drawParagraph(`PLATFORM: ${script.platform} | SCENARIO: ${script.scenario}`, {
+        b.drawParagraph(`${script.platform} — ${script.scenario}`, {
           font: b.fonts.sansSemiBold,
           size: 9,
         });
         b.drawCodeBlock(
           'text',
-          [...script.opening_lines, '', `DAY_4_FOLLOW_UP: ${script.follow_up_day_4}`].join('\n'),
+          [...script.opening_lines, '', `Day 4 Follow-up: ${script.follow_up_day_4}`].join('\n'),
         );
       }
       break;
@@ -543,14 +560,14 @@ function renderBlockContent(b: PdfDocumentBuilder, key: BlockKey, payload: unkno
       b.drawSubHeading(`Reddit (${data.reddit.subreddits.join(', ')})`, PDF_COLORS.cobalt);
       b.drawCodeBlock(
         'text',
-        `TITLE: ${data.reddit.title}\n\n${data.reddit.body}\n\nMOD_SAFETY: ${data.reddit.mod_safety_note}`,
+        `Title: ${data.reddit.title}\n\n${data.reddit.body}\n\nMod Safety: ${data.reddit.mod_safety_note}`,
       );
       b.drawSubHeading('Hacker News (Show HN)', PDF_COLORS.cobalt);
-      b.drawCodeBlock('text', `TITLE: ${data.hacker_news.title}\n\nFIRST_COMMENT:\n${data.hacker_news.first_comment}`);
+      b.drawCodeBlock('text', `Title: ${data.hacker_news.title}\n\nFirst Comment:\n${data.hacker_news.first_comment}`);
       b.drawSubHeading('Product Hunt Launch Kit', PDF_COLORS.cobalt);
       b.drawCodeBlock(
         'text',
-        `TAGLINE: ${data.product_hunt.tagline}\nDESCRIPTION: ${data.product_hunt.description}\nGALLERY_SLIDES: ${data.product_hunt.gallery_titles.join(' | ')}\n\nMAKER_COMMENT:\n${data.product_hunt.maker_comment}`,
+        `Tagline: ${data.product_hunt.tagline}\nDescription: ${data.product_hunt.description}\nGallery Slides: ${data.product_hunt.gallery_titles.join(' | ')}\n\nMaker Comment:\n${data.product_hunt.maker_comment}`,
       );
       break;
     }
@@ -569,22 +586,22 @@ function renderBlockContent(b: PdfDocumentBuilder, key: BlockKey, payload: unkno
         b.drawSubHeading('Unlocked Live Buyer Threads', PDF_COLORS.teal);
         for (const lead of snapshot.radar) {
           b.drawCalloutCard({
-            monoPrefix: `PLATFORM: ${lead.platform.toUpperCase()} | INTENT_SCORE: ${lead.score}/100`,
+            monoPrefix: `${lead.platform.toUpperCase()} | INTENT ${lead.score}/100`,
             title: lead.title ?? 'Qualified buyer thread',
             accentColor: PDF_COLORS.marigold,
             fillColor: PDF_COLORS.marigoldTint,
             lines: [
-              ...(lead.externalUrl ? [`URL: ${lead.externalUrl}`] : []),
-              ...(lead.snippet ? [`BUYER_TEXT: ${lead.snippet}`] : []),
-              ...(lead.matchedPain ? [`MATCHED_PAIN: ${lead.matchedPain}`] : []),
-              'COMMUNITY_RULE_WARNING: Verify subreddit/forum rules before posting.',
+              ...(lead.externalUrl ? [`Link: ${lead.externalUrl}`] : []),
+              ...(lead.snippet ? [`Buyer Post: ${lead.snippet}`] : []),
+              ...(lead.matchedPain ? [`Matched Pain: ${lead.matchedPain}`] : []),
+              'Note: Verify subreddit/forum rules before posting.',
             ],
           });
           if (lead.publicReply) {
-            b.drawCodeBlock('text', `PEER_REPLY:\n${lead.publicReply}`);
+            b.drawCodeBlock('text', `Draft Public Reply:\n${lead.publicReply}`);
           }
           if (lead.dm) {
-            b.drawCodeBlock('text', `COLD_DM:\n${lead.dm}`);
+            b.drawCodeBlock('text', `Draft Cold DM:\n${lead.dm}`);
           }
         }
       }
@@ -593,7 +610,7 @@ function renderBlockContent(b: PdfDocumentBuilder, key: BlockKey, payload: unkno
         if (snapshot.teasers.length) {
           b.drawTable(
             ['Platform', 'Community', 'Intent Score', 'Status'],
-            snapshot.teasers.map((t) => [t.platform.toUpperCase(), t.community_name ?? 'Public', `${t.pain_intent_score}/100`, 'LOCKED']),
+            snapshot.teasers.map((t) => [t.platform.toUpperCase(), t.community_name ?? 'Public', `${t.pain_intent_score}/100`, 'Locked']),
             [0.2, 0.35, 0.25, 0.2],
             PDF_COLORS.taupe,
           );
@@ -606,41 +623,68 @@ function renderBlockContent(b: PdfDocumentBuilder, key: BlockKey, payload: unkno
       const data = parseBlock('block_10_tools_stack', payload);
       if (!data) return;
       b.drawParagraph(
-        `CATALOG_COUNT: ${data.catalog_count} tools | BUDGET_MODE: ${data.budgetMode ?? 'within_budget'} | MATCHING: ${data.matching_method}`,
-        { font: b.fonts.monoMedium, size: 8.5, color: PDF_COLORS.teal },
+        `Catalog: ${data.catalog_count} tools reviewed | Budget fit: ${formatBudgetMode(data.budgetMode)}`,
+        { font: b.fonts.monoMedium, size: 8.5, color: PDF_COLORS.teal, gapAfter: 4 },
       );
-      const saasList = data.saasImprovementTools?.length ? data.saasImprovementTools : data.matches;
-      if (saasList.length) {
+
+      const priorityRank = { essential_now: 0, recommended_next: 1, scale_later: 2 } as const;
+      const rawSaasList = data.saasImprovementTools?.length ? data.saasImprovementTools : data.matches;
+      const sortedSaas = [...rawSaasList].sort(
+        (a, bTool) => priorityRank[a.priority] - priorityRank[bTool.priority],
+      );
+      const topSaas = sortedSaas.slice(0, 8);
+      const overflowSaas = sortedSaas.slice(8);
+
+      if (topSaas.length) {
         b.drawSubHeading('SaaS Building & Missing Gaps', PDF_COLORS.teal);
         b.drawTable(
-          ['Tool', 'Pricing', 'Priority / Status', 'Why For This SaaS', 'URL'],
-          saasList.map((t) => [
-            t.name,
-            t.pricing_model,
-            t.priority === 'essential_now' ? 'MISSING_IN_REPO / essential_now' : t.priority,
+          ['Tool', 'Pricing / Priority', 'Why For This SaaS'],
+          topSaas.map((t) => [
+            `${t.name} (${t.domain})`,
+            `${formatPricingModel(t.pricing_model)} | ${formatToolPriority(t.priority)}`,
             t.why_for_this_saas,
-            t.website_url,
           ]),
-          [0.16, 0.12, 0.22, 0.28, 0.22],
+          [0.26, 0.18, 0.56],
           PDF_COLORS.teal,
+          { compact: true },
         );
       }
+      if (overflowSaas.length) {
+        b.drawParagraph(
+          `Also compatible (${overflowSaas.length}): ${overflowSaas.map((t) => `${t.name} (${formatPricingModel(t.pricing_model)})`).join(', ')}`,
+          { size: 8.2, color: PDF_COLORS.slate, gapAfter: 6 },
+        );
+      }
+
       if (data.creativePlatforms) {
-        const shelves: Array<[string, string]> = [
+        const shelves: Array<[keyof NonNullable<typeof data.creativePlatforms>, string]> = [
           ['ads_making', 'Ads Making'],
-          ['writing_platforms', 'Writing Platforms'],
-          ['image_generation', 'Image Generation'],
-          ['video_generation', 'Video Generation'],
+          ['writing_platforms', 'Writing'],
+          ['image_generation', 'Image Gen'],
+          ['video_generation', 'Video Gen'],
         ];
+        const shelfRows: string[][] = [];
         for (const [shelfKey, shelfLabel] of shelves) {
-          const items = data.creativePlatforms[shelfKey as keyof typeof data.creativePlatforms];
+          const items = data.creativePlatforms[shelfKey];
           if (!items?.length) continue;
-          b.drawSubHeading(shelfLabel, PDF_COLORS.cobalt);
+          const summary = items
+            .slice(0, 4)
+            .map((t) => `${t.name} (${formatPricingModel(t.pricing_model)})`)
+            .join(', ');
+          const freeCandidate =
+            items.find((t) => t.pricing_model === 'free' || t.pricing_model === 'freemium' || t.pricing_model === 'open_source') ??
+            items[0];
+          const freeNote = `${freeCandidate.name}: ${freeCandidate.free_tier_summary ?? freeCandidate.short_pitch}`;
+          shelfRows.push([shelfLabel, summary, freeNote]);
+        }
+        if (shelfRows.length) {
+          b.drawSubHeading('Creative & Growth Platforms', PDF_COLORS.cobalt);
           b.drawTable(
-            ['Tool', 'Pricing', 'Free Tier', 'Why For This SaaS', 'URL'],
-            items.map((t) => [t.name, t.pricing_model, t.free_tier_summary ?? '-', t.why_for_this_saas, t.website_url]),
-            [0.16, 0.11, 0.2, 0.31, 0.22],
+            ['Category', 'Recommended Tools', 'Best Free / Starter Pick'],
+            shelfRows,
+            [0.16, 0.46, 0.38],
             PDF_COLORS.cobalt,
+            { compact: true },
           );
         }
       }
@@ -652,13 +696,12 @@ function renderBlockContent(b: PdfDocumentBuilder, key: BlockKey, payload: unkno
       if (!data) return;
       drawRecommendations(b, 'Stack-Specific AI Coding Workflow', data.coding_workflow, PDF_COLORS.cobalt);
       drawRecommendations(b, 'Security & Quality Traps', data.security_and_quality_checks, PDF_COLORS.coral);
-      b.drawSubHeading('Copy-Pasteable AI Coding Guardrails (.cursorrules)', PDF_COLORS.cobalt);
+      b.drawSubHeading('Project Rules Checklist (.cursorrules)', PDF_COLORS.cobalt);
       b.drawCodeBlock(
         'markdown',
         [
-          '# Project AI Guardrails',
           ...data.coding_workflow.map((c) => `- ${c.title}: ${c.action}`),
-          ...data.security_and_quality_checks.map((s) => `- SECURITY [${s.title}]: ${s.action}`),
+          ...data.security_and_quality_checks.map((s) => `- Security (${s.title}): ${s.action}`),
         ].join('\n'),
       );
       b.drawSubHeading('Marketing Without Slop (Wrong vs. Right)', PDF_COLORS.teal);
@@ -674,146 +717,45 @@ function renderBlockContent(b: PdfDocumentBuilder, key: BlockKey, payload: unkno
     case 'block_12_competitor_matrix': {
       const data = parseBlock('block_12_competitor_matrix', payload);
       if (!data) return;
-      b.drawParagraph(`CATEGORY_SUMMARY: ${data.category_summary}`);
+      b.drawParagraph(data.category_summary);
       for (const comp of data.competitors) {
-        b.drawSubHeading(`${comp.name} (${comp.domain} · ${comp.competitor_type})`, PDF_COLORS.cobalt);
+        b.drawSubHeading(`${comp.name} (${comp.domain} · ${comp.competitor_type.replaceAll('_', ' ')})`, PDF_COLORS.cobalt);
         b.drawCalloutCard({
-          monoPrefix: `URL: ${comp.website_url}`,
+          monoPrefix: comp.website_url,
           title: `Pricing: ${comp.pricing_summary}`,
           accentColor: PDF_COLORS.cobalt,
           lines: [
-            ...comp.what_they_do_well.map((w) => `WELL: ${w.strength} -- ${w.how_it_works_very_well}`),
-            ...comp.what_they_do_poorly.map((w) => `POOR: ${w.weakness} (${w.complaint_evidence}) [${w.source_ref}]`),
-            ...comp.features_they_have_you_dont.map((f) => `GAP [${f.should_you_build_it}]: ${f.feature_name} -- ${f.how_their_feature_works}`),
+            ...comp.what_they_do_well.map((w) => `Strength: ${w.strength} — ${w.how_it_works_very_well}`),
+            ...comp.what_they_do_poorly.map((w) => `Weakness: ${w.weakness} (${w.complaint_evidence}) [${w.source_ref}]`),
+            ...comp.features_they_have_you_dont.map((f) => `Gap (${f.should_you_build_it.replaceAll('_', ' ')}): ${f.feature_name} — ${f.how_their_feature_works}`),
           ],
         });
         if (comp.side_by_side_rows.length) {
           b.drawTable(
             ['Capability', 'Your SaaS', 'Competitor', 'Winner'],
-            comp.side_by_side_rows.map((r) => [r.capability, r.your_platform, r.competitor_platform, r.winner === 'you' ? 'YOU WIN' : r.winner.toUpperCase()]),
+            comp.side_by_side_rows.map((r) => [r.capability, r.your_platform, r.competitor_platform, r.winner === 'you' ? 'You win' : r.winner]),
             [0.24, 0.31, 0.31, 0.14],
             PDF_COLORS.cobalt,
           );
         }
       }
       if (data.new_differentiated_features_to_add.length) {
-        b.drawSubHeading('NEW DIFFERENTIATED FEATURES TO BUILD', PDF_COLORS.cobalt);
+        b.drawSubHeading('New Differentiated Features to Build', PDF_COLORS.cobalt);
         for (const feat of data.new_differentiated_features_to_add) {
           b.drawCalloutCard({
-            monoPrefix: `EST_BUILD_DAYS: ${feat.estimated_build_days}`,
+            monoPrefix: `EST. ${feat.estimated_build_days} DAYS`,
             title: feat.feature_title,
             accentColor: PDF_COLORS.cobalt,
             fillColor: PDF_COLORS.cobaltTint,
             lines: [
-              `BLUE_OCEAN_WHY: ${feat.why_different_from_all_competitors}`,
-              `IMPLEMENTATION_BLUEPRINT: ${feat.exact_implementation_blueprint}`,
-              `GROWTH_IMPACT: ${feat.expected_growth_impact}`,
+              `Why It Stands Out: ${feat.why_different_from_all_competitors}`,
+              `Blueprint: ${feat.exact_implementation_blueprint}`,
+              `Expected Growth Impact: ${feat.expected_growth_impact}`,
             ],
           });
         }
       }
       break;
-    }
-  }
-}
-
-function drawAiAgentExecutionManifest(b: PdfDocumentBuilder, snapshot: ReportSnapshot) {
-  b.newPage();
-  b.drawSectionHeader(
-    '[AI_AGENT_HANDOFF_SPEC | FORMAT: v1 | PARSE_PRIORITY: HIGH]',
-    'AI Coding Agent Execution Manifest',
-    PDF_COLORS.cobalt,
-  );
-  b.drawCalloutCard({
-    monoPrefix: 'AGENT_INSTRUCTIONS',
-    accentColor: PDF_COLORS.cobalt,
-    fillColor: PDF_COLORS.cobaltTint,
-    lines: [
-      'When implementing fixes from this TractionDiff report, execute P0 trust/security blockers first, then P1 copy/feature fixes, then P2 differentiated features. Only modify files verified in the codebase.',
-      ...(!snapshot.paid
-        ? ['NOTE: Only free-tier unlocked tasks (Blocks 01, 02, 10) are included in this manifest.']
-        : []),
-    ],
-  });
-
-  const blockByKey = new Map(snapshot.blocks.map((blk) => [blk.key, blk]));
-  const unlocked = <K extends BlockKey>(key: K) => {
-    const blk = blockByKey.get(key);
-    return blk && !blk.locked && blk.payload ? parseBlock(key, blk.payload) : null;
-  };
-
-  // P0 Tasks: Unlocked Block 02 + Block 10 essential_now
-  const p0Tasks: string[] = [];
-  const audit02 = unlocked('block_02_audit_100');
-  if (audit02) {
-    for (const [pillar, data] of Object.entries(audit02.pillar_scores)) {
-      const max = PILLAR_WEIGHTS[pillar as keyof typeof PILLAR_WEIGHTS];
-      if (data.score < max * 0.7) {
-        p0Tasks.push(`[P0][${pillar}] ${data.fix} (SOURCE_REF: ${data.source_refs.join(', ')})`);
-      }
-    }
-    for (const rc of audit02.root_causes) {
-      p0Tasks.push(`[P0][ROOT_CAUSE] ${rc.title}: ${rc.action} (SOURCE_REF: ${rc.source_refs.join(', ')})`);
-    }
-  }
-  const tools10 = unlocked('block_10_tools_stack');
-  if (tools10) {
-    const essential = (tools10.saasImprovementTools ?? tools10.matches).filter(
-      (t) => t.priority === 'essential_now',
-    );
-    for (const t of essential) {
-      p0Tasks.push(`[P0][MISSING_IN_REPO] Integrate ${t.name} (${t.category}): ${t.why_for_this_saas}`);
-    }
-  }
-  b.drawSubHeading('P0 — Trust, Security & Foundation Blockers', PDF_COLORS.coralText);
-  if (p0Tasks.length) {
-    for (const task of p0Tasks) b.drawParagraph(`- [ ] ${task}`, { size: 9 });
-  } else {
-    b.drawParagraph('- [x] No unlocked P0 blockers recorded.', { size: 9, color: PDF_COLORS.teal });
-  }
-
-  // P1 Tasks: Unlocked Block 04 + Block 03
-  const copy04 = unlocked('block_04_gaps_diff');
-  const triage03 = unlocked('block_03_feature_triage');
-  if (copy04 || triage03) {
-    b.drawSubHeading('P1 — Copy Rewrite & Required Features', PDF_COLORS.teal);
-    if (copy04) {
-      b.drawParagraph(`- [ ] [P1][HERO_COPY] Replace Hero with: "${copy04.rewritten_hero}"`, { size: 9 });
-      b.drawParagraph(`- [ ] [P1][SUBHEADLINE] Replace Subheadline with: "${copy04.rewritten_subheadline}"`, { size: 9 });
-    }
-    if (triage03) {
-      for (const req of triage03.required_to_win) {
-        b.drawParagraph(`- [ ] [P1][REQUIRED_TO_WIN] ${req.title}: ${req.action}`, { size: 9 });
-      }
-      if (triage03.waste_to_implement_now.length) {
-        b.drawSubHeading('DO NOT BUILD NOW (Scope Guardrail)', PDF_COLORS.coralText);
-        for (const waste of triage03.waste_to_implement_now) {
-          b.drawParagraph(`- [SKIP] ${waste.title} (HOURS_SAVED: ${waste.estimated_hours_saved}h): ${waste.reason}`, {
-            size: 9,
-            color: PDF_COLORS.coralText,
-          });
-        }
-      }
-    }
-  }
-
-  // P2 Tasks: Unlocked Block 12 + Block 11
-  const comp12 = unlocked('block_12_competitor_matrix');
-  const ai11 = unlocked('block_11_ai_playbook');
-  if (comp12 || ai11) {
-    b.drawSubHeading('P2 — Differentiated Features & AI Coding Guardrails', PDF_COLORS.cobalt);
-    if (comp12) {
-      for (const feat of comp12.new_differentiated_features_to_add) {
-        b.drawParagraph(
-          `- [ ] [P2][EST_BUILD_DAYS: ${feat.estimated_build_days}] ${feat.feature_title}: ${feat.exact_implementation_blueprint}`,
-          { size: 9 },
-        );
-      }
-    }
-    if (ai11) {
-      for (const rule of ai11.coding_workflow) {
-        b.drawParagraph(`- [GUARDRAIL] ${rule.title}: ${rule.action}`, { size: 9, color: PDF_COLORS.slate });
-      }
     }
   }
 }
@@ -832,12 +774,10 @@ export async function generateReportPdf(
       return;
     }
 
-    const tag = `[BLOCK ${blockNum} | ${block.title.toUpperCase()} | STATUS: UNLOCKED]`;
+    const tag = `BLOCK ${blockNum} | ${!block.premium ? 'FREE' : 'UNLOCKED'}`;
     builder.drawSectionHeader(tag, `Block ${blockNum}: ${block.title}`, BLOCK_ACCENTS[block.key]);
     renderBlockContent(builder, block.key, block.payload, snapshot);
   });
-
-  drawAiAgentExecutionManifest(builder, snapshot);
 
   return builder.finalize({
     projectName: snapshot.project.name,

@@ -3,16 +3,15 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { TriangleAlert } from 'lucide-react';
-import { PipAgentFace } from '@/components/brand/pip-agent-face';
+import { motion, useReducedMotion } from 'framer-motion';
+import { Check, TriangleAlert } from 'lucide-react';
+import { AGENT_PIP_COLOR, PipAgentFace, type PipMood } from '@/components/brand/pip-agent-face';
+import { TOOL_LABELS } from '@/components/scan/active-agents';
 import { ScanPipelineTree } from '@/components/scan/ScanBranchedTree';
-import { ToolBrandIcon } from '@/components/shared/tool-icon';
 import { track } from '@/lib/analytics/client';
+import type { AgentName } from '@/lib/ai/schemas';
 import { TELEMETRY_SCRIPT, WORKSPACE_BLOCK_METAS } from '@/lib/design/sample-v2';
-import { TOOLS_CATALOG } from '@/lib/design/tools-catalog';
 import { MOBBIN_EASE } from '@/lib/design/tokens';
-import type { ScanAnimationType } from '@/lib/design/v2-types';
 import { cn } from '@/lib/utils';
 
 const V01_STAGE_INDEX: Record<string, number> = {
@@ -46,266 +45,221 @@ function phaseToStageIndex(phaseCode: string | undefined | null): number | null 
   if (!phaseCode) return null;
   if (phaseCode === 'intake') return 0;
   if (phaseCode.startsWith('source.')) return 1;
-  if (phaseCode.startsWith('agent.evaluator')) return 2;
-  if (phaseCode.startsWith('agent.competitor')) return 3;
-  if (phaseCode.startsWith('agent.copywriter') || phaseCode.startsWith('agent.strategist')) return 4;
-  if (phaseCode.startsWith('agent.scraper')) return 5;
-  if (phaseCode.startsWith('agent.tools') || phaseCode === 'completed') return 6;
+  if (phaseCode.startsWith('agent.evaluator') || phaseCode.startsWith('evaluator_agent.')) return 2;
+  if (phaseCode.startsWith('agent.competitor') || phaseCode.startsWith('competitor_agent.')) return 3;
+  if (phaseCode.startsWith('agent.tools') || phaseCode.startsWith('tools_critic_agent.')) return 3;
+  if (
+    phaseCode.startsWith('agent.copywriter') ||
+    phaseCode.startsWith('agent.strategist') ||
+    phaseCode.startsWith('strategist_agent.') ||
+    phaseCode.startsWith('copywriter_agent.')
+  ) {
+    return 4;
+  }
+  if (phaseCode.startsWith('agent.scraper') || phaseCode.startsWith('scraper_agent.')) return 5;
+  if (phaseCode === 'completed' || phaseCode === 'finish') return 6;
   return null;
 }
 
-const VALID_ANIMATIONS = new Set<ScanAnimationType>([
-  'intake_sync',
-  'code_beam',
-  'shield_pulse',
-  'competitor_diff',
-  'diff_morph',
-  'radar_sweep',
-  'tool_orbit',
-]);
-
-function normalizeAnimation(raw: string | undefined | null): ScanAnimationType | null {
-  if (!raw) return null;
-  return VALID_ANIMATIONS.has(raw as ScanAnimationType) ? (raw as ScanAnimationType) : null;
+export interface AgentTaskMeta {
+  id: AgentName;
+  name: string;
+  task: string;
+  blocks: string;
+  badgeTone: string;
 }
 
-function AnimationStage({
-  type,
-  activeArtifact,
-  projectName,
-  liveUrl,
-  githubRepo,
+export const AGENT_SQUAD: readonly AgentTaskMeta[] = [
+  {
+    id: 'evaluator_agent',
+    name: 'Evaluator',
+    task: 'Product X-ray & 100-pt audit',
+    blocks: '01–02',
+    badgeTone: 'bg-info-tint text-info-text',
+  },
+  {
+    id: 'competitor_agent',
+    name: 'Competitor Scout',
+    task: 'Rival matrix & feature gaps',
+    blocks: '12',
+    badgeTone: 'bg-danger-tint text-danger-text',
+  },
+  {
+    id: 'tools_critic_agent',
+    name: 'Tools Critic',
+    task: 'Matching stack & free tools',
+    blocks: '10',
+    badgeTone: 'bg-success-tint text-success-text',
+  },
+  {
+    id: 'strategist_agent',
+    name: 'Strategist',
+    task: 'Features, channels & spend caps',
+    blocks: '03, 05–07',
+    badgeTone: 'bg-success-tint text-success-text',
+  },
+  {
+    id: 'scraper_agent',
+    name: 'Buyer Radar',
+    task: 'Sweeping live buyer pain',
+    blocks: '09',
+    badgeTone: 'bg-warning-tint text-warning-text',
+  },
+  {
+    id: 'copywriter_agent',
+    name: 'Copywriter',
+    task: 'Hero rewrite, posts & playbook',
+    blocks: '04, 08, 11',
+    badgeTone: 'bg-info-tint text-info-text',
+  },
+] as const;
+
+export type AgentCardState = 'queued' | 'working' | 'done';
+
+export interface ResolvedAgentCard extends AgentTaskMeta {
+  state: AgentCardState;
+  mood: PipMood;
+  detail: string;
+}
+
+export function resolveAgentSquadStates(params: {
+  status: string;
+  isPendingQueue: boolean;
+  phaseCode?: string | null;
+  agentName?: AgentName | null;
+  toolName?: string | null;
+  activeArtifact?: string | null;
+  mappedIndex: number;
+}): ResolvedAgentCard[] {
+  const { status, isPendingQueue, phaseCode, agentName, toolName, activeArtifact, mappedIndex } = params;
+  const allDone = status === 'ready' || phaseCode === 'completed' || phaseCode === 'finish';
+
+  let activeIdx = -1;
+  let completedThroughIdx = -1;
+
+  if (allDone) {
+    completedThroughIdx = AGENT_SQUAD.length - 1;
+  } else if (agentName) {
+    const idx = AGENT_SQUAD.findIndex((a) => a.id === agentName);
+    if (idx !== -1) {
+      if (phaseCode?.endsWith('.ended')) {
+        completedThroughIdx = idx;
+      } else {
+        activeIdx = idx;
+        completedThroughIdx = idx - 1;
+      }
+    }
+  } else if (!isPendingQueue) {
+    if (phaseCode?.startsWith('source.') || mappedIndex === 1 || mappedIndex === 2) {
+      activeIdx = 0;
+    } else if (mappedIndex === 3) {
+      completedThroughIdx = 0;
+      activeIdx = 1;
+    } else if (mappedIndex === 4) {
+      completedThroughIdx = 2;
+      activeIdx = 3;
+    } else if (mappedIndex === 5) {
+      completedThroughIdx = 3;
+      activeIdx = 4;
+    } else if (mappedIndex >= 6) {
+      completedThroughIdx = 4;
+      activeIdx = 5;
+    }
+  }
+
+  return AGENT_SQUAD.map((agent, idx) => {
+    const state: AgentCardState =
+      idx <= completedThroughIdx ? 'done' : idx === activeIdx ? 'working' : 'queued';
+    const mood: PipMood = state === 'done' ? 'success' : state === 'working' ? 'working' : 'idle';
+    let detail = agent.task;
+    if (state === 'working') {
+      if (toolName) {
+        const toolLabel = TOOL_LABELS[toolName] ?? toolName.replaceAll('_', ' ');
+        detail = activeArtifact ? `${toolLabel}: ${activeArtifact}` : toolLabel;
+      } else if (phaseCode?.startsWith('source.') && activeArtifact) {
+        detail = `Reading ${activeArtifact}`;
+      }
+    } else if (state === 'done') {
+      detail = `Ready · Blocks ${agent.blocks}`;
+    }
+
+    return { ...agent, state, mood, detail };
+  });
+}
+
+function AgentSquadStage({
+  cards,
   isPendingQueue,
 }: {
-  type: ScanAnimationType;
-  activeArtifact: string;
-  projectName: string;
-  liveUrl: string | null;
-  githubRepo: string | null;
+  cards: ResolvedAgentCard[];
   isPendingQueue: boolean;
 }) {
-  const shouldReduceMotion = useReducedMotion();
-
-  if (isPendingQueue) {
-    const primarySource = liveUrl ?? (githubRepo ? `github.com/${githubRepo}` : projectName);
-    return (
-      <div className="flex flex-col items-center justify-center gap-3 text-center">
-        <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-5">
-          <motion.span
-            initial={shouldReduceMotion ? false : { scale: 0.96, opacity: 0.7 }}
-            animate={{ scale: [0.98, 1.02, 0.98], opacity: 1 }}
-            transition={shouldReduceMotion ? { duration: 0.01 } : { duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
-            className="max-w-[260px] truncate rounded-full bg-[var(--scan-tint)] px-3.5 py-1.5 font-mono type-caption font-semibold text-[var(--scan-accent)]"
-          >
-            {primarySource}
-          </motion.span>
-          <span className="flex size-10 items-center justify-center rounded-[12px] bg-[var(--scan-accent)] font-mono type-caption font-semibold text-card">
-            Q
-          </span>
-          <span className="rounded-full bg-muted px-3.5 py-1.5 type-caption font-semibold text-foreground">
-            6-Agent Pipeline
-          </span>
-        </div>
-        <p className="type-caption text-muted-foreground">
-          Queued for background worker — live evidence will stream as soon as scraping starts.
-        </p>
-      </div>
-    );
-  }
-
-  if (type === 'intake_sync') {
-    const leftChip = githubRepo ?? liveUrl ?? projectName;
-    const rightChip = githubRepo && liveUrl ? 'repo + live url' : githubRepo ? 'github_repo' : 'live_url';
-    return (
-      <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-8">
-        <motion.span
-          initial={shouldReduceMotion ? false : { x: -24, opacity: 0 }}
-          animate={{ x: 0, opacity: 1 }}
-          transition={{ duration: 0.4, ease: MOBBIN_EASE }}
-          className="max-w-[220px] truncate rounded-full bg-[var(--scan-tint)] px-3.5 py-1.5 type-caption font-semibold text-[var(--scan-accent)]"
-        >
-          {leftChip}
-        </motion.span>
-        <div className="flex size-12 items-center justify-center rounded-[14px] bg-[var(--scan-accent)] type-label-sm text-card">
-          +/-
-        </div>
-        <motion.span
-          initial={shouldReduceMotion ? false : { x: 24, opacity: 0 }}
-          animate={{ x: 0, opacity: 1 }}
-          transition={{ duration: 0.4, ease: MOBBIN_EASE }}
-          className="rounded-full bg-[var(--scan-tint)] px-3.5 py-1.5 type-caption font-semibold text-[var(--scan-accent)]"
-        >
-          {rightChip}
-        </motion.span>
-      </div>
-    );
-  }
-
-  if (type === 'code_beam') {
-    const targets = githubRepo
-      ? [
-          activeArtifact || `github.com/${githubRepo}`,
-          `${githubRepo} — package.json & stack`,
-          `${githubRepo} — routes & app structure`,
-          liveUrl ? `${liveUrl} — headers & pages` : `${githubRepo} — README & config`,
-        ]
-      : [
-          activeArtifact || liveUrl || projectName,
-          'HTTPS · HSTS · CSP security headers',
-          '/pricing & value proposition',
-          '/terms & /privacy legal checks',
-        ];
-    return (
-      <div className="relative w-full max-w-[440px] rounded-[16px] bg-card p-4 shadow-[inset_0_0_0_1px_var(--border)]">
-        <div className="space-y-1.5 font-mono text-xs text-muted-foreground tabular-nums">
-          {targets.map((target, idx) => (
-            <div key={`${target}-${idx}`} className="truncate">
-              {target}
-            </div>
-          ))}
-        </div>
-        {!shouldReduceMotion ? (
-          <motion.div
-            animate={{ y: [0, 88, 0] }}
-            transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
-            className="absolute inset-x-3 top-3 h-[2px] bg-[var(--scan-accent)]"
-          />
-        ) : null}
-      </div>
-    );
-  }
-
-  if (type === 'shield_pulse') {
-    const checks = [
-      { label: 'HTTPS', ok: true },
-      { label: 'HSTS', ok: false },
-      { label: 'CSP', ok: false },
-      { label: '/terms', ok: true },
-      { label: '/privacy', ok: true },
-    ];
-    return (
-      <div className="flex flex-wrap items-center justify-center gap-2.5">
-        {checks.map((item) => (
-          <span
-            key={item.label}
-            className={cn(
-              'inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 type-caption font-semibold',
-              item.ok
-                ? 'bg-[var(--scan-accent)] text-card'
-                : 'bg-card text-muted-foreground shadow-[inset_0_0_0_1px_rgba(20,20,20,0.16)]',
-            )}
-          >
-            <span>{item.ok ? '✓' : '!'}</span>
-            <span>{item.label}</span>
-          </span>
-        ))}
-      </div>
-    );
-  }
-
-  if (type === 'competitor_diff') {
-    return (
-      <div className="grid w-full max-w-[460px] grid-cols-2 gap-3">
-        <div className="rounded-[16px] bg-card p-3.5 shadow-[inset_0_0_0_1.5px_var(--foreground)] space-y-1.5">
-          <p className="type-caption font-semibold text-[var(--scan-accent)]">Your SaaS</p>
-          <p className="type-caption text-muted-foreground">+ 2-min setup</p>
-          <p className="type-caption text-muted-foreground">+ Lost MRR trace</p>
-        </div>
-        <div className="rounded-[16px] bg-[var(--scan-tint)] p-3.5 space-y-1.5">
-          <p className="type-caption font-semibold text-muted-foreground">Rival Domains</p>
-          <p className="type-caption text-muted-foreground">- Heavy SDK config</p>
-          <p className="type-caption text-muted-foreground">- $149/mo floor</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (type === 'diff_morph') {
-    return (
-      <div className="flex flex-col items-center gap-3 text-center">
-        <div className="flex flex-wrap justify-center gap-2">
-          {['Vague promise', 'Broad audience', 'Missing outcome'].map((word) => (
-            <span
-              key={word}
-              className="rounded-full bg-[var(--scan-tint)] px-3 py-1 type-caption line-through text-ink-muted"
-            >
-              {word}
-            </span>
-          ))}
-        </div>
-        <div className="rounded-[16px] bg-card px-5 py-3 shadow-[inset_0_0_0_1.5px_var(--foreground)]">
-          <p className="type-label-sm text-[var(--scan-accent)]">
-            Find out why trials don’t convert before churn.
-          </p>
-        </div>
-      </div>
-    );
-  }
-
-  if (type === 'radar_sweep') {
-    return (
-      <div className="relative flex items-center justify-center">
-        <div className="relative flex size-36 items-center justify-center rounded-full shadow-[inset_0_0_0_1px_var(--border)]">
-          <div className="size-24 rounded-full shadow-[inset_0_0_0_1px_var(--border)] flex items-center justify-center">
-            <span className="size-2.5 rounded-full bg-[var(--scan-accent)]" />
-          </div>
-          {!shouldReduceMotion ? (
-            <motion.div
-              animate={{ rotate: 360 }}
-              transition={{ duration: 2.5, repeat: Infinity, ease: 'linear' }}
-              className="absolute inset-0 flex items-start justify-center"
-            >
-              <span className="h-1/2 w-[1.5px] bg-[var(--scan-accent)]" />
-            </motion.div>
-          ) : null}
-        </div>
-        <div className="ml-6 flex flex-wrap gap-1.5 max-w-[200px]">
-          {['Reddit', 'X', 'HN', 'Threads'].map((plat) => (
-            <span
-              key={plat}
-              className="rounded-full bg-[var(--scan-tint)] px-2.5 py-0.5 type-caption font-semibold text-[var(--scan-accent)]"
-            >
-              {plat}
-            </span>
-          ))}
-        </div>
-      </div>
-    );
-  }
-
-  // tool_orbit
-  const orbitTools = TOOLS_CATALOG.filter((t) =>
-    [
-      'sentry',
-      'posthog',
-      'cloudflare',
-      'resend',
-      'meta-ad-library',
-      'ideogram',
-      'screen-studio',
-      'typefully',
-    ].includes(t.id),
-  );
-
   return (
-    <div className="grid grid-cols-4 gap-3">
-      {orbitTools.map((tool) => (
-        <div
-          key={tool.id}
-          className="flex flex-col items-center gap-1.5 rounded-[16px] bg-[var(--scan-tint)] p-2.5"
-        >
-          <ToolBrandIcon
-            name={tool.name}
-            primarySvgUrl={tool.icon.primarySvgUrl}
-            fallbackFaviconUrl={tool.icon.fallbackFaviconUrl}
-            size={46}
-            className="bg-card"
-          />
-          <span className="max-w-[72px] truncate text-[11px] font-semibold text-[var(--scan-accent)]">
-            {tool.name}
-          </span>
-        </div>
-      ))}
+    <div className="w-full space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="type-caption font-semibold text-foreground">
+          {isPendingQueue ? '6 AI Agents Queued' : '6 AI Agents Working'}
+        </span>
+        <span className="type-caption text-muted-foreground">
+          {cards.filter((c) => c.state === 'done').length} / {cards.length} complete
+        </span>
+      </div>
+
+      <div className="grid w-full grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+        {cards.map((agent) => {
+          const isWorking = agent.state === 'working';
+          const isDone = agent.state === 'done';
+          return (
+            <div
+              key={agent.id}
+              className={cn(
+                'flex items-center gap-3 rounded-[18px] p-3 transition duration-200',
+                isWorking
+                  ? 'bg-card shadow-[inset_0_0_0_1.5px_var(--foreground)]'
+                  : isDone
+                    ? 'bg-card shadow-[inset_0_0_0_1px_var(--border)]'
+                    : 'bg-muted/55 shadow-[inset_0_0_0_1px_var(--border)] opacity-80',
+              )}
+            >
+              <PipAgentFace
+                mood={agent.mood}
+                color={AGENT_PIP_COLOR[agent.id]}
+                size={52}
+                interactive
+                className="shrink-0"
+              />
+              <div className="min-w-0 flex-1 space-y-1">
+                <div className="flex items-center justify-between gap-1.5">
+                  <p className="truncate text-xs font-semibold text-foreground">{agent.name}</p>
+                  {isWorking ? (
+                    <span
+                      className={cn(
+                        'inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold',
+                        agent.badgeTone,
+                      )}
+                    >
+                      <span className="agent-status-dot size-1.5 rounded-full bg-current" aria-hidden="true" />
+                      Working
+                    </span>
+                  ) : isDone ? (
+                    <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-success-tint px-2 py-0.5 text-[10px] font-semibold text-success-text">
+                      <Check className="size-2.5" aria-hidden="true" />
+                      Done
+                    </span>
+                  ) : (
+                    <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 font-mono text-[10px] text-ink-muted">
+                      {agent.blocks}
+                    </span>
+                  )}
+                </div>
+                <p className="truncate type-caption text-muted-foreground" title={agent.detail}>
+                  {agent.detail}
+                </p>
+              </div>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -316,6 +270,8 @@ export interface LiveHudTelemetry {
   progressPct?: number;
   animationType?: string | null;
   activeArtifact?: string | null;
+  agentName?: AgentName | null;
+  toolName?: string | null;
 }
 
 export function MobbinScanTelemetryHud({
@@ -344,8 +300,9 @@ export function MobbinScanTelemetryHud({
   const [streamMessage, setStreamMessage] = useState<string | null>(null);
   const [streamProgress, setStreamProgress] = useState<number | null>(null);
   const [streamPhaseCode, setStreamPhaseCode] = useState<string | null>(null);
-  const [streamAnimation, setStreamAnimation] = useState<ScanAnimationType | null>(null);
   const [streamArtifact, setStreamArtifact] = useState<string | null>(null);
+  const [streamAgentName, setStreamAgentName] = useState<AgentName | null>(null);
+  const [streamToolName, setStreamToolName] = useState<string | null>(null);
   const [streamBlocksUnlocked, setStreamBlocksUnlocked] = useState(0);
   const [elapsed, setElapsed] = useState(0);
   const readyTracked = useRef(false);
@@ -373,14 +330,15 @@ export function MobbinScanTelemetryHud({
           phase_code?: string;
           message?: string;
           progress_pct?: number;
-          animation_type?: string | null;
           active_artifact?: string | null;
           unlocked_block_key?: string | null;
+          agent_name?: AgentName | null;
+          tool_name?: string | null;
         };
         if (typeof data.phase_code === 'string') setStreamPhaseCode(data.phase_code);
         if (typeof data.message === 'string') setStreamMessage(data.message);
-        const anim = normalizeAnimation(data.animation_type);
-        if (anim) setStreamAnimation(anim);
+        setStreamAgentName(typeof data.agent_name === 'string' ? data.agent_name : null);
+        setStreamToolName(typeof data.tool_name === 'string' ? data.tool_name : null);
         if (typeof data.active_artifact === 'string' && data.active_artifact.trim()) {
           setStreamArtifact(data.active_artifact.trim());
         }
@@ -458,8 +416,9 @@ export function MobbinScanTelemetryHud({
   const effectivePhase = externalTelemetry?.phaseCode ?? streamPhaseCode;
   const effectiveMessage = externalTelemetry?.message ?? streamMessage;
   const effectiveProgress = externalProgress && externalProgress > 0 ? externalProgress : streamProgress;
-  const effectiveAnim = normalizeAnimation(externalTelemetry?.animationType) ?? streamAnimation;
   const effectiveArtifact = externalTelemetry?.activeArtifact ?? streamArtifact;
+  const effectiveAgentName = externalTelemetry?.agentName ?? streamAgentName;
+  const effectiveToolName = externalTelemetry?.toolName ?? streamToolName;
 
   const isPendingQueue = status === 'pending' && !effectiveMessage && !step;
   const phaseStage = phaseToStageIndex(effectivePhase);
@@ -472,9 +431,15 @@ export function MobbinScanTelemetryHud({
           ? V01_STAGE_INDEX[step]
           : 0;
   const activeTelemetry = TELEMETRY_SCRIPT[mappedIndex] ?? TELEMETRY_SCRIPT[0];
-  const displayAnim = effectiveAnim ?? (isPendingQueue ? 'intake_sync' : activeTelemetry.animationType);
-  const displayArtifact =
-    effectiveArtifact ?? project.liveUrl ?? project.githubRepo ?? project.name;
+  const agentCards = resolveAgentSquadStates({
+    status,
+    isPendingQueue,
+    phaseCode: effectivePhase,
+    agentName: effectiveAgentName,
+    toolName: effectiveToolName,
+    activeArtifact: effectiveArtifact,
+    mappedIndex,
+  });
   const displayMessage =
     effectiveMessage ??
     (isPendingQueue
@@ -550,31 +515,7 @@ export function MobbinScanTelemetryHud({
                 </div>
               </div>
             ) : (
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={isPendingQueue ? 'queued' : displayAnim}
-                  initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
-                  transition={
-                    shouldReduceMotion ? { duration: 0.01 } : { duration: 0.25, ease: MOBBIN_EASE }
-                  }
-                  className="flex w-full items-center justify-center"
-                  style={{
-                    '--scan-accent': displayAnim === 'radar_sweep' ? 'var(--warning)' : ['shield_pulse', 'competitor_diff', 'diff_morph'].includes(displayAnim) ? 'var(--danger)' : displayAnim === 'tool_orbit' ? 'var(--success)' : 'var(--info)',
-                    '--scan-tint': displayAnim === 'radar_sweep' ? 'var(--warning-tint)' : ['shield_pulse', 'competitor_diff', 'diff_morph'].includes(displayAnim) ? 'var(--danger-tint)' : displayAnim === 'tool_orbit' ? 'var(--success-tint)' : 'var(--info-tint)',
-                  } as import('react').CSSProperties}
-                >
-                  <AnimationStage
-                    type={displayAnim}
-                    activeArtifact={displayArtifact}
-                    projectName={project.name}
-                    liveUrl={project.liveUrl}
-                    githubRepo={project.githubRepo}
-                    isPendingQueue={isPendingQueue}
-                  />
-                </motion.div>
-              </AnimatePresence>
+              <AgentSquadStage cards={agentCards} isPendingQueue={isPendingQueue} />
             )}
 
             <p className="type-caption absolute bottom-4 left-5 right-5 truncate text-muted-foreground">
