@@ -185,6 +185,6 @@
 ## ADR-024 — Pure-Node report export (`pdf-lib` + `@pdf-lib/fontkit`)
 
 **Status:** Accepted  
-**Decision:** Install `pdf-lib` and `@pdf-lib/fontkit` with bundled static `.ttf` fonts (`Plus Jakarta Sans` and `JetBrains Mono` in `lib/export/fonts/`) to generate multi-page editorial + AI-agent-readable PDF report downloads server-side in `lib/export/pdf.ts` alongside Markdown and JSON formatters (`lib/export/markdown.ts`, `lib/export/json.ts`), always reading exclusively from the paywall-redacted `ReportSnapshot` DTO.  
+**Decision:** Install `pdf-lib` and `@pdf-lib/fontkit` with bundled static `.ttf` fonts (`Plus Jakarta Sans` and `JetBrains Mono` in `lib/export/fonts/`) to generate multi-page human-readable editorial PDF report downloads server-side in `lib/export/pdf.ts` alongside Markdown and JSON formatters (`lib/export/markdown.ts`, `lib/export/json.ts`), always reading exclusively from the paywall-redacted `ReportSnapshot` DTO.  
 **Reason:** Pure JavaScript with zero native Chromium/Puppeteer binaries ensures Vercel serverless compatibility while guaranteeing unpaid exports never leak locked blocks or buyer threads.  
 **Trade-off:** Embeds static `.ttf` font subsets cached in module memory with deterministic Unicode/emoji sanitization (`sanitizeTextForPdf`) in `lib/export/sanitize.ts`.

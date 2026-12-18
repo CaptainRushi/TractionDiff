@@ -13,7 +13,7 @@ const AGENTS = {
   tools_critic_agent: { name: 'Tools critic', working: 'Matching tools to gaps' },
 } satisfies Record<AgentName, { name: string; working: string }>;
 
-const TOOL_LABELS: Record<string, string> = {
+export const TOOL_LABELS: Record<string, string> = {
   read_repo_artifact: 'Reading a repository file',
   web_search: 'Searching the web',
   scrape_web_page: 'Reading a public page',

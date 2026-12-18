@@ -166,6 +166,8 @@ export function ReportWorkspace({ initial, checkoutUrl, sample = false }: { init
                   progressPct: telemetry.progress_pct,
                   animationType: telemetry.animation_type,
                   activeArtifact: telemetry.active_artifact,
+                  agentName: telemetry.agent_name,
+                  toolName: telemetry.tool_name,
                 }
               : null
           }

@@ -307,9 +307,9 @@ export class PdfDocumentBuilder {
   }
 
   drawLockedBlockCard(blockNum: string, title: string): void {
-    const tag = `[BLOCK ${blockNum} | ${title.toUpperCase()} | STATUS: LOCKED]`;
+    const tag = `BLOCK ${blockNum} | ${title.toUpperCase()} | LOCKED`;
     const msg =
-      'Locked on Free Teaser. Unlock Validation Pass ($29 one-time) in TractionDiff to include full data in PDF/Markdown exports.';
+      'Locked on Free Teaser. Unlock the Validation Pass ($29 one-time) in TractionDiff to read this full section.';
     const tagLines = this.wrapText(tag, this.fonts.monoMedium, 8, PDF_CONTENT_WIDTH - 24);
     const msgLines = this.wrapText(msg, this.fonts.sansRegular, 8.8, PDF_CONTENT_WIDTH - 24);
     const height = Math.max(54, 18 + tagLines.length * 11 + msgLines.length * 12);
@@ -358,7 +358,7 @@ export class PdfDocumentBuilder {
     this.y -= height + 8;
   }
 
-  drawCodeBlock(lang: string, code: string): void {
+  drawCodeBlock(_lang: string, code: string): void {
     const innerWidth = PDF_CONTENT_WIDTH - 24;
     const rawCodeLines = code.split('\n');
     const wrapped: string[] = [];
@@ -367,28 +367,24 @@ export class PdfDocumentBuilder {
       wrapped.push(...(parts.length ? parts : ['']));
     }
     const lineH = 11.5;
-    const fenceLineH = 12;
+    const padY = 8;
 
     let idx = 0;
     let isFirstSlice = true;
 
     while (idx < wrapped.length || isFirstSlice) {
       const available = this.y - PDF_FOOTER_CLEARANCE - 16;
-      const minNeeded = (isFirstSlice ? fenceLineH : 0) + lineH + 22;
+      const minNeeded = lineH + padY * 2 + 4;
       if (available < minNeeded) {
         this.newPage();
       }
       const usable = this.y - PDF_FOOTER_CLEARANCE - 16;
-      const overhead = (isFirstSlice ? fenceLineH : 0) + fenceLineH + 14;
+      const overhead = padY * 2;
       const fitCount = Math.max(1, Math.floor((usable - overhead) / lineH));
       const slice = wrapped.slice(idx, idx + fitCount);
       const isLastSlice = idx + slice.length >= wrapped.length;
 
-      const boxHeight =
-        14 +
-        (isFirstSlice ? fenceLineH : 0) +
-        slice.length * lineH +
-        (isLastSlice ? fenceLineH : 0);
+      const boxHeight = padY * 2 + slice.length * lineH;
 
       const topY = this.y;
       this.page.drawRectangle({
@@ -401,18 +397,7 @@ export class PdfDocumentBuilder {
         borderWidth: 0.75,
       });
 
-      let cursor = topY - 8;
-      if (isFirstSlice) {
-        this.page.drawText(sanitizeTextForPdf(`\`\`\`${lang}`, this.fonts.monoMedium), {
-          x: PDF_MARGIN + 12,
-          y: cursor - 8,
-          size: 8,
-          font: this.fonts.monoMedium,
-          color: PDF_COLORS.taupe,
-        });
-        cursor -= fenceLineH;
-      }
-
+      let cursor = topY - padY;
       for (const line of slice) {
         if (line) {
           this.page.drawText(sanitizeTextForPdf(line, this.fonts.monoRegular), {
@@ -424,16 +409,6 @@ export class PdfDocumentBuilder {
           });
         }
         cursor -= lineH;
-      }
-
-      if (isLastSlice) {
-        this.page.drawText('```', {
-          x: PDF_MARGIN + 12,
-          y: cursor - 8,
-          size: 8,
-          font: this.fonts.monoMedium,
-          color: PDF_COLORS.taupe,
-        });
       }
 
       this.y -= boxHeight + 8;
@@ -448,16 +423,18 @@ export class PdfDocumentBuilder {
     rows: string[][],
     colFractions: number[],
     accentColor: RGB = PDF_COLORS.cobalt,
+    opts?: { compact?: boolean },
   ): void {
     if (!rows.length) return;
+    const compact = opts?.compact ?? false;
     const colWidths = colFractions.map((f) => f * PDF_CONTENT_WIDTH);
-    const cellPadX = 6;
-    const cellPadY = 5;
-    const fontSize = 8.2;
-    const lineH = 11;
+    const cellPadX = compact ? 5 : 6;
+    const cellPadY = compact ? 3.5 : 5;
+    const fontSize = compact ? 7.8 : 8.2;
+    const lineH = compact ? 10 : 11;
+    const headerHeight = compact ? 19 : 22;
 
     const drawHeaderRow = () => {
-      const headerHeight = 22;
       this.ensureSpace(headerHeight + 24);
       const topY = this.y;
       this.page.drawRectangle({
@@ -481,8 +458,8 @@ export class PdfDocumentBuilder {
         const txt = this.wrapText(h, this.fonts.sansSemiBold, 8, colWidths[i] - cellPadX * 2)[0] ?? '';
         this.page.drawText(sanitizeTextForPdf(txt, this.fonts.sansSemiBold), {
           x: x + cellPadX,
-          y: topY - 14,
-          size: 8,
+          y: topY - (compact ? 12.5 : 14),
+          size: compact ? 7.6 : 8,
           font: this.fonts.sansSemiBold,
           color: PDF_COLORS.espresso,
         });
@@ -574,7 +551,7 @@ export class PdfDocumentBuilder {
           color: box.accentColor,
         });
       }
-      const labelLine = this.wrapText(`${box.label.toUpperCase()}:`, this.fonts.monoMedium, 7.5, boxWidth - 18)[0] ?? '';
+      const labelLine = this.wrapText(box.label.toUpperCase(), this.fonts.monoMedium, 7.5, boxWidth - 18)[0] ?? '';
       const valLine = this.wrapText(box.value, this.fonts.sansBold, 13, boxWidth - 18)[0] ?? '';
       this.page.drawText(sanitizeTextForPdf(labelLine, this.fonts.monoMedium), {
         x: x + 9,

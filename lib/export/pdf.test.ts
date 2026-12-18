@@ -210,7 +210,7 @@ describe('TractionDiff PDF Report Generator', () => {
     expect(loaded.getAuthor()).toBe('TractionDiff');
   }, 15_000);
 
-  it('leaks zero locked strings and preserves ascending AI-agent linear anchor order', async () => {
+  it('leaks zero locked strings, omits agent-reading manifest, and preserves human-readable block order', async () => {
     const freeSnapshot = buildFreeSnapshotWithSentinels();
     const bytes = await generateReportPdf(freeSnapshot);
     const extracted = await extractPdfReadableText(bytes);
@@ -219,15 +219,70 @@ describe('TractionDiff PDF Report Generator', () => {
       expect(extracted).not.toContain(sentinel);
     }
 
-    const idx01 = extracted.indexOf('[BLOCK 01');
-    const idx02 = extracted.indexOf('[BLOCK 02');
-    const idx10 = extracted.indexOf('[BLOCK 10');
-    const idxManifest = extracted.indexOf('[AI_AGENT_HANDOFF_SPEC');
+    const idx01 = extracted.indexOf('Block 01:');
+    const idx02 = extracted.indexOf('Block 02:');
+    const idx10 = extracted.indexOf('Block 10:');
 
     expect(idx01).toBeGreaterThan(-1);
     expect(idx02).toBeGreaterThan(idx01);
     expect(idx10).toBeGreaterThan(idx02);
-    expect(idxManifest).toBeGreaterThan(idx10);
-    expect(extracted).toContain('Only free-tier unlocked tasks (Blocks 01, 02, 10) are included in this manifest.');
+
+    expect(extracted).not.toContain('AI_AGENT_HANDOFF_SPEC');
+    expect(extracted).not.toContain('AI Coding Agent Execution Manifest');
+    expect(extracted).not.toContain('AGENT_INSTRUCTIONS');
+    expect(extracted).not.toContain('[BLOCK ');
+    expect(extracted).not.toContain('```');
+  }, 15_000);
+
+  it('renders dense 40-tool Block 10 compactly without bloating pages', async () => {
+    const freeSnapshot = buildFreeSnapshotWithSentinels();
+    const makeTool = (i: number, category: 'analytics' | 'ads_making' | 'writing_platforms' | 'image_generation' | 'video_generation', priority: 'essential_now' | 'recommended_next' | 'scale_later') => ({
+      slug: `tool-${category.replaceAll('_', '-')}-${i}`,
+      name: `Tool ${category.replaceAll('_', ' ')} ${i}`,
+      domain: `tool${i}.example.com`,
+      icon_slug: '',
+      category,
+      pricing_model: (i % 2 === 0 ? 'freemium' : 'free') as 'freemium' | 'free',
+      short_pitch: 'Fast diagnostic helper.',
+      website_url: `https://tool${i}.example.com`,
+      compatible_stacks: ['next.js'],
+      solves_gaps: ['analytics'],
+      verified_at: null,
+      free_tier_summary: 'Free up to 10k events/mo',
+      why_for_this_saas: 'Helps measure onboarding conversion without heavy setup.',
+      priority,
+    });
+
+    const saasTools = Array.from({ length: 24 }, (_, i) =>
+      makeTool(i + 1, 'analytics', i < 3 ? 'essential_now' : i < 12 ? 'recommended_next' : 'scale_later'),
+    );
+    const creativeShelves = {
+      ads_making: Array.from({ length: 4 }, (_, i) => makeTool(100 + i, 'ads_making', 'recommended_next')),
+      writing_platforms: Array.from({ length: 4 }, (_, i) => makeTool(200 + i, 'writing_platforms', 'recommended_next')),
+      image_generation: Array.from({ length: 4 }, (_, i) => makeTool(300 + i, 'image_generation', 'recommended_next')),
+      video_generation: Array.from({ length: 4 }, (_, i) => makeTool(400 + i, 'video_generation', 'recommended_next')),
+    };
+
+    const block10 = freeSnapshot.blocks.find((b) => b.key === 'block_10_tools_stack');
+    if (block10) {
+      block10.payload = {
+        catalog_count: 66,
+        matches: [...saasTools, ...Object.values(creativeShelves).flat()],
+        saasImprovementTools: saasTools,
+        creativePlatforms: creativeShelves,
+        budgetMode: 'free_first_bootstrap',
+        category_counts: [{ category: 'analytics', count: 24 }],
+        matching_method: 'rules',
+      };
+    }
+
+    const bytes = await generateReportPdf(freeSnapshot);
+    const loaded = await PDFDocument.load(bytes);
+    const extracted = await extractPdfReadableText(bytes);
+
+    expect(loaded.getPageCount()).toBeLessThanOrEqual(4);
+    expect(extracted).toContain('SaaS Building & Missing Gaps');
+    expect(extracted).toContain('Also compatible (16):');
+    expect(extracted).toContain('Creative & Growth Platforms');
   }, 15_000);
 });
