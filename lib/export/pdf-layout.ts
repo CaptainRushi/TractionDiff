@@ -72,8 +72,9 @@ export class PdfDocumentBuilder {
       doc.embedFont(bytes.sansRegular, { subset: true }),
       doc.embedFont(bytes.sansSemiBold, { subset: true }),
       doc.embedFont(bytes.sansBold, { subset: true }),
-      doc.embedFont(bytes.monoRegular, { subset: true }),
-      doc.embedFont(bytes.monoMedium, { subset: true }),
+      // JetBrainsMono uses 32-bit loca (indexToLocFormat=1); pdf-lib/fontkit subsetting drops glyphs.
+      doc.embedFont(bytes.monoRegular, { subset: false }),
+      doc.embedFont(bytes.monoMedium, { subset: false }),
     ]);
     return new PdfDocumentBuilder(doc, {
       sansRegular,
@@ -175,9 +176,10 @@ export class PdfDocumentBuilder {
     this.y -= opts?.gapAfter ?? 5;
   }
 
-  drawSectionHeader(tagLine: string, title: string, accentColor: RGB = PDF_COLORS.cobalt): void {
+  drawSectionHeader(title: string, accentColor: RGB = PDF_COLORS.cobalt, tagLine?: string): void {
     const titleLines = this.wrapText(title, this.fonts.sansBold, 13.5, PDF_CONTENT_WIDTH - 14);
-    const headerHeight = 14 + titleLines.length * 18 + 8;
+    const hasTag = Boolean(tagLine);
+    const headerHeight = (hasTag ? 14 : 4) + titleLines.length * 18 + 6;
     // Never orphan a section heading at the bottom of a page (keepWithNext >= 90pt).
     this.ensureSpace(Math.max(92, headerHeight + 36));
     this.y -= 6;
@@ -185,20 +187,24 @@ export class PdfDocumentBuilder {
     const topY = this.y;
     this.page.drawRectangle({
       x: PDF_MARGIN,
-      y: topY - (headerHeight - 6),
+      y: topY - (headerHeight - 4),
       width: 3,
-      height: headerHeight - 6,
+      height: headerHeight - 4,
       color: accentColor,
     });
 
-    this.page.drawText(sanitizeTextForPdf(tagLine, this.fonts.monoMedium), {
-      x: PDF_MARGIN + 10,
-      y: topY - 8,
-      size: 8,
-      font: this.fonts.monoMedium,
-      color: PDF_COLORS.taupe,
-    });
-    this.y -= 14;
+    if (tagLine) {
+      this.page.drawText(sanitizeTextForPdf(tagLine, this.fonts.sansSemiBold), {
+        x: PDF_MARGIN + 10,
+        y: topY - 8,
+        size: 8,
+        font: this.fonts.sansSemiBold,
+        color: PDF_COLORS.taupe,
+      });
+      this.y -= 14;
+    } else {
+      this.y -= 3;
+    }
 
     for (const line of titleLines) {
       this.page.drawText(sanitizeTextForPdf(line, this.fonts.sansBold), {
@@ -215,7 +221,7 @@ export class PdfDocumentBuilder {
 
   drawSubHeading(title: string, color: RGB = PDF_COLORS.cobalt): void {
     const lines = this.wrapText(title, this.fonts.sansSemiBold, 10.5, PDF_CONTENT_WIDTH);
-    this.ensureSpace(lines.length * 15 + 24);
+    this.ensureSpace(lines.length * 15 + 64);
     this.y -= 4;
     this.drawTextLines(lines, { font: this.fonts.sansSemiBold, size: 10.5, color, lineHeight: 15 });
     this.y -= 2;
@@ -278,14 +284,14 @@ export class PdfDocumentBuilder {
       let cursor = topY - padY;
       for (let i = 0; i < wrappedRows.length; i++) {
         const row = wrappedRows[i];
-        const isMono = Boolean(opts.monoPrefix && i === 0);
-        const font = isMono
-          ? this.fonts.monoMedium
+        const isLabel = Boolean(opts.monoPrefix && i === 0);
+        const font = isLabel
+          ? this.fonts.sansSemiBold
           : row.bold
             ? this.fonts.sansSemiBold
             : this.fonts.sansRegular;
-        const size = isMono ? 8 : row.bold ? 10 : 9;
-        const color = isMono ? PDF_COLORS.taupe : PDF_COLORS.espresso;
+        const size = isLabel ? 8 : row.bold ? 10 : 9;
+        const color = isLabel ? PDF_COLORS.taupe : PDF_COLORS.espresso;
         if (row.text) {
           this.page.drawText(sanitizeTextForPdf(row.text, font), {
             x: PDF_MARGIN + padX + 2,
@@ -306,13 +312,15 @@ export class PdfDocumentBuilder {
     for (const line of opts.lines) this.drawParagraph(line, { size: 9 });
   }
 
-  drawLockedBlockCard(blockNum: string, title: string): void {
-    const tag = `BLOCK ${blockNum} | ${title.toUpperCase()} | LOCKED`;
+  drawLockedBlockCard(blockNum: string, title: string, reason: 'locked' | 'unavailable' = 'locked'): void {
+    const heading = `Block ${blockNum}: ${title}`;
     const msg =
-      'Locked on Free Teaser. Unlock the Validation Pass ($29 one-time) in TractionDiff to read this full section.';
-    const tagLines = this.wrapText(tag, this.fonts.monoMedium, 8, PDF_CONTENT_WIDTH - 24);
+      reason === 'locked'
+        ? 'Available in the full TractionDiff report.'
+        : 'Not generated for this scan because required source data was unavailable.';
+    const titleLines = this.wrapText(heading, this.fonts.sansSemiBold, 9.5, PDF_CONTENT_WIDTH - 24);
     const msgLines = this.wrapText(msg, this.fonts.sansRegular, 8.8, PDF_CONTENT_WIDTH - 24);
-    const height = Math.max(54, 18 + tagLines.length * 11 + msgLines.length * 12);
+    const height = Math.max(48, 18 + titleLines.length * 12 + msgLines.length * 12);
 
     this.ensureSpace(height + 8);
     const topY = this.y;
@@ -334,17 +342,17 @@ export class PdfDocumentBuilder {
     });
 
     let cursor = topY - 10;
-    for (const l of tagLines) {
-      this.page.drawText(sanitizeTextForPdf(l, this.fonts.monoMedium), {
+    for (const l of titleLines) {
+      this.page.drawText(sanitizeTextForPdf(l, this.fonts.sansSemiBold), {
         x: PDF_MARGIN + 12,
-        y: cursor - 8,
-        size: 8,
-        font: this.fonts.monoMedium,
-        color: PDF_COLORS.taupe,
+        y: cursor - 9,
+        size: 9.5,
+        font: this.fonts.sansSemiBold,
+        color: PDF_COLORS.espresso,
       });
-      cursor -= 11;
+      cursor -= 13;
     }
-    cursor -= 3;
+    cursor -= 2;
     for (const l of msgLines) {
       this.page.drawText(sanitizeTextForPdf(l, this.fonts.sansRegular), {
         x: PDF_MARGIN + 12,
@@ -551,13 +559,13 @@ export class PdfDocumentBuilder {
           color: box.accentColor,
         });
       }
-      const labelLine = this.wrapText(box.label.toUpperCase(), this.fonts.monoMedium, 7.5, boxWidth - 18)[0] ?? '';
+      const labelLine = this.wrapText(box.label.toUpperCase(), this.fonts.sansSemiBold, 7.5, boxWidth - 18)[0] ?? '';
       const valLine = this.wrapText(box.value, this.fonts.sansBold, 13, boxWidth - 18)[0] ?? '';
-      this.page.drawText(sanitizeTextForPdf(labelLine, this.fonts.monoMedium), {
+      this.page.drawText(sanitizeTextForPdf(labelLine, this.fonts.sansSemiBold), {
         x: x + 9,
         y: topY - 17,
         size: 7.5,
-        font: this.fonts.monoMedium,
+        font: this.fonts.sansSemiBold,
         color: PDF_COLORS.taupe,
       });
       this.page.drawText(sanitizeTextForPdf(valLine, this.fonts.sansBold), {
@@ -573,9 +581,9 @@ export class PdfDocumentBuilder {
   }
 
   finalize(meta: { projectName: string; scanDate: string; detectedStack: string[] }): Promise<Uint8Array> {
-    this.doc.setTitle(sanitizeTextForPdf(`${meta.projectName} — 12-Block TractionDiff Dossier`, this.fonts.sansBold));
+    this.doc.setTitle(sanitizeTextForPdf(`${meta.projectName} — TractionDiff Report`, this.fonts.sansBold));
     this.doc.setAuthor('TractionDiff');
-    this.doc.setSubject('12-Block SaaS GTM & Codebase Audit');
+    this.doc.setSubject('TractionDiff Product & Growth Report');
     this.doc.setKeywords(['TractionDiff', 'SaaS Audit', ...meta.detectedStack.slice(0, 12)]);
     this.doc.setCreationDate(new Date());
 
@@ -591,21 +599,21 @@ export class PdfDocumentBuilder {
           thickness: 0.5,
           color: PDF_COLORS.border,
         });
-        const leftText = sanitizeTextForPdf(`TractionDiff Audit Report  |  ${meta.projectName}`, this.fonts.monoRegular);
-        const rightText = sanitizeTextForPdf(meta.scanDate, this.fonts.monoRegular);
+        const leftText = sanitizeTextForPdf(`TractionDiff Report  |  ${meta.projectName}`, this.fonts.sansRegular);
+        const rightText = sanitizeTextForPdf(meta.scanDate, this.fonts.sansRegular);
         p.drawText(leftText, {
           x: PDF_MARGIN,
           y: A4_HEIGHT - 28,
           size: 8,
-          font: this.fonts.monoRegular,
+          font: this.fonts.sansRegular,
           color: PDF_COLORS.taupe,
         });
-        const rightW = this.fonts.monoRegular.widthOfTextAtSize(rightText, 8);
+        const rightW = this.fonts.sansRegular.widthOfTextAtSize(rightText, 8);
         p.drawText(rightText, {
           x: A4_WIDTH - PDF_MARGIN - rightW,
           y: A4_HEIGHT - 28,
           size: 8,
-          font: this.fonts.monoRegular,
+          font: this.fonts.sansRegular,
           color: PDF_COLORS.taupe,
         });
       }
@@ -617,20 +625,20 @@ export class PdfDocumentBuilder {
         thickness: 0.5,
         color: PDF_COLORS.border,
       });
-      p.drawText('CONFIDENTIAL · READ-ONLY AUDIT', {
+      p.drawText('Generated by TractionDiff', {
         x: PDF_MARGIN,
         y: 20,
         size: 8,
-        font: this.fonts.monoRegular,
+        font: this.fonts.sansRegular,
         color: PDF_COLORS.taupe,
       });
       const pageLabel = `Page ${idx + 1} of ${total}`;
-      const labelW = this.fonts.monoRegular.widthOfTextAtSize(pageLabel, 8);
+      const labelW = this.fonts.sansRegular.widthOfTextAtSize(pageLabel, 8);
       p.drawText(pageLabel, {
         x: A4_WIDTH - PDF_MARGIN - labelW,
         y: 20,
         size: 8,
-        font: this.fonts.monoRegular,
+        font: this.fonts.sansRegular,
         color: PDF_COLORS.taupe,
       });
     });

@@ -1,8 +1,11 @@
 from __future__ import annotations
 
+import asyncio
+import contextlib
 import hmac
 import ipaddress
 import json
+import logging
 import os
 import re
 import socket
@@ -14,10 +17,80 @@ from typing import Any
 from urllib.parse import quote, urlparse, urlunparse
 
 import httpx
-from fastapi import Depends, FastAPI, HTTPException, Request, status
+from fastapi import Depends, FastAPI, HTTPException, Request, Response, status
 from pydantic import BaseModel, Field
 
-app = FastAPI(title="TractionDiff Agent Reach Bridge", docs_url=None, redoc_url=None)
+logger = logging.getLogger("agent_reach_bridge")
+
+_DEFAULT_KEEP_ALIVE_INTERVAL_SECONDS = 600
+_MIN_KEEP_ALIVE_INTERVAL_SECONDS = 60
+_MAX_KEEP_ALIVE_INTERVAL_SECONDS = 840
+
+
+def _resolve_keep_alive_config() -> tuple[str | None, int]:
+    enabled = os.getenv("KEEP_ALIVE_ENABLED", "true").strip().lower()
+    if enabled in ("0", "false", "no", "off"):
+        return None, _DEFAULT_KEEP_ALIVE_INTERVAL_SECONDS
+
+    raw_url = (os.getenv("KEEP_ALIVE_URL") or os.getenv("RENDER_EXTERNAL_URL") or "").strip()
+    if not raw_url:
+        return None, _DEFAULT_KEEP_ALIVE_INTERVAL_SECONDS
+
+    parsed = urlparse(raw_url)
+    if parsed.scheme not in ("http", "https") or not parsed.netloc:
+        return None, _DEFAULT_KEEP_ALIVE_INTERVAL_SECONDS
+
+    try:
+        interval = int(os.getenv("KEEP_ALIVE_INTERVAL_SECONDS", str(_DEFAULT_KEEP_ALIVE_INTERVAL_SECONDS)))
+    except ValueError:
+        interval = _DEFAULT_KEEP_ALIVE_INTERVAL_SECONDS
+
+    interval = max(_MIN_KEEP_ALIVE_INTERVAL_SECONDS, min(_MAX_KEEP_ALIVE_INTERVAL_SECONDS, interval))
+    return raw_url.rstrip("/"), interval
+
+
+async def _ping_once(client: httpx.AsyncClient, ping_url: str) -> bool:
+    try:
+        res = await client.get(ping_url)
+        return res.status_code < 400
+    except httpx.HTTPError as exc:
+        logger.warning("Keep-alive ping failed for %s: %s", ping_url, exc)
+        return False
+
+
+async def _keep_alive_loop(base_url: str, interval_seconds: int) -> None:
+    ping_url = f"{base_url}/ping"
+    async with httpx.AsyncClient(
+        timeout=10.0,
+        headers={"User-Agent": _USER_AGENT},
+        follow_redirects=False,
+    ) as client:
+        while True:
+            await asyncio.sleep(interval_seconds)
+            await _ping_once(client, ping_url)
+
+
+@contextlib.asynccontextmanager
+async def _lifespan(_app: FastAPI):
+    base_url, interval_seconds = _resolve_keep_alive_config()
+    task: asyncio.Task[None] | None = None
+    if base_url:
+        task = asyncio.create_task(_keep_alive_loop(base_url, interval_seconds))
+    try:
+        yield
+    finally:
+        if task is not None:
+            task.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await task
+
+
+app = FastAPI(
+    title="TractionDiff Agent Reach Bridge",
+    docs_url=None,
+    redoc_url=None,
+    lifespan=_lifespan,
+)
 
 _HEALTH_LOCK = Lock()
 _HEALTH_CACHE: tuple[float, dict[str, Any]] = (0.0, {"ok": False, "channels": {}})
@@ -114,6 +187,16 @@ class RedditSearchRequest(BaseModel):
 
 class UrlRequest(BaseModel):
     url: str = Field(..., min_length=8, max_length=2048)
+
+
+@app.get("/ping")
+def ping() -> dict[str, Any]:
+    return {"ok": True, "status": "awake"}
+
+
+@app.head("/ping")
+def ping_head() -> Response:
+    return Response(status_code=status.HTTP_200_OK)
 
 
 @app.get("/health", dependencies=[Depends(_require_bearer_auth)])
