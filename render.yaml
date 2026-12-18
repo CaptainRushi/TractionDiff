@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: tractiondiff-agent-reach
+    runtime: docker
+    plan: free
+    dockerfilePath: services/agent-reach-bridge/Dockerfile
+    dockerContext: services/agent-reach-bridge
+    healthCheckPath: /ping
+    envVars:
+      - key: AGENT_REACH_BRIDGE_SECRET
+        sync: false
+      - key: KEEP_ALIVE_INTERVAL_SECONDS
+        value: "600"
+      - key: KEEP_ALIVE_ENABLED
+        value: "true"
