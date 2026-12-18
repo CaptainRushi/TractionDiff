@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { UserButton } from '@clerk/nextjs';
 import { Logo } from '@/components/shared/logo';
 import { SymWashLink } from '@/components/landing/symmetry-motion';
 import { TOOLS_CATALOG } from '@/lib/design/tools-catalog';
@@ -15,12 +16,24 @@ const PUBLIC_LINKS = [
 ] as const;
 
 const WORKSPACE_LINKS = [
-  { href: '/app', label: 'Projects' },
-  { href: '/tools', label: 'Tools' },
+  { href: '/app', label: 'Dashboard' },
+  { href: '/app/new', label: 'New Audit' },
+  { href: '/tools', label: 'Tools Directory' },
   { href: '/app/account', label: 'Account' },
 ] as const;
 
-export function MobbinNavbar({ isAuthenticated = false }: { isAuthenticated?: boolean }) {
+function isWorkspaceNavActive(pathname: string, href: string): boolean {
+  if (href === '/app') return pathname === '/app' || pathname.startsWith('/app/p/');
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+export function MobbinNavbar({
+  isAuthenticated = false,
+  clerkConfigured = false,
+}: {
+  isAuthenticated?: boolean;
+  clerkConfigured?: boolean;
+}) {
   const pathname = usePathname();
   const workspace = pathname === '/app' || pathname.startsWith('/app/');
   const links = workspace ? WORKSPACE_LINKS : PUBLIC_LINKS;
@@ -54,38 +67,64 @@ export function MobbinNavbar({ isAuthenticated = false }: { isAuthenticated?: bo
       />
 
       <div className="relative mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-3 px-4 sm:px-6">
-        <Link href="/" aria-label="TractionDiff home" className="shrink-0 transition-transform duration-150 active:scale-[0.98]">
+        <Link
+          href={workspace ? '/app' : '/'}
+          aria-label={workspace ? 'TractionDiff dashboard' : 'TractionDiff home'}
+          className="shrink-0 transition-transform duration-150 active:scale-[0.98]"
+        >
           <Logo />
         </Link>
 
         <nav aria-label="Primary navigation" className="hidden items-center gap-7 md:flex">
-          {links.map((item) => (
-            <Link
-              key={item.label}
-              href={item.href}
-              aria-current={pathname === item.href ? 'page' : undefined}
-              className="sym-link-rule rounded-full py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:text-foreground"
-            >
-              {item.label}
-            </Link>
-          ))}
+          {links.map((item) => {
+            const active = workspace ? isWorkspaceNavActive(pathname, item.href) : pathname === item.href;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={active ? 'page' : undefined}
+                className="sym-link-rule rounded-full py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:text-foreground"
+              >
+                {item.label}
+              </Link>
+            );
+          })}
         </nav>
 
         <div className="flex shrink-0 items-center gap-2.5">
-          <Link
-            href={workspace ? '/app/account' : '/tools'}
-            className="hidden rounded-full border border-border bg-card px-4 py-2 text-[13px] font-medium transition-colors hover:bg-muted active:scale-[0.97] sm:inline-flex"
-          >
-            {workspace ? 'Account' : `${TOOLS_CATALOG.length} Tools`}
-          </Link>
+          {!workspace && (
+            <>
+              <Link
+                href="/tools"
+                className="hidden rounded-full border border-border bg-card px-4 py-2 text-[13px] font-medium transition-colors hover:bg-muted active:scale-[0.97] sm:inline-flex"
+              >
+                {`${TOOLS_CATALOG.length} Tools`}
+              </Link>
+              {!isAuthenticated && (
+                <Link
+                  href="/login"
+                  className="hidden rounded-full px-3 py-2 text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground sm:inline-flex"
+                >
+                  Log in
+                </Link>
+              )}
+            </>
+          )}
 
           <SymWashLink
             href={isAuthenticated && !workspace ? '/app' : '/app/new'}
             washClassName="bg-white/15"
             className="inline-flex min-h-10 items-center justify-center rounded-full bg-primary px-4 text-[13px] font-semibold text-primary-foreground"
           >
-            {isAuthenticated ? (workspace ? 'New scan' : 'Dashboard') : 'Scan free'}
+            {isAuthenticated ? (workspace ? 'New Scan' : 'Dashboard') : 'Scan free'}
           </SymWashLink>
+
+          {workspace && clerkConfigured ? (
+            <UserButton
+              userProfileUrl="/app/account"
+              userProfileMode="navigation"
+            />
+          ) : null}
 
           {!workspace && (
             <button
@@ -135,17 +174,34 @@ export function MobbinNavbar({ isAuthenticated = false }: { isAuthenticated?: bo
             >
               {TOOLS_CATALOG.length} Tools
             </Link>
+            {!isAuthenticated && (
+              <Link
+                href="/login"
+                onClick={() => setOpenForPath(null)}
+                className="rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
+              >
+                Log in
+              </Link>
+            )}
           </nav>
         </div>
       )}
 
       {workspace && (
-        <nav aria-label="Mobile workspace navigation" className="relative flex justify-center gap-6 border-t border-border py-2 text-xs text-muted-foreground md:hidden">
-          {WORKSPACE_LINKS.map((item) => (
-            <Link key={item.href} href={item.href} className="py-1">
-              {item.label}
-            </Link>
-          ))}
+        <nav aria-label="Mobile workspace navigation" className="relative flex flex-wrap justify-center gap-5 border-t border-border py-2 text-xs text-muted-foreground md:hidden">
+          {WORKSPACE_LINKS.map((item) => {
+            const active = isWorkspaceNavActive(pathname, item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={active ? 'page' : undefined}
+                className="py-1 aria-[current=page]:font-semibold aria-[current=page]:text-foreground"
+              >
+                {item.label}
+              </Link>
+            );
+          })}
         </nav>
       )}
     </header>

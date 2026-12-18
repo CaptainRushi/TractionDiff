@@ -7,10 +7,12 @@ import { LIMITS } from '@/lib/config/limits';
 function model(id: string) {
   const key = resolveOpenRouterApiKey();
   if (!key) throw new Error('Missing OPENROUTER_API_KEY');
+  const isFree = id === 'openrouter/free' || id.endsWith(':free');
   return createOpenRouterClient(key).chat(id, {
     parallelToolCalls: false,
     usage: { include: true },
     extraBody: { models: getFallbackModels(id) },
+    ...(isFree ? { reasoning: { effort: 'minimal', exclude: true } } : {}),
   });
 }
 
@@ -43,13 +45,19 @@ export async function synthesizeWithOpenRouter<S extends z.ZodType>(config: Requ
     });
     const output = config.schema.parse(result.output);
     try { return config.validate ? config.validate(output) : output; }
-    catch { throw new InvalidAgentEvidence(); }
+    catch (err) { throw new InvalidAgentEvidence(err instanceof Error && err.message ? err.message : 'Output validation failed'); }
   };
   try { return await call(config.prompt); }
   catch (error) {
     if (!NoObjectGeneratedError.isInstance(error) && !(error instanceof z.ZodError) && !(error instanceof InvalidAgentEvidence)) throw error;
-    return call(config.prompt + '\n\nRepair the output. Match every required field, use exact supplied evidence references and obey the copy validation rules.');
+    const reason = error instanceof Error && error.message ? `\nValidation issue: ${error.message}` : '';
+    return call(config.prompt + `\n\nRepair the output. Match every required field, use exact supplied evidence references and obey the copy validation rules.${reason}`);
   }
 }
 
-class InvalidAgentEvidence extends Error {}
+class InvalidAgentEvidence extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'InvalidAgentEvidence';
+  }
+}

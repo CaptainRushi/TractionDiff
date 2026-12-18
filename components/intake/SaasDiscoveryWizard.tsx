@@ -7,6 +7,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { GitBranch, Globe, X } from 'lucide-react';
 import { createProject } from '@/app/app/new/actions';
 import { MOBBIN_EASE } from '@/lib/design/tokens';
+import type { Intake } from '@/lib/intake/questions';
 import { cn } from '@/lib/utils';
 import { normalizeGithubRepoInput, normalizeLiveUrlInput } from '@/lib/utils/source-input';
 
@@ -58,20 +59,27 @@ interface AdaptiveQuestion {
 }
 
 export function SaasDiscoveryWizard({
+  initialProjectId,
   initialUrl,
   initialRepo,
+  initialIntake,
   initialError,
   startWithQuestions = false,
 }: {
+  initialProjectId?: string;
   initialUrl?: string;
   initialRepo?: string;
+  initialIntake?: Partial<Intake>;
   initialError?: string;
   startWithQuestions?: boolean;
 }) {
   const shouldReduceMotion = useReducedMotion();
   const questions = useRef<HTMLElement>(null);
   useEffect(() => {
-    if (startWithQuestions) questions.current?.focus();
+    if (startWithQuestions) {
+      questions.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      questions.current?.focus();
+    }
   }, [startWithQuestions]);
   const [step, setStep] = useState<1 | 2>(1);
   const [liveUrl, setLiveUrl] = useState(initialUrl ?? '');
@@ -80,19 +88,25 @@ export function SaasDiscoveryWizard({
   );
 
   // Step 1
-  const [pitch, setPitch] = useState('');
-  const [targetUsers, setTargetUsers] = useState('');
-  const [painProblem, setPainProblem] = useState('');
-  const [category, setCategory] = useState<string>('b2b_saas');
-  const [stage, setStage] = useState<string>('launched_low_users');
+  const [pitch, setPitch] = useState(initialIntake?.platform_elevator_pitch ?? '');
+  const [targetUsers, setTargetUsers] = useState(initialIntake?.target_users ?? '');
+  const [painProblem, setPainProblem] = useState(initialIntake?.core_problem_solved ?? '');
+  const [category, setCategory] = useState<string>(initialIntake?.business_model ?? 'b2b_saas');
+  const [stage, setStage] = useState<string>(initialIntake?.current_stage ?? 'launched_low_users');
 
   // Step 2
-  const [pricingText, setPricingText] = useState('');
+  const [pricingText, setPricingText] = useState(initialIntake?.pricing_summary ?? '');
   const [competitorInput, setCompetitorInput] = useState('');
-  const [competitors, setCompetitors] = useState<string[]>([]);
-  const [bottleneck, setBottleneck] = useState('');
-  const [channelsTried, setChannelsTried] = useState<string[]>(['None yet']);
-  const [budgetUsd, setBudgetUsd] = useState<string>('0');
+  const [competitors, setCompetitors] = useState<string[]>(initialIntake?.known_competitors ?? []);
+  const [bottleneck, setBottleneck] = useState(initialIntake?.biggest_bottleneck ?? '');
+  const [channelsTried, setChannelsTried] = useState<string[]>(
+    initialIntake?.channels_tried?.length ? initialIntake.channels_tried : ['None yet'],
+  );
+  const [budgetUsd, setBudgetUsd] = useState<string>(
+    initialIntake?.monthly_marketing_budget_usd !== undefined
+      ? String(initialIntake.monthly_marketing_budget_usd)
+      : '0',
+  );
 
   // Optional Adaptive AI Follow-Ups
   const [adaptiveQuestions, setAdaptiveQuestions] = useState<AdaptiveQuestion[]>([]);
@@ -122,28 +136,26 @@ export function SaasDiscoveryWizard({
   const handleGenerateAdaptive = async () => {
     setLoadingAdaptive(true);
     try {
-      const res = await fetch('/api/projects/draft/intake', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          includeAdaptiveFollowUps: true,
-          category,
-          stage,
-          pitch,
-          targetUsers,
-        }),
-      });
-      if (res.ok) {
-        const json = (await res.json()) as { followUps?: Array<{ id: string; prompt: string }> };
-        if (Array.isArray(json.followUps) && json.followUps.length > 0) {
-          setAdaptiveQuestions(
-            json.followUps.map((q) => ({ id: q.id, prompt: q.prompt, answer: '' })),
-          );
-          return;
+      if (initialProjectId) {
+        const res = await fetch(`/api/projects/${initialProjectId}/intake`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ mode: 'follow-up' }),
+        });
+        if (res.ok) {
+          const json = (await res.json()) as {
+            questions?: Array<{ question_id: string; question: string }>;
+          };
+          if (Array.isArray(json.questions) && json.questions.length > 0) {
+            setAdaptiveQuestions(
+              json.questions.map((q) => ({ id: q.question_id, prompt: q.question, answer: '' })),
+            );
+            return;
+          }
         }
       }
     } catch {
-      // Fall back cleanly when v2 intake endpoint is not yet provisioned.
+      // Fall back cleanly when intake follow-up is not yet provisioned.
     } finally {
       setLoadingAdaptive(false);
     }
@@ -217,6 +229,7 @@ export function SaasDiscoveryWizard({
           action={createProject}
           className="space-y-6"
         >
+          {initialProjectId ? <input type="hidden" name="projectId" value={initialProjectId} /> : null}
           <input type="hidden" name="name" value={derivedName} />
           <input type="hidden" name="pricePoint" value={mapPricingEnum()} />
           {hasCompleteIntake ? (

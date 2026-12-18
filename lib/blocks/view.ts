@@ -25,6 +25,7 @@ export const ReportSnapshotSchema = z.object({
   project: z.object({ id: z.string(), name: z.string(), live_url: z.string().nullable(), github_repo: z.string().nullable(),
     scan_status: z.enum(['pending', 'scanning', 'ready', 'failed']), scan_error: z.string().nullable(),
     scan_warnings: z.array(z.string()), scan_completed_at: z.string().nullable(),
+    scan_started_at: z.string().nullable().optional(), created_at: z.string().nullable().optional(),
   }),
   paid: z.boolean(),
   blocks: z.array(BlockViewSchema),

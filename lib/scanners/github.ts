@@ -11,6 +11,7 @@ import {
 } from '@/lib/clients/github';
 import { LIMITS } from '@/lib/config/limits';
 import { createAdminClient, isAdminConfigured } from '@/lib/supabase/admin';
+import { normalizeGithubRepoInput } from '@/lib/utils/source-input';
 import { redactSecrets, truncate } from '@/lib/utils/text';
 
 const STACK_PATTERNS = [
@@ -137,9 +138,10 @@ async function githubAccess(userId: string) {
 }
 
 export async function readAdditionalRepoArtifact(repo: string, userId: string, path: string, ref: string) {
-  if (!isSafeRepoArtifact(path)) return null;
+  const normalizedRepo = normalizeGithubRepoInput(repo);
+  if (!normalizedRepo || !isSafeRepoArtifact(path)) return null;
   const { token } = await githubAccess(userId);
-  const result = await fetchRepoFiles(token, repo, [path], ref);
+  const result = await fetchRepoFiles(token, normalizedRepo, [path], ref);
   return result.files[0] ?? (result.readme ? { path, content: result.readme } : null);
 }
 
@@ -160,7 +162,8 @@ export async function scanRepository(repo: string | null, userId: string, reserv
     artifacts: [] as { path: string; content: string }[],
     branch: null as string | null,
   };
-  if (!repo) return empty;
+  const normalizedRepo = normalizeGithubRepoInput(repo ?? undefined);
+  if (!normalizedRepo) return empty;
 
   const access = await githubAccess(userId);
   const warnings: string[] = access.warning ? [access.warning] : [];
@@ -169,7 +172,7 @@ export async function scanRepository(repo: string | null, userId: string, reserv
   try {
     let tree;
     try {
-      tree = await listRepoTree(token, repo);
+      tree = await listRepoTree(token, normalizedRepo);
     } catch (err) {
       if (!(err instanceof GitHubAuthError) || !token) throw err;
       let reauthError = false;
@@ -184,12 +187,12 @@ export async function scanRepository(repo: string | null, userId: string, reserv
         reauthError ? 'GitHub access expired.' : 'GitHub access expired; tried public access.',
       );
       token = null;
-      tree = await listRepoTree(null, repo);
+      tree = await listRepoTree(null, normalizedRepo);
     }
 
     const paths = tree.paths.filter(isSafeRepoArtifact);
     const selected = selectRepoFiles(paths, LIMITS.MAX_REPO_FILES - reserve);
-    const result = await fetchRepoFiles(token, repo, selected, tree.defaultBranch);
+    const result = await fetchRepoFiles(token, normalizedRepo, selected, tree.defaultBranch);
     const files = [...result.files];
     const readmePath = selected.find((path) => /^readme(\.(md|mdx|txt))?$/i.test(path));
     if (result.readme && readmePath) {

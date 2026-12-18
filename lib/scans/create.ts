@@ -35,7 +35,8 @@ export async function createScan(supabase: SupabaseClient<Database>, userId: str
   try {
     await inngest.send({ id: jobId, name: 'tractiondiff/scan.requested', data: { projectId, userId, requestId: jobId } });
     return { projectId, jobId, queued: true } as const;
-  } catch {
+  } catch (error) {
+    console.error('[createScan] inngest.send failed:', error instanceof Error ? error.message : error);
     const { error: updateError } = await supabase.from('projects').update({ scan_status: 'failed',
       scan_error: 'Could not start the scan. Submit the same source to retry.', scan_completed_at: new Date().toISOString(),
     }).eq('id', projectId).eq('scan_request_id', jobId).eq('scan_status', 'pending');

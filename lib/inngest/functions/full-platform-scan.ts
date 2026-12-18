@@ -34,7 +34,7 @@ export const fullPlatformScan = inngest.createFunction({
   id: 'tractiondiff-full-platform-scan', name: 'Full product report',
   triggers: [{ event: 'tractiondiff/scan.requested' }],
   idempotency: 'has(event.data.requestId) ? event.data.requestId : event.data.projectId',
-  concurrency: [{ limit: 2, key: 'event.data.userId' }, { limit: 10 }],
+  concurrency: [{ limit: 2, key: 'event.data.userId' }, { limit: 5 }],
   retries: 2,
   onFailure: async ({ event }) => {
     const input = ScanInput.safeParse(event.data.event.data);

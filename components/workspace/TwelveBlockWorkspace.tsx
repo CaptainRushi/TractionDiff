@@ -2,9 +2,9 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { Lock, RefreshCw } from 'lucide-react';
+import { ArrowLeft, Lock, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
-import { Logo } from '@/components/shared/logo';
+import { ReportExportMenu } from '@/components/workspace/ReportExportMenu';
 import { WORKSPACE_BLOCK_METAS } from '@/lib/design/sample-v2';
 import type { BlockKey, TwelveBlockReport } from '@/lib/design/v2-types';
 import { track } from '@/lib/analytics/client';
@@ -61,12 +61,13 @@ export function TwelveBlockWorkspace({
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Sticky Workspace Bar */}
-      <header className="sticky top-0 z-40 h-[64px] bg-background/90 backdrop-blur-md shadow-[inset_0_-1px_0_0_var(--border)] px-5">
-        <div className="mx-auto flex h-full max-w-[1728px] items-center justify-between gap-4">
+      {/* Workspace Header Bar (sits cleanly below app/app/layout navbar without collision) */}
+      <header className="border-b border-border bg-background/90 px-5 py-3">
+        <div className="mx-auto flex max-w-[1728px] flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
-            <Link href="/app" aria-label="Back to audits">
-              <Logo showText={false} />
+            <Link href="/app" className="inline-flex min-h-9 items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground">
+              <ArrowLeft className="size-3.5" aria-hidden="true" />
+              All Audits
             </Link>
             <h1 className="type-h4 truncate text-foreground">{report.projectName}</h1>
             <span className="hidden sm:inline-flex rounded-full bg-success-tint px-3 py-1 type-caption tabular-nums text-success-text">
@@ -78,12 +79,13 @@ export function TwelveBlockWorkspace({
             <span className="max-w-[320px] truncate rounded-full bg-muted px-3.5 py-1.5 type-caption text-muted-foreground">
               {report.sourceLabel}
             </span>
-            <Link href="/app/new" className="button-ghost h-8 px-3 type-caption">
-              Edit Answers
+            <Link href={`/app/new?projectId=${report.projectId}`} className="button-ghost h-8 px-3 type-caption">
+              Edit Intake Answers
             </Link>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
+            <ReportExportMenu projectId={report.projectId} paid={report.paid} compact />
             <span className="rounded-full bg-muted px-3.5 py-1.5 type-label-sm tabular-nums text-foreground">
               {report.overallScore} / 100
             </span>

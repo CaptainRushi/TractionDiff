@@ -35,7 +35,7 @@ export function redactBlocks(metadata: Database['public']['Tables']['project_blo
 
 export async function readReport(supabase: SupabaseClient<Database>, projectId: string) {
   const { data: project, error } = await supabase.from('projects')
-    .select('id,name,live_url,github_repo,scan_status,scan_error,scan_warnings,scan_completed_at').eq('id', projectId).maybeSingle();
+    .select('id,name,live_url,github_repo,scan_status,scan_error,scan_warnings,scan_completed_at,scan_started_at,created_at').eq('id', projectId).maybeSingle();
   if (error) throw new Error(error.message);
   if (!project) return null;
   const bypassActive = isPaymentBypassed() && Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY);

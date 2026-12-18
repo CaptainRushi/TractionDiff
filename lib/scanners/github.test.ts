@@ -25,6 +25,7 @@ vi.mock('@/lib/clients/github', () => ({
   })),
 }));
 
+import { fetchRepoFiles, listRepoTree } from '@/lib/clients/github';
 import { scanRepository } from './github';
 
 afterEach(() => {
@@ -38,4 +39,11 @@ it('scans public repositories via unauthenticated Octokit when SUPABASE_SERVICE_
   expect(result.refs).toContain('package.json');
   expect(result.facts?.hasTests).toBe(true);
   expect(result.warnings).toEqual([]);
+});
+
+it('normalizes full GitHub URLs to owner/repo before querying GitHub', async () => {
+  const result = await scanRepository('https://github.com/acme/public-demo.git', 'user_1');
+  expect(listRepoTree).toHaveBeenCalledWith(null, 'acme/public-demo');
+  expect(fetchRepoFiles).toHaveBeenCalledWith(null, 'acme/public-demo', expect.any(Array), 'main');
+  expect(result.refs).toContain('package.json');
 });

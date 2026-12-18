@@ -48,8 +48,9 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { PlatformIcon } from '@/components/shared/platform-icon';
 import { SourceChip } from '@/components/shared/source-chip';
-import { resolveToolIcon } from '@/lib/config/icon-resolver';
+import { resolveLocalLogoPath, resolveToolIcon } from '@/lib/config/icon-resolver';
 import { CopyButton } from './copy-button';
 import { auditTone } from '@/lib/design/theme';
 
@@ -437,8 +438,9 @@ function Posts({ data }: { data: z.infer<typeof Block08SamplePostsSchema> }) {
       <Tabs defaultValue="X" className="w-full">
         <TabsList className="glass-pill h-auto flex-wrap p-1">
           {tabs.map((tab) => (
-            <TabsTrigger key={tab.id} value={tab.id} className="rounded-full px-3.5 py-1.5 text-xs">
-              {tab.label}
+            <TabsTrigger key={tab.id} value={tab.id} className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs">
+              <PlatformIcon platform={tab.id} />
+              <span>{tab.label}</span>
             </TabsTrigger>
           ))}
         </TabsList>
@@ -485,7 +487,10 @@ function AdsPlaybook({ data }: { data: z.infer<typeof Block07AdsColdDmSchema> })
           {data.paid_ads.map((ad) => (
             <article key={ad.network} className="glass-card-subtle space-y-3 rounded-2xl p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h4 className="font-display text-sm font-bold text-slate-900">{ad.network}</h4>
+                <h4 className="inline-flex items-center gap-2 font-display text-sm font-bold text-slate-900">
+                  <PlatformIcon platform={ad.network} className="text-slate-700" />
+                  <span>{ad.network}</span>
+                </h4>
                 <Badge className="rounded-full bg-blue-100 font-mono text-[10px] font-semibold text-blue-800">
                   ${ad.budget_cap_usd} total test cap
                 </Badge>
@@ -523,8 +528,9 @@ function AdsPlaybook({ data }: { data: z.infer<typeof Block07AdsColdDmSchema> })
           {data.scripts.map((script) => (
             <article key={script.platform} className="glass-card-subtle space-y-3 rounded-2xl p-4">
               <div className="flex items-center justify-between gap-2">
-                <Badge className="rounded-full bg-slate-900 font-mono text-[10px] text-white">
-                  {script.platform}
+                <Badge className="inline-flex items-center gap-1.5 rounded-full bg-slate-900 font-mono text-[10px] text-white">
+                  <PlatformIcon platform={script.platform} className="size-3" inverted />
+                  <span>{script.platform}</span>
                 </Badge>
                 <CopyButton label="Copy DM" text={script.opening_lines.join('\n')} />
               </div>
@@ -562,8 +568,9 @@ function Communities({ data }: { data: z.infer<typeof Block09RadarCommunitiesSch
           <article key={community.name} className="glass-card-subtle space-y-3 rounded-2xl p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="font-display text-sm font-bold text-slate-900">{community.name}</h3>
-              <Badge className="rounded-full bg-blue-100 px-2.5 py-0.5 font-mono text-[10px] text-blue-800">
-                {community.platform}
+              <Badge className="inline-flex items-center gap-1.5 rounded-full bg-blue-100 px-2.5 py-0.5 font-mono text-[10px] text-blue-800">
+                <PlatformIcon platform={`${community.platform} ${community.name}`} className="size-3" />
+                <span>{community.platform}</span>
               </Badge>
             </div>
             <p className="text-xs leading-relaxed text-slate-600">{community.why_buyers_are_there}</p>
@@ -588,12 +595,20 @@ function Communities({ data }: { data: z.infer<typeof Block09RadarCommunitiesSch
 }
 
 function ToolIcon({ tool }: { tool: z.infer<typeof Block10ToolsStackSchema>['matches'][number] }) {
-  const [failed, setFailed] = useState(false);
   const icon = tool.icon ?? resolveToolIcon(tool.icon_slug, tool.domain, tool.icon_color_hex);
-  const src = icon.primarySvgUrl ?? icon.fallbackFaviconUrl;
+  const localSrc = resolveLocalLogoPath(icon.primarySvgUrl, icon.fallbackFaviconUrl, tool.domain);
+  const [stage, setStage] = useState<'local' | 'primary' | 'fallback' | 'monogram'>(
+    localSrc ? 'local' : icon.primarySvgUrl ? 'primary' : 'fallback',
+  );
+  const src =
+    stage === 'local'
+      ? localSrc ?? icon.primarySvgUrl ?? icon.fallbackFaviconUrl
+      : stage === 'primary'
+        ? icon.primarySvgUrl ?? icon.fallbackFaviconUrl
+        : icon.fallbackFaviconUrl;
   return (
     <span className="glass-pill flex size-10 shrink-0 items-center justify-center rounded-2xl text-sm font-semibold text-slate-900">
-      {!src || failed ? (
+      {!src || stage === 'monogram' ? (
         tool.name.slice(0, 1)
       ) : (
         <Image
@@ -602,9 +617,12 @@ function ToolIcon({ tool }: { tool: z.infer<typeof Block10ToolsStackSchema>['mat
           width={22}
           height={22}
           unoptimized
-          loading="lazy"
           referrerPolicy="no-referrer"
-          onError={() => setFailed(true)}
+          onError={() => {
+            if (stage === 'local') setStage(icon.primarySvgUrl ? 'primary' : 'fallback');
+            else if (stage === 'primary') setStage('fallback');
+            else setStage('monogram');
+          }}
         />
       )}
     </span>
@@ -775,9 +793,18 @@ function Competitors({ data }: { data: z.infer<typeof Block12CompetitorMatrixSch
     <div className="min-w-0 space-y-6">
       <p className="text-sm leading-relaxed text-muted-foreground">{data.category_summary}</p>
       <div aria-label="Choose competitor" className="flex flex-wrap gap-2">
-        {data.competitors.map((item, index) => (
-          <Button key={item.domain} variant="secondary" aria-pressed={item === rival} onClick={() => setSelected(index)} className={item === rival ? 'bg-info text-white hover:bg-info/90' : ''}>{item.name}</Button>
-        ))}
+        {data.competitors.map((item, index) => {
+          const logoSrc =
+            resolveLocalLogoPath(null, null, item.domain) ??
+            `https://www.google.com/s2/favicons?domain=${encodeURIComponent(item.domain)}&sz=64`;
+          return (
+            <Button key={item.domain} variant="secondary" aria-pressed={item === rival} onClick={() => setSelected(index)} className={item === rival ? 'bg-info text-white hover:bg-info/90' : ''}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={logoSrc} alt="" width={16} height={16} className="size-4 rounded-[4px] object-contain" />
+              <span>{item.name}</span>
+            </Button>
+          );
+        })}
       </div>
       {rival ? (
         <>

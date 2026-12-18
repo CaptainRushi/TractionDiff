@@ -1,8 +1,11 @@
 'use client';
 
+import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { z } from 'zod';
-import { CircleCheck, Circle, Loader2, Lock, RefreshCw, Sparkles, TriangleAlert } from 'lucide-react';
+import { ArrowLeft, CircleCheck, Circle, Loader2, Lock, RefreshCw, Sparkles, TriangleAlert } from 'lucide-react';
+import { MobbinScanTelemetryHud } from '@/components/scan/MobbinScanTelemetryHud';
+import { ReportExportMenu } from '@/components/workspace/ReportExportMenu';
 import { TelemetrySchema, type AgentName, type BlockKey } from '@/lib/ai/schemas';
 import { BLOCKS } from '@/lib/blocks/catalog';
 import { ReportSnapshotSchema, type ReportSnapshot } from '@/lib/blocks/view';
@@ -31,6 +34,7 @@ export function ReportWorkspace({ initial, checkoutUrl, sample = false }: { init
   const [notice, setNotice] = useState('');
   const [selected, setSelected] = useState<BlockKey>('block_01_xray');
   const [regenerating, setRegenerating] = useState<{ key: BlockKey; previous: string | null } | null>(null);
+  const [enteredLive, setEnteredLive] = useState(false);
   const loading = useRef(false);
   const queued = useRef(false);
   const scanning = report.project.scan_status === 'pending' || report.project.scan_status === 'scanning';
@@ -140,7 +144,89 @@ export function ReportWorkspace({ initial, checkoutUrl, sample = false }: { init
       ? 'Agents are gathering evidence.'
       : telemetry?.message ?? 'Waiting for the scan worker';
 
+  if (!sample && scanning && !enteredLive) {
+    return (
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Link href="/app" className="inline-flex min-h-10 items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground">
+            <ArrowLeft className="size-3.5" aria-hidden="true" />
+            All Audits
+          </Link>
+          <Link href={`/app/new?projectId=${report.project.id}`} className="button-ghost h-9 px-3 text-xs">
+            Edit Intake Answers
+          </Link>
+        </div>
+        <MobbinScanTelemetryHud
+          streamManaged
+          externalTelemetry={
+            telemetry
+              ? {
+                  phaseCode: telemetry.phase_code,
+                  message: telemetry.message,
+                  progressPct: telemetry.progress_pct,
+                  animationType: telemetry.animation_type,
+                  activeArtifact: telemetry.active_artifact,
+                }
+              : null
+          }
+          externalProgress={progress}
+          externalBlocksUnlocked={finished}
+          project={{
+            id: report.project.id,
+            name: report.project.name,
+            liveUrl: report.project.live_url,
+            githubRepo: report.project.github_repo,
+            scanStatus: report.project.scan_status,
+            scanStep: telemetry?.message ?? null,
+            scanError: report.project.scan_error,
+            startedAt: report.project.scan_started_at ?? report.project.created_at ?? null,
+          }}
+          onEnterWorkspaceLive={() => {
+            setEnteredLive(true);
+            void refresh();
+          }}
+        />
+      </div>
+    );
+  }
+
+  if (!sample && report.project.scan_status === 'failed' && available === 0) {
+    return (
+      <div className="mx-auto max-w-[720px] space-y-5 rounded-[28px] border border-border bg-white p-6 sm:p-8">
+        <div className="flex items-center gap-3">
+          <PipAgentFace mood="idle" color="coral" size={56} />
+          <div>
+            <h1 className="type-h3 text-foreground">Scan failed</h1>
+            <p className="type-caption text-muted-foreground">{report.project.name}</p>
+          </div>
+        </div>
+        <p role="alert" className="rounded-[20px] bg-muted p-4 type-body-sm text-foreground">
+          {report.project.scan_error ?? 'The scan could not complete. Review your sources or intake and retry.'}
+        </p>
+        <div className="flex flex-wrap items-center gap-3">
+          <Link href={`/app/new?projectId=${report.project.id}`} className="button-primary px-5">
+            Retry Scan
+          </Link>
+          <Link href="/app" className="button-ghost px-4">
+            Back to Dashboard
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
   return <div className="space-y-6">
+    {!sample ? (
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Link href="/app" className="inline-flex min-h-10 items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground">
+          <ArrowLeft className="size-3.5" aria-hidden="true" />
+          All Audits
+        </Link>
+        <Link href={`/app/new?projectId=${report.project.id}`} className="button-ghost h-9 px-3 text-xs">
+          Edit Intake Answers
+        </Link>
+      </div>
+    ) : null}
     <header className="glass-card relative overflow-hidden rounded-[28px] p-6 sm:p-7">
       <div className="flex flex-wrap items-start justify-between gap-5">
         <div className="flex min-w-0 items-start gap-4">
@@ -188,6 +274,13 @@ export function ReportWorkspace({ initial, checkoutUrl, sample = false }: { init
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
+          {!sample ? (
+            <ReportExportMenu
+              projectId={report.project.id}
+              paid={report.paid}
+              disabled={available === 0}
+            />
+          ) : null}
           <Button
             variant="outline"
             onClick={() => void refresh()}

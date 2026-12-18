@@ -42,25 +42,89 @@ interface StatusResponse {
   warnings?: unknown;
 }
 
+function phaseToStageIndex(phaseCode: string | undefined | null): number | null {
+  if (!phaseCode) return null;
+  if (phaseCode === 'intake') return 0;
+  if (phaseCode.startsWith('source.')) return 1;
+  if (phaseCode.startsWith('agent.evaluator')) return 2;
+  if (phaseCode.startsWith('agent.competitor')) return 3;
+  if (phaseCode.startsWith('agent.copywriter') || phaseCode.startsWith('agent.strategist')) return 4;
+  if (phaseCode.startsWith('agent.scraper')) return 5;
+  if (phaseCode.startsWith('agent.tools') || phaseCode === 'completed') return 6;
+  return null;
+}
+
+const VALID_ANIMATIONS = new Set<ScanAnimationType>([
+  'intake_sync',
+  'code_beam',
+  'shield_pulse',
+  'competitor_diff',
+  'diff_morph',
+  'radar_sweep',
+  'tool_orbit',
+]);
+
+function normalizeAnimation(raw: string | undefined | null): ScanAnimationType | null {
+  if (!raw) return null;
+  return VALID_ANIMATIONS.has(raw as ScanAnimationType) ? (raw as ScanAnimationType) : null;
+}
+
 function AnimationStage({
   type,
   activeArtifact,
+  projectName,
+  liveUrl,
+  githubRepo,
+  isPendingQueue,
 }: {
   type: ScanAnimationType;
   activeArtifact: string;
+  projectName: string;
+  liveUrl: string | null;
+  githubRepo: string | null;
+  isPendingQueue: boolean;
 }) {
   const shouldReduceMotion = useReducedMotion();
 
-  if (type === 'intake_sync') {
+  if (isPendingQueue) {
+    const primarySource = liveUrl ?? (githubRepo ? `github.com/${githubRepo}` : projectName);
     return (
-      <div className="flex items-center justify-center gap-4 sm:gap-8">
+      <div className="flex flex-col items-center justify-center gap-3 text-center">
+        <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-5">
+          <motion.span
+            initial={shouldReduceMotion ? false : { scale: 0.96, opacity: 0.7 }}
+            animate={{ scale: [0.98, 1.02, 0.98], opacity: 1 }}
+            transition={shouldReduceMotion ? { duration: 0.01 } : { duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
+            className="max-w-[260px] truncate rounded-full bg-[var(--scan-tint)] px-3.5 py-1.5 font-mono type-caption font-semibold text-[var(--scan-accent)]"
+          >
+            {primarySource}
+          </motion.span>
+          <span className="flex size-10 items-center justify-center rounded-[12px] bg-[var(--scan-accent)] font-mono type-caption font-semibold text-card">
+            Q
+          </span>
+          <span className="rounded-full bg-muted px-3.5 py-1.5 type-caption font-semibold text-foreground">
+            6-Agent Pipeline
+          </span>
+        </div>
+        <p className="type-caption text-muted-foreground">
+          Queued for background worker — live evidence will stream as soon as scraping starts.
+        </p>
+      </div>
+    );
+  }
+
+  if (type === 'intake_sync') {
+    const leftChip = githubRepo ?? liveUrl ?? projectName;
+    const rightChip = githubRepo && liveUrl ? 'repo + live url' : githubRepo ? 'github_repo' : 'live_url';
+    return (
+      <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-8">
         <motion.span
           initial={shouldReduceMotion ? false : { x: -24, opacity: 0 }}
           animate={{ x: 0, opacity: 1 }}
           transition={{ duration: 0.4, ease: MOBBIN_EASE }}
-          className="rounded-full bg-[var(--scan-tint)] px-3.5 py-1.5 type-caption font-semibold text-[var(--scan-accent)]"
+          className="max-w-[220px] truncate rounded-full bg-[var(--scan-tint)] px-3.5 py-1.5 type-caption font-semibold text-[var(--scan-accent)]"
         >
-          business_model
+          {leftChip}
         </motion.span>
         <div className="flex size-12 items-center justify-center rounded-[14px] bg-[var(--scan-accent)] type-label-sm text-card">
           +/-
@@ -71,25 +135,32 @@ function AnimationStage({
           transition={{ duration: 0.4, ease: MOBBIN_EASE }}
           className="rounded-full bg-[var(--scan-tint)] px-3.5 py-1.5 type-caption font-semibold text-[var(--scan-accent)]"
         >
-          $0_bootstrap
+          {rightChip}
         </motion.span>
       </div>
     );
   }
 
   if (type === 'code_beam') {
-    const files = [
-      activeArtifact,
-      'supabase/migrations/0001_init.sql',
-      'app/api/checkout/route.ts',
-      'lib/entitlements/redact.ts',
-    ];
+    const targets = githubRepo
+      ? [
+          activeArtifact || `github.com/${githubRepo}`,
+          `${githubRepo} — package.json & stack`,
+          `${githubRepo} — routes & app structure`,
+          liveUrl ? `${liveUrl} — headers & pages` : `${githubRepo} — README & config`,
+        ]
+      : [
+          activeArtifact || liveUrl || projectName,
+          'HTTPS · HSTS · CSP security headers',
+          '/pricing & value proposition',
+          '/terms & /privacy legal checks',
+        ];
     return (
       <div className="relative w-full max-w-[440px] rounded-[16px] bg-card p-4 shadow-[inset_0_0_0_1px_var(--border)]">
         <div className="space-y-1.5 font-mono text-xs text-muted-foreground tabular-nums">
-          {files.map((file, idx) => (
-            <div key={`${file}-${idx}`} className="truncate">
-              {file}
+          {targets.map((target, idx) => (
+            <div key={`${target}-${idx}`} className="truncate">
+              {target}
             </div>
           ))}
         </div>
@@ -239,22 +310,49 @@ function AnimationStage({
   );
 }
 
+export interface LiveHudTelemetry {
+  phaseCode?: string;
+  message?: string;
+  progressPct?: number;
+  animationType?: string | null;
+  activeArtifact?: string | null;
+}
+
 export function MobbinScanTelemetryHud({
   project,
   onEnterWorkspaceLive,
+  useStream = false,
+  externalTelemetry = null,
+  externalProgress = null,
+  externalBlocksUnlocked = 0,
+  streamManaged = false,
 }: {
   project: ScanProjectInfo;
   onEnterWorkspaceLive?: () => void;
+  useStream?: boolean;
+  externalTelemetry?: LiveHudTelemetry | null;
+  externalProgress?: number | null;
+  externalBlocksUnlocked?: number;
+  streamManaged?: boolean;
 }) {
   const router = useRouter();
   const shouldReduceMotion = useReducedMotion();
-  const [status, setStatus] = useState(project.scanStatus);
-  const [step, setStep] = useState<string | null>(project.scanStep);
-  const [error, setError] = useState<string | null>(project.scanError);
+  const [polledStatus, setPolledStatus] = useState<string | null>(null);
+  const [polledStep, setPolledStep] = useState<string | null>(null);
+  const [polledError, setPolledError] = useState<string | null>(null);
   const [warnings, setWarnings] = useState<string[]>([]);
+  const [streamMessage, setStreamMessage] = useState<string | null>(null);
+  const [streamProgress, setStreamProgress] = useState<number | null>(null);
+  const [streamPhaseCode, setStreamPhaseCode] = useState<string | null>(null);
+  const [streamAnimation, setStreamAnimation] = useState<ScanAnimationType | null>(null);
+  const [streamArtifact, setStreamArtifact] = useState<string | null>(null);
+  const [streamBlocksUnlocked, setStreamBlocksUnlocked] = useState(0);
   const [elapsed, setElapsed] = useState(0);
   const readyTracked = useRef(false);
 
+  const status = polledStatus ?? project.scanStatus;
+  const step = polledStep ?? project.scanStep;
+  const error = polledError ?? project.scanError;
   const done = status === 'ready' || status === 'failed';
 
   useEffect(() => {
@@ -267,21 +365,71 @@ export function MobbinScanTelemetryHud({
   }, [project.startedAt, done]);
 
   useEffect(() => {
-    if (done) return;
+    if (done || !useStream || streamManaged) return;
+    const stream = new EventSource(`/api/scans/${project.id}/stream`);
+    const onTelemetry = (event: MessageEvent<string>) => {
+      try {
+        const data = JSON.parse(event.data) as {
+          phase_code?: string;
+          message?: string;
+          progress_pct?: number;
+          animation_type?: string | null;
+          active_artifact?: string | null;
+          unlocked_block_key?: string | null;
+        };
+        if (typeof data.phase_code === 'string') setStreamPhaseCode(data.phase_code);
+        if (typeof data.message === 'string') setStreamMessage(data.message);
+        const anim = normalizeAnimation(data.animation_type);
+        if (anim) setStreamAnimation(anim);
+        if (typeof data.active_artifact === 'string' && data.active_artifact.trim()) {
+          setStreamArtifact(data.active_artifact.trim());
+        }
+        if (typeof data.progress_pct === 'number') {
+          setStreamProgress((prev) => Math.max(prev ?? 0, data.progress_pct ?? 0));
+        }
+        if (data.unlocked_block_key) {
+          setStreamBlocksUnlocked((prev) => Math.max(prev, data.unlocked_block_key === 'block_02_audit_100' ? 2 : 1));
+        }
+        if (data.phase_code === 'completed') {
+          setPolledStatus('ready');
+          if (!readyTracked.current) {
+            readyTracked.current = true;
+            track('scan_ready', { projectId: project.id });
+          }
+          onEnterWorkspaceLive?.();
+          router.refresh();
+        }
+      } catch {
+        // Ignore malformed telemetry frame.
+      }
+    };
+    const onTerminal = () => {
+      stream.close();
+      setPolledStatus('ready');
+      onEnterWorkspaceLive?.();
+      router.refresh();
+    };
+    stream.addEventListener('telemetry', onTelemetry);
+    stream.addEventListener('terminal', onTerminal);
+    return () => stream.close();
+  }, [done, onEnterWorkspaceLive, project.id, router, streamManaged, useStream]);
+
+  useEffect(() => {
+    if (done || useStream || streamManaged) return;
 
     const poll = async () => {
       try {
         const res = await fetch(`/api/scan/status?projectId=${project.id}`, { cache: 'no-store' });
         if (!res.ok) {
           if (res.status === 401 || res.status === 404) {
-            setStatus('failed');
-            setError('Scan not found or your session expired. Sign in again.');
+            setPolledStatus('failed');
+            setPolledError('Scan not found or your session expired. Sign in again.');
           }
           return;
         }
         const data = (await res.json()) as StatusResponse;
-        setStatus(data.status);
-        setStep(data.step);
+        setPolledStatus(data.status);
+        setPolledStep(data.step);
         setWarnings(
           Array.isArray(data.warnings)
             ? data.warnings.filter((item): item is string => typeof item === 'string')
@@ -295,7 +443,7 @@ export function MobbinScanTelemetryHud({
           router.refresh();
         }
         if (data.status === 'failed') {
-          setError(data.error ?? 'The scan failed. You were not charged.');
+          setPolledError(data.error ?? 'The scan failed. You were not charged.');
         }
       } catch {
         // Keep polling on transient network drops.
@@ -305,12 +453,42 @@ export function MobbinScanTelemetryHud({
     void poll();
     const timer = setInterval(poll, 2000);
     return () => clearInterval(timer);
-  }, [done, project.id, router]);
+  }, [done, project.id, router, streamManaged, useStream]);
 
+  const effectivePhase = externalTelemetry?.phaseCode ?? streamPhaseCode;
+  const effectiveMessage = externalTelemetry?.message ?? streamMessage;
+  const effectiveProgress = externalProgress && externalProgress > 0 ? externalProgress : streamProgress;
+  const effectiveAnim = normalizeAnimation(externalTelemetry?.animationType) ?? streamAnimation;
+  const effectiveArtifact = externalTelemetry?.activeArtifact ?? streamArtifact;
+
+  const isPendingQueue = status === 'pending' && !effectiveMessage && !step;
+  const phaseStage = phaseToStageIndex(effectivePhase);
   const mappedIndex =
-    status === 'ready' ? 6 : step && step in V01_STAGE_INDEX ? V01_STAGE_INDEX[step] : 1;
+    status === 'ready'
+      ? 6
+      : phaseStage !== null
+        ? phaseStage
+        : step && step in V01_STAGE_INDEX
+          ? V01_STAGE_INDEX[step]
+          : 0;
   const activeTelemetry = TELEMETRY_SCRIPT[mappedIndex] ?? TELEMETRY_SCRIPT[0];
-  const unlockedThreshold = mappedIndex >= 3 ? 6 : mappedIndex >= 2 ? 2 : 0;
+  const displayAnim = effectiveAnim ?? (isPendingQueue ? 'intake_sync' : activeTelemetry.animationType);
+  const displayArtifact =
+    effectiveArtifact ?? project.liveUrl ?? project.githubRepo ?? project.name;
+  const displayMessage =
+    effectiveMessage ??
+    (isPendingQueue
+      ? elapsed >= 25
+        ? 'Still queued — waiting for background scan worker (/api/inngest).'
+        : 'Queued — connecting to background scan worker...'
+      : activeTelemetry.message);
+  const unlockedThreshold = Math.max(
+    externalBlocksUnlocked,
+    streamBlocksUnlocked,
+    mappedIndex >= 3 ? 6 : mappedIndex >= 2 ? 2 : 0,
+  );
+  const progressDisplay =
+    effectiveProgress ?? (isPendingQueue ? 5 : activeTelemetry.progressPct);
   const elapsedFormatted = `${String(Math.floor(elapsed / 60)).padStart(2, '0')}:${String(elapsed % 60).padStart(2, '0')}s`;
 
   return (
@@ -349,7 +527,7 @@ export function MobbinScanTelemetryHud({
               {elapsedFormatted}
             </span>
             <span className="rounded-full bg-foreground px-3.5 py-1.5 type-label-sm tabular-nums text-card">
-              {status === 'failed' ? 'Stopped' : `${activeTelemetry.progressPct}%`}
+              {status === 'failed' ? 'Stopped' : `${progressDisplay}%`}
             </span>
           </div>
         </div>
@@ -362,14 +540,19 @@ export function MobbinScanTelemetryHud({
                 <p role="alert" className="type-body-sm font-semibold text-foreground">
                   {error ?? 'The scan could not finish. Review your sources and try again.'}
                 </p>
-                <Link href="/app/new" className="button-primary">
-                  Edit sources &amp; retry →
-                </Link>
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  <Link href={`/app/new?projectId=${project.id}`} className="button-primary">
+                    Retry Scan →
+                  </Link>
+                  <Link href="/app" className="button-ghost px-4">
+                    Back to Dashboard
+                  </Link>
+                </div>
               </div>
             ) : (
               <AnimatePresence mode="wait">
                 <motion.div
-                  key={activeTelemetry.animationType}
+                  key={isPendingQueue ? 'queued' : displayAnim}
                   initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
@@ -378,23 +561,42 @@ export function MobbinScanTelemetryHud({
                   }
                   className="flex w-full items-center justify-center"
                   style={{
-                    '--scan-accent': activeTelemetry.animationType === 'radar_sweep' ? 'var(--warning)' : ['shield_pulse', 'competitor_diff', 'diff_morph'].includes(activeTelemetry.animationType) ? 'var(--danger)' : activeTelemetry.animationType === 'tool_orbit' ? 'var(--success)' : 'var(--info)',
-                    '--scan-tint': activeTelemetry.animationType === 'radar_sweep' ? 'var(--warning-tint)' : ['shield_pulse', 'competitor_diff', 'diff_morph'].includes(activeTelemetry.animationType) ? 'var(--danger-tint)' : activeTelemetry.animationType === 'tool_orbit' ? 'var(--success-tint)' : 'var(--info-tint)',
+                    '--scan-accent': displayAnim === 'radar_sweep' ? 'var(--warning)' : ['shield_pulse', 'competitor_diff', 'diff_morph'].includes(displayAnim) ? 'var(--danger)' : displayAnim === 'tool_orbit' ? 'var(--success)' : 'var(--info)',
+                    '--scan-tint': displayAnim === 'radar_sweep' ? 'var(--warning-tint)' : ['shield_pulse', 'competitor_diff', 'diff_morph'].includes(displayAnim) ? 'var(--danger-tint)' : displayAnim === 'tool_orbit' ? 'var(--success-tint)' : 'var(--info-tint)',
                   } as import('react').CSSProperties}
                 >
                   <AnimationStage
-                    type={activeTelemetry.animationType}
-                    activeArtifact={activeTelemetry.activeArtifact}
+                    type={displayAnim}
+                    activeArtifact={displayArtifact}
+                    projectName={project.name}
+                    liveUrl={project.liveUrl}
+                    githubRepo={project.githubRepo}
+                    isPendingQueue={isPendingQueue}
                   />
                 </motion.div>
               </AnimatePresence>
             )}
 
             <p className="type-caption absolute bottom-4 left-5 right-5 truncate text-muted-foreground">
-              {activeTelemetry.message}
+              {displayMessage}
             </p>
           </div>
         </div>
+
+        {isPendingQueue && elapsed >= 25 ? (
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-[24px] border border-[#F3DFAF] bg-warning-tint px-5 py-3.5">
+            <p className="type-caption flex items-center gap-2 text-warning-text">
+              <TriangleAlert className="size-4 shrink-0" aria-hidden="true" />
+              <span>
+                Background worker has not picked up this job yet. Ensure{' '}
+                <code className="font-mono">/api/inngest</code> is synced in Inngest Cloud or retry.
+              </span>
+            </p>
+            <Link href={`/app/new?projectId=${project.id}`} className="button-secondary h-8 px-3 text-xs">
+              Retry Scan →
+            </Link>
+          </div>
+        ) : null}
 
         {warnings.length > 0 ? (
           <div className="mb-6 rounded-[24px] bg-muted p-4 space-y-1.5">

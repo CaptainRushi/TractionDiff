@@ -1,3 +1,4 @@
+import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { MobbinNavbar } from '@/components/nav/MobbinNavbar';
 import { getAuthUserId, isClerkConfigured } from '@/lib/auth/session';
@@ -6,15 +7,28 @@ import { getAuthUserId, isClerkConfigured } from '@/lib/auth/session';
 export const instant = false;
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
+  const clerkReady = isClerkConfigured();
+  const headerList = await headers();
+  const returnPath = headerList.get('x-pathname');
+  const loginHref =
+    returnPath && returnPath.startsWith('/app')
+      ? `/login?redirect_url=${encodeURIComponent(returnPath)}`
+      : '/login';
+
   if (
-    !isClerkConfigured() ||
+    !clerkReady ||
     !process.env.NEXT_PUBLIC_SUPABASE_URL ||
     !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
   ) {
-    redirect('/login');
+    redirect(loginHref);
   }
   const userId = await getAuthUserId();
-  if (!userId) redirect('/login');
+  if (!userId) redirect(loginHref);
 
-  return <div className="min-h-screen bg-background text-foreground"><MobbinNavbar isAuthenticated />{children}</div>;
+  return (
+    <div className="min-h-screen bg-background text-foreground">
+      <MobbinNavbar isAuthenticated clerkConfigured={clerkReady} />
+      {children}
+    </div>
+  );
 }
