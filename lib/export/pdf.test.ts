@@ -231,6 +231,12 @@ describe('TractionDiff PDF Report Generator', () => {
     expect(extracted).not.toContain('AI Coding Agent Execution Manifest');
     expect(extracted).not.toContain('AGENT_INSTRUCTIONS');
     expect(extracted).not.toContain('[BLOCK ');
+    expect(extracted).not.toContain('BLOCK 01 |');
+    expect(extracted).not.toContain('| UNLOCKED');
+    expect(extracted).not.toContain('| LOCKED');
+    expect(extracted).not.toContain('| FREE');
+    expect(extracted).not.toContain('.cursorrules');
+    expect(extracted).not.toContain('CONFIDENTIAL');
     expect(extracted).not.toContain('```');
   }, 15_000);
 

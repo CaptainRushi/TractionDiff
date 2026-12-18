@@ -90,13 +90,11 @@ function drawCoverAndSummary(
     color: PDF_COLORS.espresso,
   });
 
-  const tierText = snapshot.paid
-    ? 'VALIDATION PASS — FULL 12 BLOCKS'
-    : 'FREE TEASER';
+  const tierText = snapshot.paid ? 'FULL REPORT' : 'FREE PREVIEW';
   const tierColors = snapshot.paid
     ? { bg: PDF_COLORS.tealTint, fg: PDF_COLORS.teal }
     : { bg: PDF_COLORS.marigoldTint, fg: PDF_COLORS.marigoldText };
-  const tierW = b.fonts.monoMedium.widthOfTextAtSize(tierText, 7.5) + 16;
+  const tierW = b.fonts.sansSemiBold.widthOfTextAtSize(tierText, 7.5) + 16;
   b.page.drawRectangle({
     x: PDF_MARGIN + PDF_CONTENT_WIDTH - tierW - 14,
     y: topY - 39,
@@ -110,12 +108,12 @@ function drawCoverAndSummary(
     x: PDF_MARGIN + PDF_CONTENT_WIDTH - tierW - 6,
     y: topY - 32,
     size: 7.5,
-    font: b.fonts.monoMedium,
+    font: b.fonts.sansSemiBold,
     color: tierColors.fg,
   });
 
   const titleText =
-    b.wrapText(`${snapshot.project.name} — 12-Block TractionDiff Dossier`, b.fonts.sansBold, 17, PDF_CONTENT_WIDTH - 32)[0] ??
+    b.wrapText(`${snapshot.project.name} — TractionDiff Report`, b.fonts.sansBold, 17, PDF_CONTENT_WIDTH - 32)[0] ??
     snapshot.project.name;
   b.page.drawText(sanitizeTextForPdf(titleText, b.fonts.sansBold), {
     x: PDF_MARGIN + 16,
@@ -132,22 +130,22 @@ function drawCoverAndSummary(
     ]
       .filter(Boolean)
       .join('   |   ') || 'Source: Discovery intake';
-  const wrappedSource = b.wrapText(sourceLine, b.fonts.monoRegular, 8.2, PDF_CONTENT_WIDTH - 32)[0] ?? '';
-  b.page.drawText(sanitizeTextForPdf(wrappedSource, b.fonts.monoRegular), {
+  const wrappedSource = b.wrapText(sourceLine, b.fonts.sansRegular, 8.5, PDF_CONTENT_WIDTH - 32)[0] ?? '';
+  b.page.drawText(sanitizeTextForPdf(wrappedSource, b.fonts.sansRegular), {
     x: PDF_MARGIN + 16,
     y: topY - 90,
-    size: 8.2,
-    font: b.fonts.monoRegular,
+    size: 8.5,
+    font: b.fonts.sansRegular,
     color: PDF_COLORS.slate,
   });
 
   const metaLine = `Scan Date: ${scanDate}   |   Stack: ${detectedStack.length ? detectedStack.join(', ') : 'General SaaS'}`;
-  const wrappedMeta = b.wrapText(metaLine, b.fonts.monoRegular, 8, PDF_CONTENT_WIDTH - 32)[0] ?? '';
-  b.page.drawText(sanitizeTextForPdf(wrappedMeta, b.fonts.monoRegular), {
+  const wrappedMeta = b.wrapText(metaLine, b.fonts.sansRegular, 8.2, PDF_CONTENT_WIDTH - 32)[0] ?? '';
+  b.page.drawText(sanitizeTextForPdf(wrappedMeta, b.fonts.sansRegular), {
     x: PDF_MARGIN + 16,
     y: topY - 108,
-    size: 8,
-    font: b.fonts.monoRegular,
+    size: 8.2,
+    font: b.fonts.sansRegular,
     color: PDF_COLORS.taupe,
   });
 
@@ -170,7 +168,7 @@ function drawCoverAndSummary(
       fillColor: PDF_COLORS.white,
     },
     {
-      label: 'UNLOCKED BLOCKS',
+      label: 'SECTIONS READY',
       value: `${unlockedCount} / 12`,
       accentColor: PDF_COLORS.cobalt,
       fillColor: PDF_COLORS.cobaltTint,
@@ -251,14 +249,14 @@ function drawCoverAndSummary(
         x: PDF_MARGIN + 400,
         y: rTop - 13,
         size: 8.5,
-        font: b.fonts.monoMedium,
+        font: b.fonts.sansSemiBold,
         color: tone.fg,
       });
-      b.page.drawText(sanitizeTextForPdf(val.confidence, b.fonts.monoRegular), {
+      b.page.drawText(sanitizeTextForPdf(val.confidence, b.fonts.sansRegular), {
         x: PDF_MARGIN + 448,
         y: rTop - 13,
-        size: 8,
-        font: b.fonts.monoRegular,
+        size: 8.2,
+        font: b.fonts.sansRegular,
         color: PDF_COLORS.slate,
       });
       b.y -= rowH;
@@ -273,7 +271,7 @@ function drawCoverAndSummary(
         ? '$0 Bootstrap'
         : `$${intake.monthly_marketing_budget_usd}/mo`;
     b.drawCalloutCard({
-      monoPrefix: 'DISCOVERY INTAKE',
+      monoPrefix: 'Discovery Context',
       title: 'Founder Context & Constraints',
       accentColor: PDF_COLORS.cobalt,
       fillColor: PDF_COLORS.ivory,
@@ -324,19 +322,13 @@ function formatToolPriority(priority: 'essential_now' | 'recommended_next' | 'sc
   return 'Later';
 }
 
-function formatBudgetMode(mode: 'free_first_bootstrap' | 'within_budget' | 'unknown' | undefined): string {
-  if (mode === 'free_first_bootstrap') return 'Free-first bootstrap';
-  if (mode === 'within_budget') return 'Within budget';
-  return 'Standard';
-}
-
 function renderBlockContent(b: PdfDocumentBuilder, key: BlockKey, payload: unknown, snapshot: ReportSnapshot) {
   switch (key) {
     case 'block_01_xray': {
       const data = parseBlock('block_01_xray', payload);
       if (!data) return;
       b.drawParagraph(data.product_summary);
-      b.drawParagraph(`Price Point: ${data.price_point.replaceAll('_', '-')}`, { font: b.fonts.monoRegular, size: 8.5, color: PDF_COLORS.slate });
+      b.drawParagraph(`Price Point: ${data.price_point.replaceAll('_', '-')}`, { font: b.fonts.sansSemiBold, size: 8.5, color: PDF_COLORS.slate });
       if (data.features.length) {
         b.drawSubHeading('Extracted Feature Matrix', PDF_COLORS.cobalt);
         b.drawTable(
@@ -360,7 +352,7 @@ function renderBlockContent(b: PdfDocumentBuilder, key: BlockKey, payload: unkno
       }
       if (data.radar_keywords.length) {
         b.drawParagraph(`Radar Keywords: ${data.radar_keywords.join(', ')}`, {
-          font: b.fonts.monoRegular,
+          font: b.fonts.sansRegular,
           size: 8.5,
           color: PDF_COLORS.slate,
         });
@@ -386,7 +378,7 @@ function renderBlockContent(b: PdfDocumentBuilder, key: BlockKey, payload: unkno
       b.drawSubHeading('Why This SaaS Fails — Root Causes', PDF_COLORS.coralText);
       for (const rc of data.root_causes) {
         b.drawCalloutCard({
-          monoPrefix: 'HIGH PRIORITY',
+          monoPrefix: 'Key Blocker',
           title: rc.title,
           accentColor: PDF_COLORS.coral,
           fillColor: PDF_COLORS.coralTint,
@@ -408,7 +400,7 @@ function renderBlockContent(b: PdfDocumentBuilder, key: BlockKey, payload: unkno
       b.drawSubHeading('Avoid Building Now', PDF_COLORS.coralText);
       for (const item of data.waste_to_implement_now) {
         b.drawCalloutCard({
-          monoPrefix: `EST. ${item.estimated_hours_saved}H SAVED`,
+          monoPrefix: `Est. ${item.estimated_hours_saved}h saved`,
           title: item.title,
           accentColor: PDF_COLORS.coral,
           fillColor: PDF_COLORS.coralTint,
@@ -426,12 +418,12 @@ function renderBlockContent(b: PdfDocumentBuilder, key: BlockKey, payload: unkno
       const data = parseBlock('block_04_gaps_diff', payload);
       if (!data) return;
       b.drawParagraph(`Clarity Score: ${data.clarity_before}/100 -> ${data.clarity_after}/100`, {
-        font: b.fonts.monoMedium,
+        font: b.fonts.sansSemiBold,
         size: 9,
         color: PDF_COLORS.teal,
       });
       b.drawCalloutCard({
-        monoPrefix: 'CURRENT COPY',
+        monoPrefix: 'Current Copy',
         accentColor: PDF_COLORS.coral,
         fillColor: PDF_COLORS.coralTint,
         lines: [
@@ -440,7 +432,7 @@ function renderBlockContent(b: PdfDocumentBuilder, key: BlockKey, payload: unkno
         ],
       });
       b.drawCalloutCard({
-        monoPrefix: 'RECOMMENDED COPY',
+        monoPrefix: 'Recommended Copy',
         accentColor: PDF_COLORS.teal,
         fillColor: PDF_COLORS.tealTint,
         lines: [
@@ -479,7 +471,7 @@ function renderBlockContent(b: PdfDocumentBuilder, key: BlockKey, payload: unkno
       const data = parseBlock('block_05_strategy', payload);
       if (!data) return;
       b.drawCalloutCard({
-        monoPrefix: 'POSITIONING STATEMENT',
+        monoPrefix: 'Positioning',
         accentColor: PDF_COLORS.cobalt,
         fillColor: PDF_COLORS.cobaltTint,
         lines: [data.positioning_statement],
@@ -586,7 +578,7 @@ function renderBlockContent(b: PdfDocumentBuilder, key: BlockKey, payload: unkno
         b.drawSubHeading('Unlocked Live Buyer Threads', PDF_COLORS.teal);
         for (const lead of snapshot.radar) {
           b.drawCalloutCard({
-            monoPrefix: `${lead.platform.toUpperCase()} | INTENT ${lead.score}/100`,
+            monoPrefix: `${lead.platform.toUpperCase()} | Intent ${lead.score}/100`,
             title: lead.title ?? 'Qualified buyer thread',
             accentColor: PDF_COLORS.marigold,
             fillColor: PDF_COLORS.marigoldTint,
@@ -622,10 +614,6 @@ function renderBlockContent(b: PdfDocumentBuilder, key: BlockKey, payload: unkno
     case 'block_10_tools_stack': {
       const data = parseBlock('block_10_tools_stack', payload);
       if (!data) return;
-      b.drawParagraph(
-        `Catalog: ${data.catalog_count} tools reviewed | Budget fit: ${formatBudgetMode(data.budgetMode)}`,
-        { font: b.fonts.monoMedium, size: 8.5, color: PDF_COLORS.teal, gapAfter: 4 },
-      );
 
       const priorityRank = { essential_now: 0, recommended_next: 1, scale_later: 2 } as const;
       const rawSaasList = data.saasImprovementTools?.length ? data.saasImprovementTools : data.matches;
@@ -696,14 +684,6 @@ function renderBlockContent(b: PdfDocumentBuilder, key: BlockKey, payload: unkno
       if (!data) return;
       drawRecommendations(b, 'Stack-Specific AI Coding Workflow', data.coding_workflow, PDF_COLORS.cobalt);
       drawRecommendations(b, 'Security & Quality Traps', data.security_and_quality_checks, PDF_COLORS.coral);
-      b.drawSubHeading('Project Rules Checklist (.cursorrules)', PDF_COLORS.cobalt);
-      b.drawCodeBlock(
-        'markdown',
-        [
-          ...data.coding_workflow.map((c) => `- ${c.title}: ${c.action}`),
-          ...data.security_and_quality_checks.map((s) => `- Security (${s.title}): ${s.action}`),
-        ].join('\n'),
-      );
       b.drawSubHeading('Marketing Without Slop (Wrong vs. Right)', PDF_COLORS.teal);
       b.drawTable(
         ['Task', 'Wrong Way', 'Human Review'],
@@ -719,7 +699,7 @@ function renderBlockContent(b: PdfDocumentBuilder, key: BlockKey, payload: unkno
       if (!data) return;
       b.drawParagraph(data.category_summary);
       for (const comp of data.competitors) {
-        b.drawSubHeading(`${comp.name} (${comp.domain} · ${comp.competitor_type.replaceAll('_', ' ')})`, PDF_COLORS.cobalt);
+        b.drawSubHeading(`${comp.name} (${comp.domain} | ${comp.competitor_type.replaceAll('_', ' ')})`, PDF_COLORS.cobalt);
         b.drawCalloutCard({
           monoPrefix: comp.website_url,
           title: `Pricing: ${comp.pricing_summary}`,
@@ -743,7 +723,7 @@ function renderBlockContent(b: PdfDocumentBuilder, key: BlockKey, payload: unkno
         b.drawSubHeading('New Differentiated Features to Build', PDF_COLORS.cobalt);
         for (const feat of data.new_differentiated_features_to_add) {
           b.drawCalloutCard({
-            monoPrefix: `EST. ${feat.estimated_build_days} DAYS`,
+            monoPrefix: `Est. ${feat.estimated_build_days} days`,
             title: feat.feature_title,
             accentColor: PDF_COLORS.cobalt,
             fillColor: PDF_COLORS.cobaltTint,
@@ -770,12 +750,11 @@ export async function generateReportPdf(
   snapshot.blocks.forEach((block, index) => {
     const blockNum = String(index + 1).padStart(2, '0');
     if (block.locked || block.payload === null) {
-      builder.drawLockedBlockCard(blockNum, block.title);
+      builder.drawLockedBlockCard(blockNum, block.title, block.locked ? 'locked' : 'unavailable');
       return;
     }
 
-    const tag = `BLOCK ${blockNum} | ${!block.premium ? 'FREE' : 'UNLOCKED'}`;
-    builder.drawSectionHeader(tag, `Block ${blockNum}: ${block.title}`, BLOCK_ACCENTS[block.key]);
+    builder.drawSectionHeader(`Block ${blockNum}: ${block.title}`, BLOCK_ACCENTS[block.key]);
     renderBlockContent(builder, block.key, block.payload, snapshot);
   });
 
